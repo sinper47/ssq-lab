@@ -28,15 +28,23 @@ function update(source,now){
  let last=rows.at(-1),d=new Date(last.date)
  do{d.setUTCDate(d.getUTCDate()+1)}while(![0,2,4].includes(d.getUTCDay()))
  let expected=d.toISOString().slice(0,10),target=expected.slice(0,4)===last.code.slice(0,4)?String(+last.code+1):expected.slice(0,4)+'001'
+ let result
+ const next=()=>result??=cycle(rows)
  if(+now<Date.parse(expected+'T20:00:00+08:00')&&!db.entries.some(e=>e.target===target)){
- let f=cycle(rows)
+ let f=next()
  db.entries.push({version:7,source:last.code,target,expected,time:now.toISOString(),models:f.models,sets:f.sets,wr:f.wr,wb:f.wb})
  }else{
  let old=db.entries.find(x=>x.target===target)
  if(old&&!old.sets&&+now<Date.parse(expected+'T20:00:00+08:00')){
- let f=cycle(rows)
+ let f=next()
  old.sets=f.sets;old.setTime=now.toISOString();old.wr=f.wr;old.wb=f.wb
  }
+ }
+ const entry=db.entries.find(e=>e.target===target)
+ if(entry&&!entry.trial&&target>cutIssue&&entry.source===last.code&&+now<Date.parse(expected+'T19:55:00+08:00')){
+   const pred=next()
+   assert.deepEqual(entry.sets[0],pred.sets[0],'Original strategy differs from its archive')
+   entry.trial={id:protocol,time:now.toISOString(),q:pred.challenger}
  }
  for(let e of db.entries){
  let a=known.get(e.target)
@@ -53,7 +61,10 @@ async function run(){
  }
  update(a,new Date())
  console.log(rows.at(-1).code,db.entries.length,'records',db.entries.filter(e=>e.results).length,'scored')
- fs.writeFileSync('cloud.json',JSON.stringify(db,null,1)+'\n')
+ const {report}=study(db.entries,rows)
+ console.log('Prospective study',report)
+ const {stability:oldReport,...rest}=db
+ fs.writeFileSync('cloud.json',JSON.stringify({stability:report,...rest},null,1)+'\n')
 }
 if(require.main===module)Promise.resolve().then(run).catch(e=>{console.error(e);process.exitCode=1})
 const names=['均匀基准','长期贝叶斯','窗口20','窗口60','窗口120','窗口240','指数15','指数60','指数120','遗漏假设','条件转移','冷号60','固定融合','动态融合','动态融合+收缩','在线择优'];
@@ -138,18 +149,81 @@ function learn(bank,models,a,red){
  ;[30,120].forEach((w,k)=>{let decay=Math.exp(-1/w);v[k]=decay*v[k]+Math.sqrt(1-decay*decay)*s})
  })
 }
+// S8.1. Neither the model nor the stopping rule is tuned on the prospective stream.
+const protocol='S8.1',cutIssue='2026143',blockSize=60,threshold=60
+function feedback(models,scores,t){
+ const raw=scores.map(x=>Math.exp(.13*(x-Math.max(...scores)))),s=raw.reduce((a,b)=>a+b)
+ const w=raw.map(x=>.2/raw.length+.8*x/s),red=Array(33).fill(0),blue=Array(16).fill(0)
+ const ballots=models.map(({p},i)=>{
+   const r=pick(p.slice(0,33),33,t),b=pick(p.slice(33),5,t+91)
+   r.forEach((x,j)=>red[x-1]+=w[i]*(33-j))
+   b.forEach(x=>blue[x-1]+=w[i])
+   return disjoint(r,b)
+ })
+ return {q:disjoint(pick(red,33,t),pick(blue,5,t+91)),w,ballots}
+}
+function updateFeedback(scores,ballots,a){
+ for(let i=0;i<scores.length;i++){
+   const hit=ballots[i].some(q=>q.blue===a.blue||q.red.filter(n=>a.red.includes(n)).length>=4)
+   scores[i]=Math.exp(-1/120)*scores[i]+Number(hit)-spreadRate
+ }
+}
+function fiveValid(q){
+ return Array.isArray(q)&&q.length===5&&q.every(v=>Array.isArray(v?.red)&&v.red.length===6&&v.red.every(n=>Number.isInteger(n)&&n>=1&&n<=33)&&Number.isInteger(v.blue)&&v.blue>=1&&v.blue<=16)
+}
+function isSpread(q){
+ return fiveValid(q)&&new Set(q.flatMap(v=>v.red)).size===30&&new Set(q.map(v=>v.blue)).size===5
+}
+// Mixture of four Bernoulli likelihood ratios. Under the uniform-draw null,
+// each arm has conditional hit probability at most spreadRate, even with online updates.
+function evidence(k,n){
+ const p=spreadRate
+ return [.02,.05,.10,.15].reduce((s,d)=>s+Math.exp(Math.min(690,k*Math.log1p(d/p)+(n-k)*Math.log1p(-d/(1-p)))),0)/4
+}
+function evaluateArm(seq){
+ const blocks=[],hits=seq.reduce((s,v)=>s+v,0),n=seq.length
+ for(let j=n-3*blockSize;j<n;j+=blockSize)if(j>=0)blocks.push(seq.slice(j,j+blockSize).reduce((s,x)=>s+x,0))
+ const e=evidence(hits,n),rate=n?hits/n:null
+ const pass=n>=180&&blocks.every(k=>k>blockSize*spreadRate)&&rate>=spreadRate+.02&&e>=threshold
+ return {n,hits,rate,e,blocks,pass}
+}
+function study(entries,draws){
+ const seen=new Set(),ledger=[],byIssue=new Map(draws.map((x,i)=>[x.code,i]))
+ let pending=null,excluded=0
+ const eligible=entries.filter(v=>v?.trial?.id===protocol).sort((a,b)=>String(a.target).localeCompare(String(b.target)))
+ const dup=new Set()
+ for(const x of eligible){if(seen.has(x.target))dup.add(x.target);seen.add(x.target)}
+ for(const x of eligible){
+   const {source,target,trial}=x,i=byIssue.get(source),d=draws[i],a=draws[i+1],lock=Date.parse(trial.time)
+   const pair=[x.sets?.[0],trial.q,x.sets?.[5]]
+   if(!d||typeof target!=='string'||!/^\d{7}$/.test(target)||target<=cutIssue||x.excluded||dup.has(target)||upcoming(d).target!==target||!pair.slice(0,2).every(isSpread)||!fiveValid(pair[2])||!Number.isFinite(lock)||lock<Date.parse(d.date+'T20:00:00+08:00')||lock>=Date.parse(upcoming(d).expected+'T19:55:00+08:00')||!(Date.parse(x.setTime||x.time)<=lock)){
+     excluded++;continue
+   }
+   if(!a){pending=x;continue}
+   if(a.code!==target||lock>=Date.parse(a.date+'T20:00:00+08:00')){excluded++;continue}
+   ledger.push({target,time:trial.time,results:pair.map(q=>measure(q,a)),entry:x,draw:a})
+ }
+ const [original,feedback5,fusion]=[0,1,2].map(i=>evaluateArm(ledger.map(x=>x.results[i].hit)))
+ const missing=draws.filter(d=>d.code>cutIssue&&!seen.has(d.code)).length
+ const report={protocol,missing,through:draws.at(-1).code,baseline:spreadRate,eligible:ledger.length,excluded,pending:pending?.target||null,original,feedback5,fusion,signal:original.pass||feedback5.pass||fusion.pass}
+ return {report,pending,ledger}
+}
+
 function cycle(all){
+ let feedbackScores=Array(11).fill(0)
  rows=all;states={}
  let ema=Array(12).fill(0),make=()=>Array.from({length:11},()=>[0,0]),R=make(),B=make(),history=[],prev=null
  for(let t=120;t<=all.length;t++){
  let models=forecast(ema,t),wr=weights(R),wb=weights(B),base=models.slice(1,12)
+ let candidate=feedback(base,feedbackScores,t)
  let rr=mix(base.map(v=>v.p.slice(0,33)),wr),bb=mix(base.map(v=>v.p.slice(33)),wb)
  let reds=pick(rr,33,t),blues=pick(bb,16,t+91),rand=randomStream((+all[t-1].code)^0x73ae931)
  let sets=[disjoint(reds,blues),randomSet(rand,true),randomSet(rand),...[3,11,13].map(i=>rotated(pick(models[i].p.slice(0,33),33,t),pick(models[i].p.slice(33),16,t+91)))]
  models.push({...sets[0][0],p:rr.concat(bb)})
- if(t===all.length)return {history,sets,models,wr,wb,prev,...upcoming(all.at(-1))}
+ if(t===all.length)return {history,sets,models,wr,wb,prev,challenger:candidate.q,votes:candidate.w,...upcoming(all.at(-1))}
  const draw=all[t],stats=sets.map(v=>measure(v,draw)),one=models.map(v=>{let {r,b,level}=match(v,draw);return {r,b,level,loss:loss(v,draw)}})
- history.push({draw,stats,sets,one});prev={wr,wb}
+ history.push({draw,stats,sets,one,challenger:candidate.q,trialStats:measure(candidate.q,draw)});
+ updateFeedback(feedbackScores,candidate.ballots,draw);prev={wr,wb}
  ema=ema.map((v,i)=>.97*v+.03*one[i].loss)
  learn(R,models,draw,true);learn(B,models,draw,false)
  }
