@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>双色球策略研究台 · SSQ Lab V8.2</title>
+<title>双色球策略研究台 · SSQ Lab V8.3</title>
 <style>
 :root{color-scheme:dark;--bg:#0c0e15;--p:#161922;--p2:#1e222f;--line:#292e3e;--gray:#a0a8bd;--white:#f3f5fb;--red:#ff727a;--sky:#75abff;--mint:#52d9b5;--gold:#fac67a;--violet:#b098ff;--side:202px}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:14px/1.55 Inter,"PingFang SC","Microsoft Yahei",system-ui,sans-serif;font-variant-numeric:tabular-nums}h1,h2,h3,p{margin:0}h1{font-size:24px;letter-spacing:1px}h2{font-size:17px}h3{font-size:15px}small,.sub,p{color:var(--gray);font-size:12.5px}p{line-height:1.8}strong{font-weight:650}button,input,select,textarea{border:1px solid #33394b;border-radius:9px;background:#202432;color:var(--white);font:inherit;padding:8px 13px;max-width:100%}select{padding:7px 10px}button,select,summary{cursor:pointer}button{display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;transition:background .16s,border-color .16s;font-size:13px}button:hover{background:#30374c;border-color:#596584}button:disabled{opacity:.45;cursor:default}button.hot{background:#ed5966;color:white;font-weight:600;border-color:#ff7782}button.hot:hover{background:#fa6b73}button.bare{background:none;border-color:transparent;color:var(--gray);padding:5px}button.bare:hover,a:hover{color:white}a{color:var(--sky);text-decoration:none}button:focus-visible,a:focus-visible,input:focus,select:focus,summary:focus-visible{outline:2px solid var(--sky);outline-offset:2px}i{font-style:normal}.ico{height:17px;width:17px;flex:none;vertical-align:middle;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
@@ -220,10 +220,10 @@ const paths={
  dice:'M3 5q0-2 2-2h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2z M7 7v1m10 8v1m-5-5v.2M7 16v1M17 7v1'
 }
 function ic(k){return '<svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg>'}
-const pages={home:['研究概览','home'],pick:['组合中心','balls'],models:['策略对比','chart'],lab:['历史实验','flow'],stability:['稳定性验证','target'],learn:['自适应分析','sliders'],ledger:['开奖前留档','check'],history:['逐期复盘','clock'],check:['号码核验','search'],data:['开奖数据','data'],about:['研究说明','info']}
+const pages={home:['研究概览','home'],pick:['组合中心','balls'],models:['策略对比','chart'],lab:['历史实验','flow'],optimize:['优化复核','star'],stability:['稳定性验证','target'],learn:['自适应分析','sliders'],ledger:['开奖前留档','check'],history:['逐期复盘','clock'],check:['号码核验','search'],data:['开奖数据','data'],about:['研究说明','info']}
 const descriptions=['11 个模型分开更新红蓝权重，按综合分数排序。五组各用不同的红球与蓝球。','随机打乱红蓝球后分组，保持 30 红、5 蓝不重复，用于隔离分散本身的效果。','每组独立均匀抽取。组内红球不重复，组间可重叠。','最近 60 期频率经收缩后排序，每组向后移动 3 个红球，依次使用前 5 个蓝球。','反向使用近 60 期频率得分，红球每组移动 3 位，蓝球按排名选取。','沿用 V6 的概率误差加权，第一组与原单注一致，再滑动生成另外四组。']
 const navKeys=Object.keys(pages)
-$('nav').innerHTML=navKeys.map((k,j)=>(j===0?'<small>工作台</small>':j===6?'<small>记录与验证</small>':j===9?'<small>数据与设置</small>':'')+'<a id="nav'+k+'" href="#'+k+'">'+ic(pages[k][1])+pages[k][0]+'</a>').join('')
+$('nav').innerHTML=navKeys.map((k,j)=>(j===0?'<small>工作台</small>':j===7?'<small>记录与验证</small>':j===10?'<small>数据与设置</small>':'')+'<a id="nav'+k+'" href="#'+k+'">'+ic(pages[k][1])+pages[k][0]+'</a>').join('')
 let f,st=0,period=453,route='',tab='next',histPage=0,filter='all',query='',logType='cloud',cloud=null,sourceStatus='待检查',localOK=true,localLog=[],pool=[],checkSet={red:[],blue:0},against='',syncing=false,ttl,hotPeriod=60,byMetric='hit',reportMsg='',dataPage=0,dataQuery='',oldLog=[],userSeed=false,weightsSide='wr'
 function get(k){try{let a=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(a)?a:[]}catch{return []}}
 function set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}
@@ -651,7 +651,7 @@ function yPanel(x){
 
 function stability(){
  const x=trialData(),r=x?.report,n=r?.eligible||0
- const tabs='<div class="spread wrap"><div class="yTabs">'+seg([['years','近 15 年'],['log','实测记录'],['past','原六段'],['rule','方法与权重']],trialTab,'selectStudy')+'</div><a href="https://github.com/sinper47/ssq-lab/commits/main/cloud.json">公开留档历史 ↗</a></div>'
+ const tabs='<div class="spread wrap"><div class="yTabs">'+seg([['years','近 15 年'],['log','实测记录'],['past','原六段'],['rule','方法与权重']],trialTab,'selectStudy')+'</div><div class="row wrap"><a href="#optimize">优化复核 ↗</a><a href="https://github.com/sinper47/ssq-lab/commits/main/cloud.json">公开留档历史 ↗</a></div></div>'
  if(trialTab==='years')return tabs+yPanel(x)
  let label=trialLabel(x)
  const line=x?(r.pending?'第 '+r.pending+' 期已留档，等待核验':'暂无待核验记录')+'　·　漏记 '+r.missing+' 期　·　排除 '+r.excluded+' 条'+(r.through!==rows.at(-1).code?'　·　公开结果更新至 '+r.through+' 期':''):'仅统计成功同步的公开实验，不以历史回放或手工导入替代。'
@@ -663,6 +663,166 @@ function stability(){
  '<div class="trialArms mt">'+cards3+'</div><p class="top">每期五组，至少一组中常规奖计一次。最近三个 60 期分段均须高于基准，累计至少领先 2 个百分点且 E ≥ 60。点击策略切换下方明细。</p>'+
 
  (trialTab==='past'?trialHistory():trialTab==='log'?trialRecords(x):trialRules())
+}
+
+// R2. Fixed chronological split, 8 candidates, one comparison after selection.
+// Replay the original dynamic forecast with the same prehistory as the 15-year view.
+const opSignals=['多窗投票','短期变化','条件转移','间隔校准']
+const opNames=['原动态融合','仅改红球',...opSignals.flatMap(s=>[s+' 4+1',s+' 3+2'])]
+const opEnd='2026-12-13',opCut='2021-12-13'
+function opFrame(){
+ const band=k=>[1,3,7,15,31,63].filter(t=>k>=t).length
+ const gaps=Array(16).fill(0),bands=Array.from({length:7},()=>[0,0])
+ const counts=Array(16).fill(0),recent=counts.slice(),slow=counts.slice(),past=[]
+ const pairs=Array.from({length:16},()=>Array(16).fill(0))
+ const windows=[30,90,180,365],freq=windows.map(()=>Array(16).fill(0))
+ function update(ball){
+   const j=ball-1
+   if(past.length)pairs[past.at(-1)][j]++
+   for(let i=0;i<16;i++){
+     const y=+(i===j),v=bands[band(gaps[i])]
+     v[0]+=y;v[1]++;gaps[i]=y?0:gaps[i]+1
+     recent[i]=recent[i]*Math.exp(-1/12)+y
+     slow[i]=slow[i]*Math.exp(-1/96)+y
+   }
+   counts[j]++
+   windows.forEach((w,h)=>{freq[h][j]++;if(past.length>=w)freq[h][past.at(-w)]--})
+   past.push(j)
+ }
+ function rank(b){
+   const idx=Array(16)
+   b.forEach((x,i)=>idx[x-1]=i)
+   const votes=counts.map((_,i)=>freq.reduce((s,v)=>s+v.reduce((n,x)=>n+(x<v[i]?1:x===v[i]?.5:0),0),0))
+   const shift=recent.map((x,i)=>x*(1-Math.exp(-1/12))-slow[i]*(1-Math.exp(-1/96)))
+   const pair=counts.map((v,i)=>[1,2,3].reduce((s,d)=>{
+     const row=pairs[past.at(-d)],p=(v+8)/(past.length+128)
+     return s+(row[i]-row.reduce((x,y)=>x+y,0)*p)/(d*(counts[past.at(-d)]+32))
+   },0))
+   const gap=gaps.map(k=>{const [a,n]=bands[band(k)];return (a+16)/(n+256)})
+   return [votes,shift,pair,gap].map(signals=>b.slice(0,10).sort((x,y)=>signals[y-1]-signals[x-1]||idx[x-1]-idx[y-1]))
+ }
+ return {update,rank}
+}
+function opTickets(model,t,frame){
+ const red=pick(model.p.slice(0,33),33,t),b=pick(model.p.slice(33),16,t+91)
+ const stride=blue=>blue.slice(0,5).map((ball,i)=>({blue:ball,red:sortR(red.slice(5*i,5*i+6))}))
+ const original=rotated(red,b),control=stride(b)
+ const candidates=frame.rank(b).flatMap(r=>[4,3].map(k=>{
+   const keep=b.slice(0,k)
+   return stride(keep.concat(r.filter(x=>!keep.includes(x))))
+ }))
+ return [original,control,...candidates]
+}
+function opRoll(input){
+ const savedRows=rows,savedState=states
+ try{
+   rows=yWarm.concat(input);states={}
+   const frame=opFrame(),out=[]
+   yWarm.forEach(v=>frame.update(v.blue))
+   let ema=Array(12).fill(0)
+   for(let t=120;t<rows.length;t++){
+     const models=forecast(ema,t),sets=opTickets(models[13],t,frame)
+     const draw=rows[t],obs=sets.map(q=>measure(q,draw))
+     out.push({draw,sets,obs})
+     frame.update(draw.blue)
+     ema=ema.map((v,i)=>.97*v+.03*loss(models[i],draw))
+   }
+   return out
+ }finally{rows=savedRows;states=savedState}
+}
+function opYears(a,n,end){
+ return Array.from({length:n},(_,i)=>{
+   const left=yOffset(end,n-i),right=yOffset(end,n-i-1)
+   const z=a.filter(x=>x.draw.date>left&&x.draw.date<=right)
+   return {left:yNext(left),right,n:z.length,hits:opNames.map((_,j)=>z.reduce((s,x)=>s+x.obs[j].hit,0))}
+ })
+}
+function opSelect(train){
+ if(train.some(x=>x.draw.date>opCut))throw Error('选型区间越界')
+ const years=opYears(train,10,opCut)
+ const ranked=opNames.map((name,i)=>{
+   const diffs=years.map(y=>y.hits[i]-y.hits[1])
+   const gain=diffs.reduce((s,d)=>s+d,0),penalty=diffs.reduce((s,d)=>s+Math.max(0,-d),0)
+   return {name,i,gain,penalty,score:gain-penalty}
+ }).slice(2).sort((u,v)=>v.score-u.score||v.gain-u.gain||u.i-v.i)
+ return {winner:ranked[0].i,ranked,years}
+}
+function opSummary(log,winner,years){
+ const scores=opNames.map((_,j)=>rSummary(log,j))
+ const blueOnly=log.map(x=>({obs:[x.obs[0],measure(x.sets[0].map((q,i)=>({red:q.red,blue:x.sets[winner][i].blue})),x.draw)]}))
+ const z=scores[winner],better=years.filter(y=>y.hits[winner]>y.hits[0]).length
+ return {log,scores,blueOnly:rSummary(blueOnly,1),better,years,adjusted:Math.min(1,z.tail*8)}
+}
+function opRun(data){
+ const dev=data.filter(x=>x.date<=opCut),late=data.filter(x=>x.date>opCut&&x.date<=opEnd)
+ const training=opRoll(dev),selection=opSelect(training),id=selection.winner
+ const log=opRoll(dev.concat(late)),test=log.slice(dev.length)
+ const years=opYears(test,5,opEnd)
+ const periods=[opSummary(test,id,years),opSummary(training,id,selection.years),opSummary(log,id,selection.years.concat(years))]
+ const q=periods[0],z=q.scores[id],base=q.scores[0]
+ const pass=q.adjusted<=.05&&q.better>=3&&z.hit>base.hit&&z.gap<=base.gap&&z.low>=base.low
+ return {selection,periods,id,pass}
+}
+
+let opCache=null,opPeriod=0,opFilter='lost',opPage=0
+function opData(){return opCache??=opRun(seed)}
+function opChange(k){opPeriod=+k;opPage=0;paint()}
+function opFilterBy(k){opFilter=k;opPage=0;paint()}
+function opTurn(n){opPage=n;paint();$('opLog').scrollIntoView({block:'start'})}
+function opSigned(n){return (n>0?'+':'')+n}
+function opParts(q,id){return [q.scores[0],q.scores[1],q.blueOnly,q.scores[id]]}
+function opSave(){
+ const {id,periods,selection,pass}=opData(),p=periods[opPeriod]
+ save('ssq-R2-'+p.log[0].draw.code+'-'+p.log.at(-1).draw.code+'.json',{
+   type:'历史回放，不计入 S8.1',scope:['复核','选型','全期'][opPeriod],opCut,opEnd,opNames,selection,pass,
+   adjustedTestP:periods[0].adjusted,reference:spreadRate,years:p.years,
+   scores:p.scores,blueOnly:p.blueOnly,selected:opNames[id],
+   records:p.log.map(v=>({draw:v.draw,original:v.sets[0],candidate:v.sets[id],before:v.obs[0],after:v.obs[id]}))
+ })
+}
+function opDetail(n){
+ const {id,periods}=opData(),v=periods[opPeriod].log[n]
+ if(!v)return
+ showModal('第 '+v.draw.code+' 期 · '+v.draw.date,balls(v.draw)+[0,id].map(i=>
+ '<h3 class="mt line">'+opNames[i]+'　<span class="'+(v.obs[i].hit?'green':'dim')+'">'+(v.obs[i].hit?'中 '+v.obs[i].wins+' 注':'未中')+'</span></h3>'+ticketList(v.sets[i],v.draw)).join('')+
+ '<p class="top">同一期的两套历史模拟，亮色表示命中。蓝球保留前四名，红球每组向后移动五位。</p>')
+}
+function opLedger(p,id){
+ const delta=v=>v.obs[id].hit-v.obs[0].hit
+ const ids=p.log.map((v,j)=>j).reverse().filter(j=>opFilter==='all'||delta(p.log[j])===(opFilter==='lost'?-1:1))
+ const n=Math.ceil(ids.length/8)
+ const switches=seg([['lost','失去命中'],['won','新增命中'],['all','全部']],opFilter,'opFilterBy')
+ const log=table(['期号','开奖日期','开奖号码','原策略','候选','对照'],ids.slice(opPage*8,opPage*8+8).map(j=>{
+   const v=p.log[j],txt=i=>v.obs[i].wins?'<span class="green">'+v.obs[i].wins+' 注</span>':'未中'
+   return tr([v.draw.code,v.draw.date,balls(v.draw,'sm'),txt(0),txt(id),'<button onclick="opDetail('+j+')">比较五组</button>'])
+ }))
+ return '<div id="opLog" style="scroll-margin-top:68px">'+card('逐期比较 · '+ids.length+' 期',log+
+ (n>1?'<div class="row mt"><button onclick="opTurn('+(opPage-1)+')" '+(!opPage?'disabled':'')+'>上一页</button><small>'+(opPage+1)+' / '+n+'</small><button onclick="opTurn('+(opPage+1)+')" '+(opPage+1>=n?'disabled':'')+'>下一页</button></div>':''),switches,'mt')+'</div>'
+}
+function opPlot(p,id){
+ const values=[0]
+ for(const v of p.log)values.push(values.at(-1)+v.obs[id].hit-v.obs[0].hit)
+ const hi=Math.max(2,...values),lo=Math.min(-2,...values),x=i=>35+545*i/p.log.length,y=k=>15+134*(hi-k)/(hi-lo)
+ const points=values.map((k,i)=>x(i).toFixed(1)+','+y(k).toFixed(1)).join(' ')
+ let cut=opPeriod===2?'<line x1="'+x(1508)+'" y1="12" x2="'+x(1508)+'" y2="151" stroke="#ffca78" stroke-dasharray="5 5"/>':''
+ return '<svg class="rPlot" viewBox="0 0 600 165" role="img" aria-label="候选减原策略的累计命中期数差">'+[hi,0,lo].map(k=>'<text x="0" y="'+(y(k)+4)+'">'+opSigned(k)+'</text><path d="M35 '+y(k)+'H580" stroke="'+(k?'#30384e':'#7485a2')+'" stroke-dasharray="4 4"/>').join('')+cut+'<polyline points="'+points+'" fill="none" stroke="'+(values.at(-1)>0?'#56d8ba':'#ff858a')+'" stroke-width="2" stroke-linejoin="round"/><circle cx="580" cy="'+y(values.at(-1))+'" r="4" fill="#fff"/></svg><div class="spread"><small>'+p.log[0].draw.date+'</small><small>'+p.log.at(-1).draw.date+'</small></div><p class="mt">曲线高于零表示候选累计命中更多。'+(opPeriod===2?'金色竖线标记选型结束。':'')+'</p>'
+}
+function optimize(){
+ const {id,periods,selection,pass}=opData(),p=periods[opPeriod],a=p.scores[0],b=p.scores[id],test=periods[0]
+ const sw=seg([['0','后 5 年复核'],['1','前 10 年选型'],['2','全部 15 年']],String(opPeriod),'opChange')
+ const metric=(k,v,n)=>'<div><small>'+k+'</small><strong>'+v+'</strong><small>'+n+'</small></div>'
+ const header='<div class="spread wrap mb">'+sw+'<button onclick="opSave()">'+ic('down')+'导出本段</button></div>'+
+ '<section class="card trialHead"><div class="spread wrap"><h2>'+opNames[id]+' · '+p.log.length.toLocaleString()+' 期</h2><span class="badge">'+(pass?'达到历史复核线':'未通过后 5 年复核 · 保留原策略')+'</span></div><div class="rScores mt">'+
+ metric('候选命中期率',pct(b.rate),b.hit+' 期命中')+metric('原动态融合',pct(a.rate),a.hit+' 期命中')+metric('相差百分点',sign(b.rate-a.rate),'新增 '+b.add+' 期，失去 '+b.drop+' 期')+metric('领先年度',p.better+' / '+p.years.length,'每年单独比较命中数')+
+ '</div><p class="line mt">前 10 年从八套规则中选出一套，后 5 年固定规则逐期回放。候选在选型段净增 '+(periods[1].scores[id].hit-periods[1].scores[0].hit)+' 期，复核段净变化 '+opSigned(test.scores[id].hit-test.scores[0].hit)+' 期。两段数据此前均已用于历史研究，本轮不计入前瞻实测。</p></section>'
+ const parts=table(['方案','命中期数','命中期率','最差 60 期','最长连空'],opParts(p,id).map((v,i)=>tr([['原动态融合','仅改红球','仅改蓝球','红蓝同时改'][i],v.hit,pct(v.rate),v.low+' 次',v.gap+' 期'],i===3?'chosen':'')))
+ const plots='<div class="grid equal mt">'+card('累计命中期数差',opPlot(p,id),'<span class="badge">候选 − 原策略</span>')+card('拆开看红球与蓝球',parts+'<p class="top">候选有 '+b.blue+' 期中蓝球，另有 '+b.onlyRed+' 期仅靠红球命中。原策略对应为 '+a.blue+' 期和 '+a.onlyRed+' 期。单独调整两种颜色的效果会重叠，不能直接相加。</p>')+'</div>'
+ const goal=card('分年比较',table(['年度区间','原策略','候选','净变化'],p.years.map(y=>tr([y.left+' 至 '+y.right,y.hits[0]+' / '+y.n,y.hits[id]+' / '+y.n,opSigned(y.hits[id]-y.hits[0])]))))
+ const rules=card('选型与复核','<p>红球分组的起点由每次后移 3 位改为 5 位，减少重复。蓝球保留原排名前三或前四，再从原前十名中补齐五个不同号码。每期只用此前的开奖。</p><p class="mt"><b>间隔校准</b>按号码连续未出现的期数分为七档。每档按（出现次数 + 16）÷（观察次数 + 256）估计下一期出现率，样本少时更接近 1/16。该估计仅用于检验。</p>'+
+ '<details class="line mt"><summary>前 10 年的八套候选及得分</summary><p class="top">相对仅改红球的方案，用净增期数减去所有落后年份少中的期数之和，减少单一年份偶然领先的影响。同分按净增期数排序。</p>'+
+ table(['蓝球规则','净增','落后扣分','得分'],selection.ranked.map(v=>tr([v.name,opSigned(v.gain),v.penalty,v.score],v.i===id?'chosen':'')))+'<p class="top">其他规则分别比较多窗口频次排序、短期与长期热度差、最近三个蓝球之后的条件频率。</p></details>'+
+ '<div class="note mt">复核要求后 5 年命中数超过原策略、至少 3 年领先，最差 60 期与最长连空均不退步。对比完全分散基准 '+pct(spreadRate)+' 的单侧二项检验，经 8 倍校正后须 ≤ 0.05，本次为 '+test.adjusted.toFixed(3)+'。只用于筛选研究方向。</div>')
+ return header+plots+'<div class="grid equal mt">'+goal+rules+'</div>'+opLedger(p,id)
 }
 
 function dashboard(){
@@ -826,7 +986,7 @@ function about(){
  ['复盘范围','前 120 期预热，之后每期先用已有历史生成结果，再更新权重。默认展示最近 453 期，全部共 '+f.history.length+' 期。走势图为截至各点、最多 60 期的滚动结果。曲线可包含筛选起点前的历史。小图按区间分段显示总量趋势。策略研究使用了已知历史，真正独立的检验看开奖前留档。'],
  ['同步与隐私','每次打开和前台每 30 分钟检查更新。上游数据可能迟到。预计开奖日依据周二、四、日推算，休市可能改变日期。手工导入仅保存在本浏览器，不会上传。公开记录由独立程序计算，本机留档不改变公开结果。'],
  ['数据来源','内置 2011147 至 2026142 期来自 <a href="https://github.com/wangdaodao/DoubleColorBall">年度开奖汇总 ↗</a>，末 99 期与 <a href="https://www.swlc.net.cn/lottery/ssq.html?limit=100&view=previous">上海福彩 ↗</a> 核对并补入 2026143 期，更早数据未逐期复核。<a href="https://www.sxfc.gov.cn/upload/resources/file/2026/01/16/526598.pdf">游戏规则 ↗</a>'],
- ['版本记录','V8.2 在稳定性验证中增加最近 15 年的连续回放、全国一二等奖信息和逐期明细。V8.1 增加两段历史交叉检验、连续未中分析与滚动窗口。V8 增加五组反馈、六段历史回放和三策略前瞻验证。V7 增加按红蓝球调权、五组覆盖对照、奖级核验与逐期回放。V6 云端记录读取。V5 本机开奖前留档。V4 单注模型与组合枚举。']
+ ['版本记录','V8.3 增加蓝球候选筛选、分段复核与逐期差异对照。V8.2 在稳定性验证中增加最近 15 年的连续回放、全国一二等奖信息和逐期明细。V8.1 增加两段历史交叉检验、连续未中分析与滚动窗口。V8 增加五组反馈、六段历史回放和三策略前瞻验证。V7 增加按红蓝球调权、五组覆盖对照、奖级核验与逐期回放。V6 云端记录读取。V5 本机开奖前留档。V4 单注模型与组合枚举。']
  ].map(([h,p])=>'<h3 class="mt">'+h+'</h3><p class="top">'+p+'</p>').join(''))
 }
 function paint(){
@@ -834,8 +994,9 @@ function paint(){
  if(tab==='random'&&!pool.length)pool=randomSet(()=>crypto.getRandomValues(new Uint32Array(1))[0]/4294967296,true)
  navKeys.forEach(k=>$('nav'+k).classList.toggle('active',k===route))
  $('head').innerHTML='<div><h1><span class="mobile">双色球 · </span>'+pages[route][0]+'</h1><small>数据截至 '+rows.at(-1).code+' 期　·　共 '+rows.length.toLocaleString()+' 期</small></div><div class="row"><span class="badge" id="syncStatus"></span><button id="refresh" onclick="sync(true)">'+ic('sync')+'检查更新</button><button class="hidem" onclick="exportAll()">'+ic('down')+'导出</button></div>'
- $('dbnote').innerHTML='SSQ LAB　/　V8.2<br>'+rows.at(-1).date+' 更新至当期'
- $('view').innerHTML=({home:dashboard,pick:picker,models:comparison,lab,stability,learn:weightsPage,ledger:ledgerView,history:histView,check:checkView,data:dataView,about})[route]()
+ $('dbnote').innerHTML='SSQ LAB　/　V8.3<br>'+rows.at(-1).date+' 更新至当期'
+ $('view').innerHTML=({home:dashboard,pick:picker,models:comparison,lab,optimize,stability,learn:weightsPage,ledger:ledgerView,history:histView,check:checkView,data:dataView,about})[route]()
+ if(route==='optimize')$('head').innerHTML='<div><h1>优化复核</h1><small>第 2 轮　·　每期五组　·　至少一组中常规奖记为命中</small></div><a href="#stability">近 15 年核验 ↗</a>'
  if(route==='lab')$('head').innerHTML='<div><h1>历史实验</h1><small>固定回放　·　3,300 期　·　截至 2026143 期</small></div><a href="#stability">查看前瞻验证 ↗</a>'
  if($('reportMsg'))$('reportMsg').textContent=reportMsg
  syncUI();drawChart()
