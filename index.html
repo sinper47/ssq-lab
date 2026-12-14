@@ -17,6 +17,10 @@ dialog{border:1px solid #394156;background:var(--p);border-radius:18px;color:inh
 @media(max-width:1020px){:root{--side:0px}aside{inset:0 0 auto;width:auto;padding:0 14px;height:auto;display:block;overflow:hidden;border-bottom:1px solid var(--line)}nav{flex-direction:row;overflow-x:auto;padding:8px 0;scrollbar-width:none}nav a{flex:none;padding:8px 12px;gap:7px;font-size:13px}.brand,nav small,.bottom{display:none}main{padding-top:78px}.mobile{display:inline-block}.hero .ball{width:34px}}
 @media(max-width:780px){main{padding:74px 13px 20px}.two,.equal{grid-template-columns:1fr}.four{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.hero .ball{width:clamp(30px,8.6vw,44px)}h1{font-size:21px}.bar{margin-bottom:15px;gap:9px}.card,.hero{padding:16px}.bar .badge{display:none}.hero h2{font-size:18px}.orb{opacity:.45}.spark{width:27%;top:38px}.stat{padding:12px}.stat strong{font-size:23px}.stat small{font-size:11px}.hero .ballrow{gap:5px}.ticket .ball{width:26px;font-size:12px}.ticket .ballrow{gap:4px}.ticket .badge,.ticket button{padding:4px 6px}.ticket>small{font-size:11px;width:15px}.ticket{gap:3px}.pad{gap:6px;grid-template-columns:repeat(7,1fr)}.pad.bl{max-width:none}.bar button{padding:7px 9px}.mt{margin-top:12px}.seg button{padding:5px 8px}.chart svg{height:191px}.ballrow{gap:6px}.chart text{font-size:10px}.sub{font-size:12px}dialog{padding:15px}.hidem{display:none}}
 @media(max-width:390px){.hero .ball{width:28px}.ticket .ball{width:22px;font-size:11px}.stat .spark{display:none}.bar small{font-size:11px}.ticket .ballrow{gap:3px}.ball{width:26px}.hero{padding:14px}.stat strong{font-size:21px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.brand{white-space:nowrap;font-size:16px;gap:7px;letter-spacing:0;padding:1px 3px 20px}.brand .logo{width:33px;flex:none}.brand em{font-size:10px}aside{scrollbar-width:thin;scrollbar-color:#30384c transparent}.stat .spark{max-width:70px}.note a{color:#a4c7ff}.bottom p{margin-top:5px}
+@media(min-width:1021px) and (max-width:1210px){.brand{font-size:15px;gap:5px}.brand em{display:none}}
+@media(min-width:1021px) and (max-height:790px){aside{padding-top:18px}nav small{margin:10px 12px 4px}nav a{padding:9px 12px}.bottom{padding-top:13px}.bottom div{padding-top:10px}.brand{padding-bottom:12px}}
+@media(max-width:600px){.weights{grid-template-columns:70px 1fr 1fr;gap:12px 6px;font-size:12px}.weights .row{display:grid;grid-template-columns:1fr 1fr;gap:2px}.weights .track{grid-column:1/3}.weights small{font-size:10.5px}.stat strong{font-size:21px}.stat .spark{width:25%}.hero .orb{right:-38px;opacity:.45}}
 </style></head>
 <body><aside><div class="brand"><span class="logo"></span>双色球研究台 <em>V7</em></div><nav id="nav"></nav><div class="bottom"><div><small id="dbnote"></small><p class="top"><a href="https://github.com/sinper47/ssq-lab/actions" target="_blank" rel="noopener">云端运行记录 ↗</a></p></div></div></aside>
 <main><header id="head" class="bar"></header><div id="view"><div class="card"><h2>正在逐期验证策略…</h2><p>使用前 120 期初始化，之后每期先生成组合，再核对开奖。</p></div></div>
@@ -154,7 +158,7 @@ function get(k){try{let a=JSON.parse(localStorage.getItem(k)||'[]');return Array
 function set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}
 function toast(s){$('toast').textContent=s;clearTimeout(ttl);ttl=setTimeout(()=>$('toast').textContent='',3200)}
 function save(name,v){let a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(new Blob([JSON.stringify(v,null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
-function exportAll(){save('ssq-v7-'+rows.at(-1).code+'.json',{version:7,rows,strategies,localLog,oldLog,cloud,history:sample(),weights:{r:f.wr,b:f.wb}})}
+function exportAll(){save('ssq-v7-'+rows.at(-1).code+'.json',{version:7,rows,strategies,localLog,oldLog,cloud,selectedStrategy:strategies[st],benchmark:bench(),history:sample(),weights:{r:f.wr,b:f.wb}})}
 function showModal(title,html){$('dialog').innerHTML='<div class="spread mb"><h2>'+title+'</h2><button onclick="$(\'dialog\').close()" aria-label="关闭">✕</button></div>'+html;if(!$('dialog').open)$('dialog').showModal()}
 function plain(t){return t.red.map(pad).join(' ')+' + '+pad(t.blue)}
 async function copyQ(list){let txt=list.map(plain).join('\n');try{await navigator.clipboard.writeText(txt);toast('已复制 '+list.length+' 组号码')}catch{showModal('复制号码','<textarea rows="6" style="width:100%" readonly>'+txt+'</textarea>')}}
@@ -180,7 +184,7 @@ function mkSeries(i,kind='hit',n=period){
  return f.history.map((x,j)=>{let v=x.stats[i][kind];q.push(v);sum+=v;if(q.length>60)sum-=q.shift();return {num:sum/q.length/(kind==='hit'?1:5),code:x.draw.code}}).slice(-n)
 }
 function spark(k,color){
- let a=f.history.slice(-Math.min(period||500,500)),v=a.map(x=>x.stats[st][k]),step=Math.floor(v.length/13),s=Array.from({length:13},(_,j)=>v.slice(j*step,(j+1)*step).reduce((a,b)=>a+b,0)),lo=Math.min(...s),max=Math.max(...s)-lo||1,points=s.map((x,i)=>(i*7)+','+(26-21*(x-lo)/max)).join(' ')
+ let a=sample(),v=a.map(x=>x.stats[st][k]),step=v.length/13,s=Array.from({length:13},(_,j)=>v.slice(Math.floor(j*step),Math.floor((j+1)*step)).reduce((a,b)=>a+b,0)),lo=Math.min(...s),max=Math.max(...s)-lo||1,points=s.map((x,i)=>(i*7)+','+(26-21*(x-lo)/max)).join(' ')
  return '<svg class="spark" aria-hidden="true" viewBox="0 0 85 32"><defs><linearGradient id="g'+k+'" x1="0" y1="0" x2="0" y2="1"><stop stop-color="'+color+'" stop-opacity=".28"/><stop offset="1" stop-color="'+color+'" stop-opacity="0"/></linearGradient></defs><polygon points="0,32 '+points+' 84,32" fill="url(#g'+k+')"/><polyline points="'+points+'" stroke="'+color+'" stroke-linejoin="round" fill="none" stroke-width="1.7"/></svg>'
 }
 function stat(label,val,foot,color,icon,k){
@@ -197,12 +201,12 @@ function current(){
  return e?.source===rows.at(-1).code?e.sets:f.sets
 }
 function dashboard(){
- const m=stats(),last=rows.at(-1),odd=last.red.filter(x=>x%2).length,v=current()[st][0],h=sample(),base=stats(1),d=m.rate-base.rate
- let msg=validEntry(cloud?.entries||[],f.target)?'云端已留档':validEntry(localLog,f.target)?'本机已留档':'未留档'
+ const m=stats(),last=rows.at(-1),odd=last.red.filter(x=>x%2).length,v=current()[st][0],h=sample(),base=stats(st===1?0:1),d=m.rate-base.rate
+ let msg=validEntry(cloud?.entries||[],f.target)?'云端已留档':validEntry(localLog,f.target)?(localOK?'本机已留档':'本页暂存'):'未留档'
  return '<div class="grid two"><section class="hero">'+orbit+'<div><div class="row"><h2>第 '+f.target+' 期</h2><span class="badge">'+msg+'</span></div><small>预计 '+f.expected+' 开奖　·　'+strategies[st]+'　01 / 05</small></div>'+balls(v,'large')+'<div class="row"><button class="hot" onclick="focusPick(\'next\')">'+ic('balls')+'查看五组</button><button onclick="focusPick(\'random\')">'+ic('dice')+'随机摇号</button></div></section><section class="card latest"><div class="spread"><h2>最新开奖</h2><small>'+last.date+'</small></div><div class="spread"><span>第 '+last.code+' 期</span><button class="bare" onclick="detail('+last.code+')">查看回放 ↗</button></div>'+balls(last)+'<div class="caps"><span>和值 '+last.red.reduce((s,x)=>s+x)+'</span><span>奇偶 '+odd+' ∶ '+(6-odd)+'</span><span>跨度 '+(last.red[5]-last.red[0])+'</span></div></section></div>'+
  sectionBar('历史回测')+cards(m)+'<div class="grid two mt">'+
  card('命中趋势','<div class="key"><span><b class="red"></b>'+strategies[st]+'</span><span><b class="blue"></b>'+(st===1?'自适应分散':'随机分散')+'</span><span>每点滚动 60 期</span></div><div class="chart" id="chart"></div><p class="line mt" id="chartNote"></p>',seg([['hit','按期'],['wins','按注']],byMetric,'metricSet'))+
- card('策略解读','<div class="analysis">'+ic('star')+'<div><h3>与随机分散相差 <span class="'+(d>0?'green':'gold')+'">'+sign(d)+'</span> 个百分点</h3><p>本区间命中 '+m.hit+' 期，随机分散命中 '+base.hit+' 期。'+(st===0?'相同覆盖下，差异才能反映排序的表现。':descriptions[st])+'</p></div></div><div class="analysis line mt">'+ic('flow')+'<div><h3>本期权重调整</h3>'+weightShort()+'</div></div><div class="note mt">五组分散提高覆盖面。每一注的常规奖理论概率仍为 '+pct(singleRate)+'。</div>',act('learn'))+'</div>'+
+ card('策略解读','<div class="analysis">'+ic('star')+'<div><h3>与'+(st===1?'自适应分散':'随机分散')+'相差 <span class="'+(d>0?'green':'gold')+'">'+sign(d)+'</span> 个百分点</h3><p>本区间命中 '+m.hit+' 期，对照组命中 '+base.hit+' 期。'+(st===0?'相同覆盖下，差异才能反映排序的表现。':descriptions[st])+'</p></div></div><div class="analysis line mt">'+ic('flow')+'<div><h3>本期权重调整</h3>'+weightShort()+'</div></div><div class="note mt">99 轮同结构随机复验中，<b>'+bench().atleast+' 轮</b>达到或超过本策略。<a href="#models">查看复验 ↗</a><br>每一注的常规奖理论概率仍为 '+pct(singleRate)+'。</div>',act('learn'))+'</div>'+
  card('近期逐期回放',historyTable(h.slice(-5).reverse()),act('history'),'mt')
 }
 function metricSet(x){byMetric=x;paint()}
@@ -238,12 +242,40 @@ function frequency(){
  return '<div class="card"><h3>'+(b?'蓝球':'红球')+' · 近 '+hotPeriod+' 期出现次数</h3><div class="caps mt">'+values.sort((u,v)=>v[1]-u[1]).slice(0,8).map(([n,v])=>'<div class="row"><b class="ball '+(b?'b':'')+'">'+pad(n)+'</b><small>'+v+' 次</small></div>').join('')+'</div></div>'}
  return '<div class="spread wrap mt mb"><h2>频次观察</h2>'+seg([[30,'30 期'],[60,'60 期'],[120,'120 期']],hotPeriod,'freqSet')+'</div><div class="grid equal">'+line(false)+line(true)+'</div><p class="top">仅描述历史频次，不代表下一期更易出现。</p>'
 }
+const experiments=new Map()
+function bench(){
+ const h=sample(),key=st+'-'+h.length+'-'+h.at(-1).draw.code
+ if(experiments.has(key))return experiments.get(key)
+ const counts=Array(99).fill(0),n=h.length
+ for(let x of h){
+ const q=x.sets[st],a=x.draw,reds=new Uint8Array(34),rand=randomStream((+a.code)^0xb619a4cb)
+ for(let j=0;j<99;j++){
+ // Permute the labels of all five tickets together. The overlap pattern is preserved.
+ let blue=1+Math.floor(rand()*16)
+ if(q.some(v=>v.blue===blue)){counts[j]++;continue}
+ reds.fill(0)
+ for(let k=0;k<6;k++){let i;do{i=1+Math.floor(rand()*33)}while(reds[i]);reds[i]=1}
+ for(let v of q){let c=0;for(let r of v.red)c+=reds[r];if(c>=4){counts[j]++;break}}
+ }
+ }
+ counts.sort((a,b)=>a-b)
+ let observed=sum(h.map(x=>x.stats[st]),'hit'),atleast=counts.filter(x=>x>=observed).length
+ const result={n,counts,observed,atleast,mid:counts[49],lo:counts[4],hi:counts[94]}
+ experiments.set(key,result);return result
+}
+function benchBody(){
+ let a=bench(),high=Math.max(a.counts[98],a.observed)+2,low=Math.min(a.counts[0],a.observed)-2,y=v=>110-98*(v-low)/(high-low)
+ let bars=a.counts.map((v,i)=>'<rect x="'+(i*6)+'" y="'+y(v)+'" width="4.6" height="'+(110-y(v))+'" fill="'+(v>=a.observed?'#739fea':'#3f527b')+'"/>').join('')
+ return '<div class="grid equal"><div><div class="key"><span><b class="red"></b>当前策略 '+a.observed+' 期</span><span><b class="blue"></b>达到或超过当前策略的随机轮次</span></div><svg style="display:block;width:100%;height:135px" role="img" aria-label="按命中期数从低到高排列的 99 次随机对照" preserveAspectRatio="none" viewBox="0 0 594 112">'+bars+'<path d="M0 '+y(a.observed)+'H594" stroke="#ff737d" stroke-width="2"/></svg><div class="spread"><small>最低 '+a.counts[0]+' 期</small><small>中位 '+a.mid+' 期</small><small>最高 '+a.counts[98]+' 期</small></div></div><div><h3>99 轮中，'+a.atleast+' 轮达到或超过本策略</h3><p class="top">每轮回放同样的 '+a.n+' 期，每期五组，固定组间的重叠关系并随机置换号码。第 5 至第 95 个排序值为 '+pct(a.lo/a.n)+' 至 '+pct(a.hi/a.n)+'。</p><div class="note mt">'+(a.observed>=a.lo&&a.observed<=a.hi?'本策略处于随机对照的常见范围内。':'本策略位于本轮对照范围的尾部，需继续用开奖前记录核验。')+' 同一数据与策略使用固定种子，复验结果可重复。此图仅比较命中期数。</div></div></div>'
+}
+
 function comparison(){
  let m=stats(),h=sample(),tickets=h.flatMap(x=>x.stats[st].levels),counts=prize.map((_,i)=>tickets.filter(x=>x===i).length)
  let scores=names.concat('自适应首组').map((name,i)=>{let a=h.map(x=>x.one[i]);return [name,a.filter(v=>v.level).length,pct(a.filter(v=>v.level).length/a.length),(sum(a,'r')/a.length).toFixed(3),pct(sum(a,'b')/a.length),(sum(a,'loss')/a.length).toFixed(6)]})
  return '<div class="spread wrap mb"><h2>同区间 · 每期五组</h2>'+rangeBar()+'</div>'+card('多策略比较',table(['策略','中奖期数','命中期率','单注中奖率','每注平均红球','固定奖合计','模拟净额'],strategies.map((s,i)=>{let v=stats(i,h);return tr(['<button class="bare" onclick="strategy('+i+')">'+(st===i?'● ':'')+s+'</button>',v.hit+' / '+v.n,pct(v.rate),pct(v.ticket),v.red.toFixed(3),cash(v.fixed),v.unpriced?'待核':cash(v.net)],st===i?'chosen':'')}))+'<p class="mt">点击策略查看明细。'+descriptions[st]+' 随机对照使用固定种子以便复核。单次抽样会波动。</p>',selectStrategy())+
  '<div class="grid equal mt">'+card('奖级分布 · '+strategies[st],table(['奖级','中奖注数','每注固定奖'],[1,2,3,4,5,6].map(i=>tr([prize[i],counts[i],['','浮动','浮动','¥3,000','¥200','¥10','¥5'][i]]))))+
  card('模拟资金记录','<p>每注 2 元，五注共 10 元。按固定奖计算，不计派奖、福运奖与一二等奖浮动奖金。</p>'+[['模拟投入',cash(m.n*10)],['固定奖合计',cash(m.fixed)],['模拟净额',m.unpriced?'有浮动奖待核':cash(m.net)],['模拟回报率',m.unpriced?'待核':pct(m.roi)]].map(([x,y])=>'<div class="spread line mt"><span class="dim">'+x+'</span><strong>'+y+'</strong></div>').join('')+'<div class="note mt">回报率按（模拟奖金 − 投入）÷ 投入计算。仅用于历史对照。</div>')+'</div>'+
+ card('99 轮随机复验 · '+strategies[st],benchBody(),'<span class="badge">同等覆盖</span>','mt')+
  card('原 16 个单注模型与自适应首组',table(['模型','中奖注数','中奖率','平均红球','蓝球率','Brier ↓'],scores.map((v,i)=>tr(v,i===16?'chosen':'')))+'<p class="mt">每个模型每期生成一注。Brier 是 49 个号码的平均概率平方误差，越低越好。它与实际中奖次数属于不同指标。</p>','','mt')
 }
 function weightShort(){
@@ -337,7 +369,7 @@ function paint(){
  if(tab==='random'&&!pool.length)pool=randomSet(()=>crypto.getRandomValues(new Uint32Array(1))[0]/4294967296,true)
  navKeys.forEach(k=>$('nav'+k).classList.toggle('active',k===route))
  $('head').innerHTML='<div><h1><span class="mobile">双色球 · </span>'+pages[route][0]+'</h1><small>数据截至 '+rows.at(-1).code+' 期　·　共 '+rows.length.toLocaleString()+' 期</small></div><div class="row"><span class="badge" id="syncStatus"></span><button id="refresh" onclick="sync(true)">'+ic('sync')+'检查更新</button><button class="hidem" onclick="exportAll()">'+ic('down')+'导出</button></div>'
- $('dbnote').innerHTML='SSQ LAB　/　V7.0<br>'+rows.at(-1).date+' 更新至当期'
+ $('dbnote').innerHTML='SSQ LAB　/　V7.1<br>'+rows.at(-1).date+' 更新至当期'
  $('view').innerHTML=({home:dashboard,pick:picker,models:comparison,learn:weightsPage,ledger:ledgerView,history:histView,check:checkView,data:dataView,about})[route]()
  if($('reportMsg'))$('reportMsg').textContent=reportMsg
  syncUI();drawChart()
@@ -381,7 +413,7 @@ async function fetchJSON(url){let r=await fetch(url,{cache:'no-store',signal:Abo
 async function sync(manual=false){
  if(syncing)return
  syncing=true;syncUI()
- let start=rows.length,first=+rows.at(-1).code.slice(0,4),jobs=[fetchJSON('https://raw.githubusercontent.com/sinper47/ssq-lab/main/cloud.json')]
+ let start=rows.length,first=+rows.at(-1).code.slice(0,4),jobs=[fetchJSON('https://raw.githubusercontent.com/sinper47/ssq-lab/main/cloud.json?interval='+Math.floor(Date.now()/900000))]
  for(let y=first;y<=+today().slice(0,4);y++)jobs.push(fetchJSON('https://raw.githubusercontent.com/wangdaodao/DoubleColorBall/main/data/'+y+'.json'))
  let [c,...annual]=await Promise.allSettled(jobs),hadCloud=cloud,ok=false,err=''
  try{
