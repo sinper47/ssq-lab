@@ -52,19 +52,57 @@ function update(source,now){
  }
 }
 async function run(){
- let a=[]
- for(let y=+rows.at(-1).code.slice(0,4);y<=+today().slice(0,4);y++){
- let res=await fetch('https://raw.githubusercontent.com/wangdaodao/DoubleColorBall/main/data/'+y+'.json',{signal:AbortSignal.timeout(25000)})
- if(res.status===404&&y>+rows.at(-1).code.slice(0,4))continue
- assert(res.ok,'HTTP '+res.status)
- let j=await res.json();assert(Array.isArray(j.data)&&j.data.length>0);a.push(...j.data)
+ const {follow}=require('./monitor.cjs')
+ const year=+rows.at(-1).code.slice(0,4)
+ const load=async url=>{
+  const res=await fetch(url,{signal:AbortSignal.timeout(26000)})
+  if(res.status===404)return null
+  assert(res.ok,'HTTP '+res.status)
+  return res.json()
  }
- update(a,new Date())
- console.log(rows.at(-1).code,db.entries.length,'records',db.entries.filter(e=>e.results).length,'scored')
+ const feeds=[],meta=new Map(),a=[],start='2026143'
+ const sources=await Promise.allSettled([
+  (async()=>{
+   const collected=[]
+   for(let y=year;y<=+today().slice(0,4);y++){
+    const j=await load('https://raw.githubusercontent.com/wangdaodao/DoubleColorBall/main/data/'+y+'.json')
+    if(!j&&y>year)continue
+    assert(j&&Array.isArray(j.data)&&j.data.length>0)
+    collected.push(...j.data)
+   }
+   return collected
+  })(),
+  (async()=>{
+   const j=await load('https://raw.githubusercontent.com/GuofengZ/lotto-trend/main/data/ssq.json')
+   assert(j&&Array.isArray(j.rows)&&j.rows.length>0)
+   return j.rows.filter(v=>String(v.code)>=start).map(v=>{
+    const code=String(v.code),red=[...v.reds].sort((a,b)=>a-b)
+    assert(v.blues?.length===1)
+    meta.set(code,{...v,code,reds:red})
+    return {code,date:v.date,red,blue:v.blues[0]}
+   })
+  })()
+ ])
+ const now=new Date()
+ for(const [i,r] of sources.entries()){
+  const name=['年度库','走势库'][i]
+  if(r.status!=='fulfilled'){
+   if(i===1)meta.clear()
+   console.warn(name,String(r.reason));feeds.push({name,ok:false,through:null});continue
+  }
+  const usable=r.value.filter(d=>Date.parse(d.date+'T21:00:00+08:00')<=+now)
+  const through=usable.map(x=>String(x.code)).sort().at(-1)||null
+  feeds.push({name,ok:!!through,through})
+  a.push(...usable.filter(x=>String(x.code)>=start))
+ }
+ // All overlaps must agree, including the previous archive. update() rejects gaps.
+ update(a,now)
+ const tracking=follow(db,rows,new Date(),{feeds,meta,live:true})
  const {report}=study(db.entries,rows)
- console.log('Prospective study',report)
- const {stability:oldReport,...rest}=db
- fs.writeFileSync('cloud.json',JSON.stringify({stability:report,...rest},null,1)+'\n')
+ const {draws,entries,frozen}=db
+ console.log('Sync',tracking.summary,'S8.1',report)
+ const json=JSON.stringify
+ fs.writeFileSync('cloud.json','{\n"stability":'+json(report)+',\n"tracking":{\n'+Object.entries(tracking).map(([k,v])=>json(k)+':'+json(v)).join(',\n')+'\n},\n"draws":'+json(draws)+',\n"frozen":'+json(frozen)+',\n"entries":'+json(entries)+'\n}\n')
 }
 if(require.main===module)Promise.resolve().then(run).catch(e=>{console.error(e);process.exitCode=1})
 const names=['均匀基准','长期贝叶斯','窗口20','窗口60','窗口120','窗口240','指数15','指数60','指数120','遗漏假设','条件转移','冷号60','固定融合','动态融合','动态融合+收缩','在线择优'];
