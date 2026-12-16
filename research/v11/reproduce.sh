@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -eu
+cd "$(dirname "$0")"
+python3 ../snapshot.py
+node ../v10/run.cjs
+python3 ../v10/verify.py
+python3 ../v10/build.py
+node replication.cjs
+python3 verify-replication.py
+node run.cjs
+node shuffle.cjs
+python3 report.py
+node compress.cjs
+python3 thresholds.py
+node grid.cjs
+python3 audit.py
+python3 layout.py
+node layout.cjs
+python3 verify.py
+python3 build.py
+node test.cjs
