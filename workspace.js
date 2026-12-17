@@ -1,7 +1,8 @@
 'use strict'
 ;(()=>{
 const $=id=>document.getElementById(id)
-const {pad,score,plain,models}=SSQ
+const {pad,score,plain}=SSQ
+const models=SSQ.models.concat(SSQ.extras)
 const paths={
  home:'M3 4h7v7H3z M14 4h7v5h-7z M3 15h7v5H3z M14 13h7v7h-7z',
  history:'M4 6a10 10 0 1 1-1 10 M3 3v5h5 M12 7v6l4 2',
@@ -40,6 +41,8 @@ const odds=d=>[sum(d),span(d),parity(d)]
 const meta=(code,date)=>'第 '+code+' 期　'+shortDate(date)+' '+day(date)
 let route='pick',db=null,state=null,cloudRows=[],recent=[],earlier=[],rows=[],busy=false,err='',saved=false
 let see='sum',days=10,period='all',page=0,query='',year='',historyErr=false,readyPast=false,checkedOnly=false
+const awards=new WeakMap()
+let source='live',awardFilter='all',replay=null,replayLoading=false,replayFailed=false
 let picked={red:[],blue:null},checkIssue='',batch='',verified=[],inputError='',timer
 function toast(s){clearTimeout(timer);$('toast').textContent=s;timer=setTimeout(()=>$('toast').textContent='',2300)}
 function modal(title,content){
@@ -77,7 +80,7 @@ function latest(){
  const d=rows[0]
  if(!d||!db&&busy)return '<section class="panel result"><h2>最新开奖</h2>'+empty('等待开奖数据')+'</section>'
  const pre=state?.checked.get(d.code)
- const note=pre?(pre.legacy?'旧版 · ':'')+summary(pre.tickets,d):'无对应的开奖前留档'
+ const note=pre?awardText(d)+(awardFor(d).won?' · '+awardFor(d).total+' 注':''):pendingLabel()
  return '<section class="panel result"><h2>'+(db&&!saved?'最新开奖':'历史开奖')+'</h2><p>'+meta(d.code,d.date)+'</p>'+balls(d,'white')+
  '<div class="spread result-foot"><span>'+icon('trophy',17)+note+'</span>'+btn('detail-'+d.code,(pre?'查看复盘':'开奖详情')+icon('next',15))+'</div></section>'
 }
@@ -104,10 +107,40 @@ function chart(){
  const mean=(values.reduce((a,b)=>a+b,0)/values.length).toFixed(1)
  return header+'<div class="graph-info">最新'+label+' <b>'+values.at(-1)+'</b>　近 '+values.length+' 期平均 <b>'+mean+'</b></div><div class="plot" id="plot" data-count="'+data.length+'">'+svg+'</svg><div id="tip" hidden></div></div>'
 }
+function simulation(){return route==='history'&&source==='replay'}
+function portfolio(d){
+ return simulation()?replay?.get(d.code):state?.checked.get(d.code)
+}
+function awardFor(d){
+ const entry=portfolio(d)
+ if(!entry)return null
+ if(!awards.has(entry))awards.set(entry,SSQ.award(entry,d))
+ return awards.get(entry)
+}
+function pendingLabel(){
+ if(simulation())return replay?'无回放':replayFailed?'加载失败':'加载中'
+ if(!state)return busy?'核验中':'待核验'
+ return '无留档'
+}
+function awardText(d){
+ const item=awardFor(d)
+ if(!item)return pendingLabel()
+ return (portfolio(d).legacy?'旧版 · ':simulation()?'模拟 · ':'')+(item.won?item.labels.join('、'):'未中')
+}
+function prizePills(item){
+ if(!item.won)return '<span class="award miss">未中</span>'
+ return item.counts.map((n,i)=>i&&n?'<span class="award tier-'+i+'">'+SSQ.prizes[i]+(n>1?' ×'+n:'')+'</span>':'').join('')
+}
+function awardCell(d){
+ const item=awardFor(d)
+ if(!item)return '<span class="award-cell"><span class="no-award">'+pendingLabel()+'</span></span>'
+ const prefix=portfolio(d).legacy?'旧版':simulation()?'模拟':''
+ return '<span class="award-cell">'+(prefix?'<small>'+prefix+'</small>':'')+prizePills(item)+'</span>'
+}
 function table(list){
  if(!list.length)return empty('未找到符合条件的开奖记录')
- return '<div class="draw-table"><div class="draw-label"><span>期号</span><span>开奖日期</span><span>开奖号码</span><span>和值</span><span>跨度</span><span>奇偶比</span><span></span></div>'+
- list.map(d=>'<button class="draw-line" data-do="detail-'+d.code+'" aria-label="查看第 '+d.code+' 期开奖详情"><b>'+d.code+'</b><span class="draw-date">'+d.date+' <small>'+day(d.date)+'</small></span>'+balls(d,'mini')+odds(d).map(v=>'<span class="metric">'+v+'</span>').join('')+icon('next',17)+'</button>').join('')+'</div>'
+ return '<div class="draw-table"><div class="draw-label"><span>期号</span><span>开奖日期</span><span>开奖号码</span><span>和值</span><span>跨度</span><span>奇偶比</span><span class="award-label">'+(simulation()?'模拟奖项':'五注奖项')+'</span><span></span></div>'+
+ list.map(d=>'<button class="draw-line" data-do="detail-'+d.code+'" aria-label="查看第 '+d.code+' 期开奖详情，'+awardText(d)+'"><b>'+d.code+'</b><span class="draw-date">'+d.date+' <small>'+day(d.date)+'</small></span>'+balls(d,'mini')+odds(d).map(v=>'<span class="metric">'+v+'</span>').join('')+awardCell(d)+icon('next',17)+'</button>').join('')+'</div>'
 }
 function home(){
  return '<div class="dashboard">'+locked()+'<div class="rail">'+latest()+'<section class="panel chart" id="chart">'+chart()+'</section></div></div>'+
@@ -117,11 +150,12 @@ function home(){
 function detail(code){
  const d=rows.find(v=>v.code===code)
  if(!d)return
- const x=state?.checked.get(code)
+ const x=portfolio(d)
  const hdr='<div class="actual"><p>'+d.date+' '+day(d.date)+' · 开奖号码</p>'+balls(d)+'<div class="flex facts">和值 '+sum(d)+'　跨度 '+span(d)+'　奇偶比 '+parity(d)+'</div></div>'
- const result=x?'<div class="spread"><h3>五注复盘</h3><b class="score">'+summary(x.tickets,d)+'</b></div>'+results(x.tickets,d)+
- '<p class="hint">'+(x.legacy?'旧版跟踪记录，不计入本轮正式成绩。':'当期正式方案 '+x.version+'。')+'亮色表示命中。</p>':'<p>此期没有对应的正式五注留档。</p>'
- modal('第 '+code+' 期',hdr+result+'<div class="end">'+btn('against-'+code,'核验我的号码'+icon('arrow',16),'primary')+'</div>')
+ const detailRows=x?.sets?'<details><summary>各方案独立奖项</summary><p class="hint">仅当期正式方案计入工作台成绩，其他方案单独验证。</p>'+x.sets.map((tickets,i)=>'<div class="spread outcome-row"><span>'+names[i]+(models[i]===x.version?' · 正式':'')+'</span><div class="flex wrap">'+prizePills(SSQ.award({tickets},d))+'</div></div>').join('')+'</details>':''
+ const result=x?'<div class="spread wrap"><h3>'+(x.simulation?'模拟五注':'五注复盘')+'</h3><div class="flex wrap">'+prizePills(awardFor(d))+'</div></div>'+results(x.tickets,d)+
+ '<p class="hint">'+(x.simulation?'历史模拟，不计入正式成绩。':x.legacy?'旧版跟踪记录，不计入本轮正式成绩。':'当期正式方案 '+x.version+'。')+'亮色表示命中。</p>':'<p>'+(state?'此期没有对应的正式五注留档。':'当前留档尚未通过核验。')+'</p>'
+ modal('第 '+code+' 期',hdr+result+detailRows+'<div class="end">'+btn('against-'+code,'核验我的号码'+icon('arrow',16),'primary')+'</div>')
 }
 function results(q,d){
  return '<ol class="matches">'+q.map(t=>{
@@ -131,19 +165,50 @@ function results(q,d){
 }
 function receipt(){
  const x=state.current
+ if(!x)return
  modal('第 '+x.target+' 期 · 留档详情','<dl>'+[['正式方案',x.version],['使用数据','截至 '+x.source+' 期'],['锁定时间',bj(x.time)+'（北京）'],['预计开奖',x.expected+' '+day(x.expected)],['记录校验','SHA-256 已核对']].map(([k,v])=>'<dt>'+k+'</dt><dd>'+v+'</dd>').join('')+'</dl><code>'+x.hash+'</code><p class="hint">留档只记录开奖前生成的五注。开奖后可在开奖记录中逐注复盘。</p><div class="end">'+link('#research','查看正式跟踪')+btn('download',icon('save',16)+'下载留档','primary')+'</div>')
 }
 function matching(){
- return rows.filter(d=>(!year||d.date.startsWith(year))&&(!query||d.code.includes(query)||d.date.includes(query))&&(!checkedOnly||state?.checked.has(d.code)))
+ return rows.filter(d=>(!year||d.date.startsWith(year))&&(!query||d.code.includes(query)||d.date.includes(query))&&
+  (!simulation()||replay?.has(d.code))&&(!checkedOnly||portfolio(d))&&SSQ.matches(awardFor(d),awardFilter))
 }
 function historyPage(){
  const a=matching(),total=Math.max(1,Math.ceil(a.length/15))
  page=Math.min(page,total-1)
- const years=[...new Set(rows.map(x=>x.date.slice(0,4)))]
- return '<div class="page-title"><h1>开奖记录</h1>'+btn('csv',icon('save',16)+'导出记录','secondary',''+(a.length?'':'disabled'))+'</div>'+
- '<section class="panel"><form id="filter" class="filters"><label class="search">'+icon('search')+'<input type="search" id="keyword" inputmode="text" aria-label="按期号或日期查询" placeholder="输入期号或日期" value="'+escapeHTML(query)+'" maxlength="12"></label><select id="year" aria-label="开奖年份"><option value="">全部年份</option>'+years.map(v=>'<option '+(v===year?'selected':'')+'>'+v+'</option>').join('')+'</select><button class="primary">查询</button>'+btn('reset','重置')+'</form>'+
- '<div class="spread info"><span>共 '+comma(a.length)+' 期'+(!readyPast?' · '+(historyErr?'部分数据未载入':'加载历史中'):'')+'</span><label><input type="checkbox" id="has-lock" '+(checkedOnly?'checked':'')+'> 仅看可复盘</label></div>'+
+ const years=[...new Set(rows.filter(d=>!simulation()||replay?.has(d.code)).map(x=>x.date.slice(0,4)))]
+ const filters=[['all','全部奖项'],['win','全部中奖'],['miss','未中'],...SSQ.prizes.slice(1).map((name,i)=>[String(i+1),name])]
+ if(!simulation()&&state)filters.push(['none','无留档'])
+ const options=filters.map(([v,label])=>'<option value="'+v+'" '+(v===awardFilter?'selected':'')+'>'+label+'</option>').join('')
+ const controls='<div class="seg history-source">'+[['live','开奖前留档'],['replay','历史模拟']].map(([v,t])=>btn('source-'+v,t,'','aria-pressed="'+(v===source)+'"')).join('')+'</div>'
+ const intro=simulation()?'<p class="hint replay-note">按分散组合回放 2,724 期，仅供模拟，不计入正式成绩。</p>':'<p class="hint">按当期五注分别核奖。无留档的期次不计入命中率，旧版另行标注。</p>'
+ const header='<div class="page-title"><h1>开奖记录</h1>'+btn('csv',icon('save',16)+'导出记录','secondary',a.length?'':'disabled')+'</div><section class="panel">'+controls+intro
+ if(simulation()&&!replay)return header+empty(replayFailed?'模拟档案暂时无法加载。'+btn('source-replay','重新加载'):'正在核对模拟数据…')+'</section>'
+ const available=a.filter(d=>portfolio(d)),hits=available.filter(d=>awardFor(d).won)
+ return header+'<form id="filter" class="filters"><label class="search">'+icon('search')+'<input type="search" id="keyword" inputmode="text" aria-label="按期号或日期查询" placeholder="输入期号或日期" value="'+escapeHTML(query)+'" maxlength="12"></label><select id="year" aria-label="开奖年份"><option value="">全部年份</option>'+years.map(v=>'<option '+(v===year?'selected':'')+'>'+v+'</option>').join('')+'</select><select id="award-filter" aria-label="按奖项筛选">'+options+'</select><button class="primary">查询</button>'+btn('reset','重置')+'</form>'+
+ '<div class="spread info"><span>共 '+comma(a.length)+' 期'+(!simulation()&&state?' · 有留档 '+comma(available.length)+' 期':'')+(available.length?' · 命中 '+comma(hits.length)+' 期':'')+(!readyPast?' · '+(historyErr?'部分数据未载入':'加载历史中'):'')+'</span>'+(simulation()?'': '<label><input type="checkbox" id="has-lock" '+(checkedOnly?'checked':'')+'> 仅看可复盘</label>')+'</div>'+
  table(a.slice(page*15,(page+1)*15))+'<div class="pager">'+btn('prev',icon('prev',15)+'上一页','secondary',!page?'disabled':'')+ (page+1)+' / '+total+btn('next','下一页'+icon('next',15),'secondary',page+1>=total?'disabled':'')+'</div></section>'
+}
+async function changeSource(key){
+ source=key;page=0;awardFilter='all';checkedOnly=false;year=query=''
+ if(key!=='replay'||replay)return render()
+ if(replayLoading)return render()
+ replayFailed=false;replayLoading=true;render()
+ try{
+  const res=await fetch('lab/portfolio.json',{signal:AbortSignal.timeout(45000)})
+  if(!res.ok)throw Error()
+  replay=await SSQ.portfolios(await res.text(),STUDY_S1.archive)
+ }catch{replayFailed=true}
+ replayLoading=false
+ if(simulation())render()
+}
+function exportRows(){
+ const lines=['期号,日期,红球,蓝球,和值,跨度,奇偶比,核验来源,是否中奖,中奖注数,奖项,第一注,第二注,第三注,第四注,第五注']
+ for(const d of matching()){
+  const entry=portfolio(d),a=awardFor(d)
+  const mark=entry?(entry.simulation?'历史模拟':entry.legacy?'旧版留档':'正式留档')+' '+entry.version:pendingLabel()
+  lines.push([d.code,d.date,d.red.map(pad).join(' '),pad(d.blue),...odds(d),mark,a?(a.won?'是':'否'):'',a?.total??'',a?(a.labels.join('、')||'未中'):'',...(a?a.levels.map(k=>SSQ.prizes[k]):Array(5).fill(''))].join(','))
+ }
+ save('SSQ-'+(simulation()?'模拟':'留档')+'-'+rows[0].code+'.csv','\ufeff'+lines.join('\n'),'text/csv;charset=utf-8')
 }
 function currentDraw(){
  if(!db&&busy)return null
@@ -185,14 +250,14 @@ function validate(){
   if(innerWidth<860)$('checked').scrollIntoView({block:'center'})
  }catch(e){inputError=e.message;$('input-error').textContent=inputError;$('batch').focus()}
 }
-const names=['分散组合','去重投票','逐期切换','相似案例','号码置换']
+const names=['分散组合','去重投票','逐期切换','相似案例','号码置换','蓝球回退','红蓝联调']
 const model=(i,flag='')=>'<div class="model"><b>'+names[i]+'</b> <small>'+models[i]+'</small>'+flag+'</div>'
 const headRow=headers=>'<thead><tr>'+headers.map(s=>'<th>'+s+'</th>').join('')+'</tr></thead>'
 function ongoing(){
- if(!state)return '<section class="panel">'+empty('正式记录暂时无法核验。'+btn('sync','重新同步'))+'</section>'
+ if(!state)return '<section class="panel">'+empty((busy?'正在读取正式留档…':'正式记录暂时无法核验。')+btn('sync','重新同步'))+'</section>'
  const {r}=state,s=r.formal,n=s.n,pos=n%180
- const counts=[['正式方案',r.active],['常规奖命中率',pct(s.hit,n)],['一等奖',s.first+' 期'],['二等奖',s.second+' 期']]
- const list=models.map((v,i)=>{
+ const counts=[['正式方案',r.active],['常规奖命中率',pct(s.hit,n)],['一等奖',n?s.first+' 期':'—'],['二等奖',n?s.second+' 期':'—']]
+ const list=state.roster.map((v,i)=>{
   const t=r.totals[v],active=v===r.active
   return '<tr class="'+(active?'current':'')+'"><td>'+model(i,active?badge('正式','green'):'')+'</td><td>'+t.hit+' / '+n+'</td><td>'+pct(t.hit,n)+'</td><td>'+t.first+'</td><td>'+t.second+'</td></tr>'
  }).join('')
@@ -201,18 +266,39 @@ function ongoing(){
  '<div class="stats">'+counts.map(([k,v])=>'<div><small>'+k+'</small><strong>'+v+'</strong></div>').join('')+'</div>'+
  '<div class="spread"><b>第 '+(r.releases.length+1)+' 轮评估</b><span>'+pos+' / 180 期</span></div><progress max="180" value="'+pos+'"></progress><p>自第 2026145 期开始，已核验 '+n+' 期，命中 '+s.hit+' 期。'+(r.next?'第 '+r.next+' 期已留档，等待开奖。':r.status)+'每期五注中任意一注获常规奖计一次。</p></section>'+
  '<section class="panel"><div class="spread"><h2>同期方案对比</h2>'+link('#compare','历史对比'+icon('next',16))+'</div><div class="scroll"><table>'+headRow(['方案','命中 / 已核验','命中率','一等奖','二等奖'])+'<tbody>'+list+'</tbody></table></div>'+
- '<p class="hint">只统计开奖前留档的期次。未开奖显示「—」，历史回放单独计算。</p>'+
+ '<p class="hint">只统计开奖前留档的期次。正式命中指数 '+indexText(s)+'，100 对应公平开奖下五注常规奖的理论上限约 32.93%。样本不足时显示「—」。</p>'+
  '<details><summary>自动升级规则与记录</summary><p>每满 180 期复核。候选在三个连续的 60 期内均须领先当前方案和去重投票对照，并通过配对检验。一、二等奖次数分别不能减少。通过后从下期切换。</p>'+(changes||'<p>尚未完成首轮评估。</p>')+link('lab/report.html','完整核验报告 '+icon('open',14))+'</details></section>'
 }
+function indexText(v,n=v.n){
+ const x=SSQ.index(v.hit,n)
+ return x===null?'—':x.toFixed(1)
+}
+const displayArms=[0,1,5,6,7,2,4]
+function researchUpdate(){
+ const a=STUDY_S1.results[period],base=a.arms[0],blue=a.arms[2],joint=a.arms[4]
+ const extra=a=>a>0?'多中 '+a+' 期':a<0?'少中 '+(-a)+' 期':'持平'
+ const summary=displayArms.map((i,j)=>{
+  const t=a.arms[i]
+  return '<tr><td>'+names[j]+'</td>'+t.prizes.map((v,k)=>'<td class="'+(v&&k<2?'score':'')+'">'+v+'</td>').join('')+'</tr>'
+ }).join('')
+ const delta=period==='last'||period==='last60'?STUDY_S1.results[period==='last'?'prev':'prev60']:null
+ const trend=delta?'<div class="change-grid">'+[0,7,2,4].map((i,j)=>{
+  const v=delta.arms[i],q=a.arms[i]
+  return '<div><small>'+[names[0],names[4],names[5],names[6]][j]+' · 命中期数</small><b>'+v.hit+' → '+q.hit+'</b><small>指数 '+indexText(v,a.n)+' → '+indexText(q,a.n)+'</small></div>'
+ }).join('')+'</div><p class="hint">前 '+a.n+' 期（'+delta.start+' 至 '+delta.end+'）与本段对比，两个区间不重叠。</p>':''
+ return '<section class="panel"><h2>分奖级复核</h2><p class="hint">同样 '+comma(a.n)+' 期，相比分散组合，蓝球回退'+extra(blue.hit-base.hit)+'，红蓝联调'+extra(joint.hit-base.hit)+'。下表按注数统计，同期多注中奖逐注计入。</p>'+trend+
+ '<div class="scroll"><table>'+headRow(['模拟方案',...SSQ.prizes.slice(1)])+'<tbody>'+summary+'</tbody></table></div>'+
+ '<details><summary>本轮调整与逐期数据</summary><p>蓝球回退在前三个 60 期区间中有两个净落后时沿用原蓝球。红蓝联调还会在两注间交换红球，要求历史三段的红球配对得分均提升，并保留五组不同六红、五个不同蓝球。最近 180 期，两者均中 58 期，低于原方案的 62 期。</p><p>常规奖和四等奖的变化不能证明一、二等奖概率提高。新实验只做前瞻验证，历史回放不触发升级。</p><div class="shortcuts">'+link('lab/focus.csv','逐期号码与奖级 '+icon('save',15),'secondary')+link('lab/focus-plan.json','查看规则 '+icon('open',14),'secondary')+'</div></details></section>'
+}
 function comparison(){
- const a=LAB14.results[period],b=C2.results[period],list=[a.arms[4],a.arms[2],a.arms[3],a.arms[0],b.arms[0]]
+ const a=STUDY_S1.results[period],list=displayArms.map(i=>a.arms[i])
  const order=list.map((t,i)=>({...t,i})).sort((x,y)=>y.hit-x.hit)
- const range=[['all','全部'],['early','早期'],['late','后期'],['last','近 180 期']]
+ const range=[['all','全部'],['early','早期'],['late','后期'],['last','近 180 期'],['last60','近 60 期']]
  return '<section class="panel"><div class="spread wrap"><h2>历史回放</h2><div class="seg">'+range.map(([v,t])=>btn('period-'+v,t,'','aria-pressed="'+(period===v)+'"')).join('')+'</div></div>'+
- '<p class="hint">'+a.start+' 至 '+a.end+' 期 · 共 '+comma(a.n)+' 期 · 固定五注</p><div class="scroll"><table>'+headRow(['方案','中奖期数','命中率','一等奖','二等奖'])+'<tbody>'+
- order.map(v=>'<tr><td>'+model(v.i)+'</td><td>'+v.hit+'</td><td><span class="rate"><i style="--amount:'+pct(v.hit,a.n)+'"></i>'+pct(v.hit,a.n)+'</span></td><td>'+v.first+'</td><td>'+v.second+'</td></tr>').join('')+'</tbody></table></div>'+
- '<p class="hint">历史成绩用于探索，不触发正式方案切换。所有方案使用相同的开奖区间，不含临时派奖和福运奖。</p></section>'+
- '<section class="panel"><h2>如何读这组数据</h2><p class="hint">每期至少中一注就算命中一期。一等奖需同一注命中六红加蓝，二等奖需命中六红未中蓝。两者次数均为零时，无法推断大奖概率提高。</p><p class="hint">阶段目标为 180 期命中 108 期。公平独立开奖时，五注覆盖常规奖的单期概率上限约为 32.93%，无法保证每期命中。</p><div class="end">'+link('lab/report.html#history','查看错位对照和复算资料 '+icon('open',15))+'</div></section>'
+ '<p class="hint">'+a.start+' 至 '+a.end+' 期 · 共 '+comma(a.n)+' 期 · 固定五注</p><div class="scroll"><table>'+headRow(['方案','中奖期数','命中率','命中指数','一等奖','二等奖'])+'<tbody>'+
+ order.map(v=>'<tr><td>'+model(v.i)+'</td><td>'+v.hit+'</td><td><span class="rate"><i style="--amount:'+pct(v.hit,a.n)+'"></i>'+pct(v.hit,a.n)+'</span></td><td>'+indexText(v,a.n)+'</td><td>'+v.first+'</td><td>'+v.second+'</td></tr>').join('')+'</tbody></table></div>'+
+ '<p class="hint">命中指数为回放命中率除以 32.9347% 再乘 100。指数超过 100 不表示未来有优势。仅比较同样五注的常规奖，不含临时派奖和福运奖。</p></section>'+
+ researchUpdate()+'<section class="panel"><h2>如何读这组数据</h2><p class="hint">每期至少中一注就算命中一期。一等奖需同一注命中六红加蓝，二等奖需命中六红未中蓝。两者次数均为零时，无法推断大奖概率提高。</p><p class="hint">阶段目标为 180 期命中 108 期。公平独立开奖时，五注覆盖常规奖的单期概率上限约为 32.93%，无法保证每期命中。</p><div class="end">'+link('lab/report.html#history','查看错位对照和复算资料 '+icon('open',15))+'</div></section>'
 }
 function archive(){
  const items=[
@@ -256,7 +342,7 @@ function navigate(){
   location.replace('classic.html#'+hash);return
  }
  if(hash==='ledger'||hash==='data'){
-  checkedOnly=hash==='ledger';query=year='';page=0
+  source='live';awardFilter='all';checkedOnly=hash==='ledger';query=year='';page=0
   history.replaceState(null,'','#history')
  }
  if($('dialog').open)$('dialog').close()
@@ -280,7 +366,7 @@ function about(){
  modal('数据来源与说明','<p class="hint">工作台每期显示一套正式五注。开奖后按同一注号码核对奖级，不合并候选方案。历史回放不计入正式成绩。</p><p class="hint">开奖和锁定时间按北京时间显示。云端每天检查四次，遇到延迟时可手动刷新。核奖内容只在本机处理。</p><p class="hint">图表的和值是六个红球之和，跨度是最大与最小红球之差，奇偶比只计算红球。走势图仅描述历史数据。</p><div class="shortcuts">'+[['cloud.json','公开留档'],['https://github.com/sinper47/ssq-lab','代码仓库'],['https://github.com/wangdaodao/DoubleColorBall','开奖数据'],['https://github.com/GuofengZ/lotto-trend','走势数据'],['https://www.zhcw.com/c/2026-01-29/557266.shtml','奖级规则']].map(([u,t])=>'<a class="secondary" target="_blank" rel="noopener" href="'+u+'">'+t+icon('open',14)+'</a>').join('')+'</div>')
 }
 document.addEventListener('click',e=>{
- if(e.target.closest('a[href="#history"]')){query=year='';page=0;checkedOnly=false;if(route==='history')render()}
+ if(e.target.closest('a[href="#history"]')){source='live';query=year='';page=0;checkedOnly=false;awardFilter='all';if(route==='history')render()}
  const item=e.target.closest('[data-do]')
  if(!item)return
  const [key,arg]=item.dataset.do.split('-')
@@ -302,8 +388,9 @@ document.addEventListener('click',e=>{
  case 'clear':clear();return render()
  case 'red':case 'blue':return choose(key,+arg)
  case 'period':period=arg;return render()
- case 'csv':return save('SSQ-'+rows[0].code+'.csv','\ufeff期号,日期,红球,蓝球,和值,跨度,奇偶比\n'+matching().map(d=>[d.code,d.date,d.red.map(pad).join(' '),pad(d.blue),...odds(d)].join(',')).join('\n'),'text/csv;charset=utf-8')
- case 'reset':$('keyword').value='';query=year='';page=0;checkedOnly=false;return render()
+ case 'source':return changeSource(arg)
+ case 'csv':return exportRows()
+ case 'reset':$('keyword').value='';query=year='';page=0;checkedOnly=false;awardFilter='all';return render()
  case 'prev':case 'next':page+=key==='prev'?-1:1;render();window.scrollTo(0,0);return
  }
 })
@@ -311,8 +398,8 @@ document.addEventListener('change',e=>{
  const v=e.target.value
  if(e.target.id==='days'){days=+v;$('chart').innerHTML=chart()}
  if(e.target.id==='against'){checkIssue=v;render()}
- if(e.target.id==='year'||e.target.id==='has-lock'){
-  query=$('keyword').value.trim();year=$('year').value;checkedOnly=$('has-lock').checked;page=0;render()
+ if(['year','has-lock','award-filter'].includes(e.target.id)){
+  query=$('keyword').value.trim();year=$('year').value;awardFilter=$('award-filter').value;checkedOnly=!!$('has-lock')?.checked;page=0;render()
  }
 })
 document.addEventListener('input',e=>{

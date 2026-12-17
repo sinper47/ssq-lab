@@ -7,7 +7,8 @@ const digest=obj=>crypto.createHash('sha256').update(JSON.stringify(obj)).digest
 const sourceHash=name=>crypto.createHash('sha256').update(fs.readFileSync(__dirname+'/'+name)).digest('hex')
 const {transfer}=require('./transfer.js'),second=require('./transfer-lock.json')
 const registry=['V9.4','V9.5','V13-P1','V14-C1','V14-C2']
-const versions=Object.fromEntries(registry.slice(1).map((v,i)=>[v,i+1]))
+const trial=require('./focus-track.cjs'),full=registry.concat(trial.names)
+const versions=Object.fromEntries(full.slice(1).map((v,i)=>[v,i+1]))
 const stamp=(date,hm)=>Date.parse(date+'T'+hm+':00+08:00')
 function summarize(a){
  const sum=k=>a.reduce((s,t)=>s+t[k],0)
@@ -22,9 +23,11 @@ function compare(x,y,threshold){
  return {plus,minus,e,threshold,pass:a.hit>b.hit&&a.blocks.every((t,j)=>t>b.blocks[j])&&a.first>=b.first&&a.second>=b.second&&e>=threshold}
 }
 function select(series,active,round){
- const stats=Object.fromEntries(registry.map(k=>[k,summarize(series[k])]))
+ const roster=full.filter(k=>Object.hasOwn(series,k))
+ assert.ok(registry.every(k=>roster.includes(k))&&roster.includes(active))
+ const stats=Object.fromEntries(roster.map(k=>[k,summarize(series[k])]))
  const tests=[],winners=[]
- for(const name of registry){
+ for(const name of roster){
   if(name===active||name==='V9.4')continue
   const i=versions[name],threshold=20*i*(i+1)*round*(round+1)
   const refs=Array.from(new Set([active,'V9.5'])).filter(v=>v!==name)
@@ -50,11 +53,16 @@ async function refresh(db,meta,now=new Date()){
  assert.equal(second.source,initial.source);assert.equal(second.target,initial.target)
  const records=cases.prepare(events,snapshot),draws=db.draws.slice(db.draws.findIndex(d=>d.code===initial.source))
  const locks=db.release13?.locks?.slice()||[],frozen=new Map(db.frozen.locks.map(r=>[r.target,r]))
- const previous=locks.length,chain=[],releases=[],all=Object.fromEntries(registry.map(k=>[k,[]]))
+ const extras=db.release13?.extras?.slice()||[]
+ if(db.release13?.totals?.B1)assert.equal(extras.length,locks.length,'缺少候选留档')
+ const start=frozen.get(initial.target)
+ const enabled=extras.length>0||(!t.entries.length&&start&&+now<stamp(start.expected,'19:55'))
+ const tracker=enabled?trial.prepare():null,roster=enabled?full:registry
+ const previous=locks.length,chain=[],releases=[],all=Object.fromEntries(roster.map(k=>[k,[]]))
  const pending=t.pending,results=t.entries.slice()
  if(pending)results.push(pending)
  let state=snapshot.last,active='V9.4',status='等待上游留档',next=null
- assert.ok(locks.length<=results.length)
+ assert.ok(locks.length<=results.length&&extras.length<=locks.length)
  for(const [j,row] of results.entries()){
   const {target}=row,f=frozen.get(target),source=draws[j],isPending=j===t.entries.length
   assert.equal(source.code,f.source)
@@ -85,20 +93,21 @@ async function refresh(db,meta,now=new Date()){
   assert.ok(Date.parse(body.time)>=Date.parse(f.time)&&Date.parse(body.time)<stamp(f.expected,'19:55'))
   if(a)assert.deepEqual(a,{...body,hash:digest(body)})
   else {a={...body,hash:digest(body)};locks.push(a)}
+  const more=enabled?trial.attach(tracker,extras,j,a,f.expected,isPending,draws[j+1],now):[]
   if(isPending){status='已锁定';next=target;break}
   assert.ok(Date.parse(body.time)<stamp(draws[j+1].date,'19:55'))
-  const scores=groups.map(s=>P.score(P.unpack(s),row.draw))
-  registry.forEach((v,i)=>all[v].push(scores[i]))
-  chain.push(scores[registry.indexOf(active)])
+  const scores=groups.concat(more).map(s=>P.score(P.unpack(s),row.draw))
+  roster.forEach((v,i)=>all[v].push(scores[i]))
+  chain.push(scores[roster.indexOf(active)])
   if((j+1)%180===0){
-   const series=Object.fromEntries(registry.map(k=>[k,all[k].slice(-180)]))
+   const series=Object.fromEntries(roster.map(k=>[k,all[k].slice(-180)]))
    const decision=select(series,active,(j+1)/180)
    releases.push({...decision,end:target});active=decision.to
   }
  }
  assert.ok(locks.length>=previous)
- const totals=Object.fromEntries(registry.map(v=>[v,summarize(all[v])]))
- return {protocol:'SSQ-A1',registry,active,status,through:t.through,next,locks,releases,totals,formal:summarize(chain),stage:P.goal(chain.map(v=>v.hit)),allHit:chain.length>0&&chain.every(v=>v.hit===1)}
+ const totals=Object.fromEntries(roster.map(v=>[v,summarize(all[v])]))
+ return {protocol:'SSQ-A1',registry,active,status,through:t.through,next,locks,...(enabled?{extras}:{}),releases,totals,formal:summarize(chain),stage:P.goal(chain.map(v=>v.hit)),allHit:chain.length>0&&chain.every(v=>v.hit===1)}
 }
 async function safe(db,meta,now){
  try{return await refresh(db,meta,now)}catch(e){

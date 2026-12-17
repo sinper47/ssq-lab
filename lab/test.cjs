@@ -33,8 +33,8 @@ async function run(){
  assert.equal(A.select(series,'V9.5',2).to,'V9.5')
  assert.throws(()=>A.compare(win.slice(1),win,1))
  const src=read('report.html').split('<script>')[1].split('</script>')[0],nodes={}
- const view=Function('document','location','fetch','LAB14','C2',src+';return {paint,refresh,verify,render}')(
-  {getElementById:k=>nodes[k]??={}},{protocol:'https:'},async()=>({ok:true,json:async()=>db}),B,C)
+ const view=Function('document','location','fetch','LAB14','C2','SSQ',src+';return {paint,refresh,verify,render}')(
+  {getElementById:k=>nodes[k]??={}},{protocol:'https:'},async()=>({ok:true,json:async()=>db}),B,C,require('../records.js'))
  for(const k of ['all','last','early','late']){
   view.paint(k)
   assert.ok(nodes.board.innerHTML.includes('一等奖'))

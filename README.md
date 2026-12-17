@@ -4,6 +4,8 @@
 
 工作台只展示通过核验的当期正式五注。点击最新开奖可以逐注复盘。历史记录支持期号、日期、年份筛选与导出。号码核验支持单注点选与多行粘贴，每行六红一蓝，输入只在本机处理。
 
+开奖记录按当期五注标出一至六等奖和注数，支持按奖级、中奖、未中或无留档筛选。初始展示开奖前留档。历史模拟单独切换，不能作为提前预测的证明。导出记录包含来源和五注各自的奖级。
+
 新增研究统一登记在[研究中心](https://sinper47.github.io/ssq-lab/#archive)。[历史对比](https://sinper47.github.io/ssq-lab/#compare)与正式跟踪按不同口径显示。原有 /lab/ 链接转到正式跟踪，完整技术报告保存在 [lab/report.html](https://sinper47.github.io/ssq-lab/lab/report.html)。旧版策略、随机摇号和本机留档仍在 [classic.html](https://sinper47.github.io/ssq-lab/classic.html#ledger)。
 
 ## 本地运行和测试
@@ -13,6 +15,7 @@
 ~~~sh
 node --test workspace.test.cjs monitor.test.cjs study.test.cjs
 node lab/test.cjs
+python3 lab/focus-verify.py
 node v13/test.cjs
 node v12/test.cjs
 python3 -m http.server 8080 --bind 127.0.0.1

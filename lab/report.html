@@ -41,6 +41,7 @@ h1,h2,p{margin:0}h1{font-size:clamp(25px,3.4vw,35px);letter-spacing:.7px;line-he
 </section>
 <p class="foot">历史区间曾参与多轮研究，仅供探索。数据来自原站开奖库和 <a href="https://github.com/GuofengZ/lotto-trend">lotto-trend</a>。目前未发现可靠的概率提升。模拟中奖不等于盈利。</p>
 </main>
+<script src="../records.js"></script>
 <script src="study.js"></script>
 <script src="c2.js"></script>
 <script>
@@ -67,48 +68,20 @@ function paint(k){
  '<section class="box"><h2>复用相似情境，能否找到新六红？</h2><p class="mt">C1 按前三期的销量、奖池和一二等奖注数变化找相似案例，沿用案例下一期的整注。此区间只有 '+b.repeat+' 期的六红曾在此前出现。</p><p class="mt">C2 对齐两个时期的三次开奖，依次交换号码标签，再翻译历史案例。这样能生成历史上没有开过的六红。</p><div class="cols"><div><small>C2 新六红占比</small><strong class="green">'+pct(b.fresh,n*5)+'</strong></div><div><small>一等奖</small><strong>'+data[4].first+' 期</strong></div><div><small>二等奖</small><strong>'+data[4].second+' 期</strong></div></div><div class="signal">'+gap+'历史成绩不触发升级。</div></section></div>'+
  '<section class="box mt"><h2>同一注的红蓝命中情况</h2>'+table(['版本','常规奖','命中率','中蓝','≥4 红','≥5 红','≥4 红＋蓝','≥5 红＋蓝','一等奖','二等奖'],rows)+'<p class="sub">各列均为期数，可能重叠。错位对照只用于检查时间关系。新六红占比按注计算，不能替代中奖率。</p></section>'
 }
-function ensure(condition){if(!condition)throw Error('未能核验公开记录')}
 async function verify(db){
- const r=db.release13,f=db.tracking.summary
- ensure(r.protocol==='SSQ-A1'&&r.status!=='暂停核验'&&JSON.stringify(r.registry)===JSON.stringify(names))
- ensure(names.includes(r.active)&&r.through===f.through&&r.through===db.draws.at(-1).code&&/^\d{7}$/.test(r.through))
- const n=r.formal.n
- ensure(Number.isSafeInteger(n)&&n>=0&&r.locks.length===n+Number(!!r.next)&&r.releases.length===Math.floor(n/180))
- ensure(['已锁定','等待上游留档','等待上期市场资料','超过锁定期限'].includes(r.status))
- ensure(r.next?r.next===f.pending&&r.status==='已锁定':r.status!=='已锁定')
- const frozen=new Map(db.frozen.locks.map(x=>[x.target,x]))
- let previous=null,source='2026144',version='V9.4'
- for(const [i,l] of r.locks.entries()){
-  const {hash,...body}=l,orig=frozen.get(l.target)
-  ensure(l.previous===previous&&l.source===source&&l.version===version&&l.originalHash===orig.hash)
-  ensure(/^\d{7}$/.test(l.target)&&l.target>source&&l.groups.length===names.length&&l.groups.every(q=>/^\d{70}$/.test(q)))
-  ensure(Date.parse(l.time)>=Date.parse(orig.time)&&Date.parse(l.time)<Date.parse(orig.expected+'T19:55:00+08:00'))
-  const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(body)))
-  ensure(hash===Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,'0')).join(''))
-  if(!i)ensure(l.target===C2.lock.target&&l.groups[3]===LAB14.lock.groups&&l.groups[4]===C2.lock.groups)
-  previous=hash;source=l.target
-  if(i<n&&(i+1)%180===0){
-   const d=r.releases[(i+1)/180-1]
-   ensure(d.from===version&&names.includes(d.to)&&d.end===source)
-   version=d.to
-  }
- }
- ensure(source===(r.next||r.through)&&version===r.active)
- for(const s of [r.formal,...names.map(v=>r.totals[v])]){
-  ensure(s.n===n&&[s.hit,s.first,s.second].every(x=>Number.isSafeInteger(x)&&x>=0&&x<=n))
- }
- return r
+ return (await SSQ.verify(db,LAB14.lock,C2.lock)).r
 }
 function render(r){
- const s=r.formal,n=s.n,cycle=n%180,l=r.locks.at(-1)
+ const s=r.formal,n=s.n,cycle=n%180,l=r.locks.at(-1),roster=r.extras?names.concat(SSQ.extras):names
  const pctTitle=n?pct(s.hit,n):'—'
  const t=tile('当前正式版',r.active,r.next?'第 '+r.next+' 期已锁定':r.status)+tile('前瞻命中率',pctTitle,s.hit+' / '+n+' 期常规奖')+tile('一等奖 · 二等奖',s.first+' / '+s.second,'分别按实中期数记录')+tile('距下次复核',180-cycle+' 期','已完成 '+r.releases.length+' 轮')
- const rows=names.map(v=>{const x=r.totals[v];return [v===r.active?'selected':'',v,x.hit,pct(x.hit,n),x.first,x.second]})
+ const rows=roster.map(v=>{const x=r.totals[v];return [v===r.active?'selected':'',v,x.hit,pct(x.hit,n),x.first,x.second]})
  const progress=[0,1,2].map(i=>'<div class="track"><div class="bar" style="width:'+Math.max(0,Math.min(100,(cycle-60*i)/.6))+'%"></div></div>').join('')
  let forecast=''
  if(r.next){
-  const g=l.groups[names.indexOf(r.active)].match(/.{14}/g)
-  forecast='<details><summary>查看第 '+r.next+' 期正式版五注和留档摘要</summary><div class="wrap"><section class="lock">'+g.map(v=>v.slice(0,12).match(/../g).join(' ')+'　<b>'+v.slice(12)+'</b>').join('<br>')+'</section><section class="break"><small>锁定时间（北京时间）<br>'+new Date(l.time).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai'})+'<br>SHA-256<br>'+l.hash+'</small></section></div></details>'
+  const a=SSQ.extras.includes(r.active)?r.extras.at(-1):l
+  const g=l.groups.concat(r.extras?.at(-1)?.groups||[])[roster.indexOf(r.active)].match(/.{14}/g)
+  forecast='<details><summary>查看第 '+r.next+' 期正式版五注和留档摘要</summary><div class="wrap"><section class="lock">'+g.map(v=>v.slice(0,12).match(/../g).join(' ')+'　<b>'+v.slice(12)+'</b>').join('<br>')+'</section><section class="break"><small>锁定时间（北京时间）<br>'+new Date(a.time).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai'})+'<br>SHA-256<br>' +a.hash+'</small></section></div></details>'
  }
  const decisions=r.releases.slice().reverse().map(d=>'<p>截至第 '+d.end+' 期　'+d.from+(d.from===d.to?' 维持原版':' → '+d.to)+'</p>').join('')
  return '<div class="stats compact">'+t+'</div><section class="box mt"><div class="row"><h2>同期开奖对比</h2><small>已收录至 '+r.through+' 期　·　'+r.status+'</small></div><div class="progress">'+progress+'</div><div class="row"><small>本轮 '+cycle+' / 180 期　·　每格 60 期</small><small>累计阶段指标'+(r.stage.pass?'已满足':'尚未满足')+'</small></div>'+

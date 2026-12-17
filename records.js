@@ -1,6 +1,7 @@
 'use strict'
 const SSQ=(()=>{
  const models=['V9.4','V9.5','V13-P1','V14-C1','V14-C2']
+ const extras=['B1','S1']
  const prizes=['未中常规奖','一等奖','二等奖','三等奖','四等奖','五等奖','六等奖']
  const pad=n=>String(n).padStart(2,'0')
  function check(ok){if(!ok)throw Error('留档校验未通过')}
@@ -29,6 +30,32 @@ const SSQ=(()=>{
   const level=(blue?[6,6,6,5,4,3,1]:[0,0,0,0,5,4,2])[red]
   return {red,blue,level,prize:prizes[level]}
  }
+ function award(record,draw){
+  if(!record)return null
+  const levels=record.tickets.map(t=>score(t,draw).level)
+  const counts=prizes.map((_,i)=>levels.filter(k=>k===i).length)
+  const labels=prizes.flatMap((name,i)=>i&&counts[i]?[name+(counts[i]>1?' ×'+counts[i]:'')]:[])
+  return {levels,counts,labels,won:labels.length>0,total:levels.length-counts[0],top:counts.findIndex((n,i)=>i&&n>0)}
+ }
+ function matches(item,filter){
+  if(filter==='all')return true
+  if(filter==='none')return !item
+  if(!item)return false
+  if(filter==='win')return item.won
+  if(filter==='miss')return !item.won
+  return Boolean(item.counts[Number(filter)])
+ }
+ function index(hit,n){return n?hit/n/(5836380/17721088)*100:null}
+ async function portfolios(text,expected){
+  check(await sha(text)===expected)
+  const source=JSON.parse(text),out=new Map()
+  check(source.length===2724)
+  for(const [code,tickets,blues] of source){
+   check(/^\d{7}$/.test(code)&&!out.has(code)&&/^\d{10}$/.test(blues))
+   out.set(code,{target:code,simulation:true,version:'V9.4',tickets:unpack(tickets)})
+  }
+  return out
+ }
  function merge(...sources){
   const map=new Map()
   for(const rows of sources)for(const d of rows){
@@ -39,11 +66,11 @@ const SSQ=(()=>{
   }
   return [...map.values()].sort((a,b)=>b.code.localeCompare(a.code))
  }
- async function verifyHash({hash,...record}){
-  const raw=new TextEncoder().encode(JSON.stringify(record))
-  const digest=await crypto.subtle.digest('SHA-256',raw)
-  check(hash===Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join(''))
+ async function sha(text){
+  const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text))
+  return Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')
  }
+ async function verifyHash({hash,...record}){check(hash===await sha(JSON.stringify(record)))}
  const cutoff=date=>Date.parse(date+'T19:55:00+08:00')
  async function verify(db,c1,c2){
   const r=db.release13,f=db.tracking.summary,n=r.formal.n
@@ -54,7 +81,10 @@ const SSQ=(()=>{
   check(r.next?r.next===f.pending&&r.status==='已锁定':r.status!=='已锁定')
   const original=new Map(db.frozen.locks.map(x=>[x.target,x]))
   check(original.size===db.frozen.locks.length)
-  const checked=new Map(),totals=Object.fromEntries(['formal',...models].map(k=>[k,{hit:0,first:0,second:0}]))
+  const roster=r.extras?models.concat(extras):models
+  if(r.extras)check(r.extras.length===r.locks.length)
+  else check(!extras.some(k=>Object.hasOwn(r.totals,k)))
+  const checked=new Map(),totals=Object.fromEntries(['formal',...roster].map(k=>[k,{hit:0,first:0,second:0}]))
   const offset=db.draws.findIndex(d=>d.code===c1.source)
   check(offset>=0&&offset+n+1===db.draws.length)
   let active=models[0],previous=null
@@ -66,20 +96,28 @@ const SSQ=(()=>{
    check(lock.groups.length===models.length&&lock.groups[0]===base.groups[0]&&lock.groups[1]===base.groups[1])
    if(!i)check(lock.target===c1.target&&lock.target===c2.target&&lock.groups[3]===c1.groups&&lock.groups[4]===c2.groups)
    await Promise.all([verifyHash(lock),verifyHash(base)])
-   const sets=lock.groups.map(unpack),index=models.indexOf(active)
+   const extra=r.extras?.[i]
+   if(r.extras){
+    check(extra.parent===lock.hash&&extra.target===lock.target&&extra.groups.length===extras.length&&extra.previous===(r.extras[i-1]?.hash||null))
+    const stamp=Date.parse(extra.time)
+    check(stamp>=Date.parse(lock.time)&&stamp<cutoff(base.expected)&&(!d||stamp<cutoff(d.date)))
+    await verifyHash(extra)
+   }
+   const sets=lock.groups.concat(extra?.groups||[]).map(unpack),index=roster.indexOf(active)
    previous=lock.hash
-   checked.set(lock.target,{...lock,tickets:sets[index],expected:base.expected})
+   const chosen=extras.includes(active)?{...lock,...extra,main:lock}:lock
+   checked.set(lock.target,{...chosen,...(d?{sets}:{}),tickets:sets[index],expected:base.expected})
    if(!d)continue
    check(Date.parse(lock.time)<cutoff(d.date))
-   for(const k of ['formal',...models]){
-    const results=sets[k==='formal'?index:models.indexOf(k)].map(t=>score(t,d))
+   for(const k of ['formal',...roster]){
+    const results=sets[k==='formal'?index:roster.indexOf(k)].map(t=>score(t,d))
     totals[k].hit+=+results.some(t=>t.level)
     totals[k].first+=+results.some(t=>t.level===1)
     totals[k].second+=+results.some(t=>t.level===2)
    }
    if((i+1)%180===0){
     const change=r.releases[(i+1)/180-1]
-    check(change.from===active&&models.includes(change.to)&&change.end===lock.target)
+    check(change.from===active&&roster.includes(change.to)&&change.end===lock.target)
     active=change.to
    }
   }
@@ -94,8 +132,8 @@ const SSQ=(()=>{
    await verifyHash(old)
    checked.set(d.code,{...old,tickets:unpack(old.groups[0]),legacy:true,version:models[0]})
   }
-  return {r,checked,current:checked.get(r.next)}
+  return {r,roster,checked,current:checked.get(r.next)}
  }
- return {verify,models,merge,score,valid,unpack,parse,plain,pad}
+ return {verify,models,extras,prizes,award,matches,index,portfolios,merge,score,valid,unpack,parse,plain,pad}
 })()
 if(typeof module!=='undefined')module.exports=SSQ
