@@ -32,7 +32,7 @@ async function run(){
  series['V9.5']=win;assert.equal(decide(),'V9.5')
  assert.equal(A.select(series,'V9.5',2).to,'V9.5')
  assert.throws(()=>A.compare(win.slice(1),win,1))
- const src=read('index.html').split('<script>')[1].split('</script>')[0],nodes={}
+ const src=read('report.html').split('<script>')[1].split('</script>')[0],nodes={}
  const view=Function('document','location','fetch','LAB14','C2',src+';return {paint,refresh,verify,render}')(
   {getElementById:k=>nodes[k]??={}},{protocol:'https:'},async()=>({ok:true,json:async()=>db}),B,C)
  for(const k of ['all','last','early','late']){
@@ -43,7 +43,7 @@ async function run(){
  await view.refresh()
  assert.ok(nodes.live.innerHTML.includes('2026145'))
  await assert.rejects(view.verify(change))
- const root=read('../index.html'),extract=(start,end)=>root.split('function '+start)[1].split('function '+end)[0]
+ const root=read('../classic.html'),extract=(start,end)=>root.split('function '+start)[1].split('function '+end)[0]
  const render=Function('cloud','rows','f','ticketList','function valid'+extract('valid(','validateEntry(').split('\n')[0].replace(/^/,'(')+'\nfunction monUnpack('+extract('monUnpack(','monExport(')+'\nfunction labEntry14('+extract('labEntry14(','picker(')+'\nreturn labEntry14()')
  assert.ok(render(db,db.draws,{target:r.next},q=>q.length+' tested').includes('5 tested'))
  assert.ok(!render(db,db.draws,{target:'2026146'},()=>1).includes('已锁定'))

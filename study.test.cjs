@@ -1,6 +1,6 @@
 // Run with node --test study.test.cjs from this directory. No network or writes.
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs')
-const src=fs.readFileSync('sync.cjs','utf8'),html=fs.readFileSync('index.html','utf8')
+const src=fs.readFileSync('sync.cjs','utf8'),html=fs.readFileSync('classic.html','utf8')
 const data=JSON.parse(html.split('const seed=')[1].split('.map(([code,date')[0]).map(([code,date,...v])=>({code,date,red:v.slice(0,6),blue:v[6]}))
 const build=()=>Function('require','module',src+'\nreturn {update,db,cycle,study,evaluateArm,spreadRate,evidence,isSpread}')(
  name=>name==='node:fs'?{readFileSync:()=>html,existsSync:()=>false}:require(name),{})

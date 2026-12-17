@@ -1,0 +1,403 @@
+'use strict'
+;(()=>{
+const $=id=>document.getElementById(id)
+const {pad,score,plain,models}=SSQ
+const paths={
+ home:'M3 4h7v7H3z M14 4h7v5h-7z M3 15h7v5H3z M14 13h7v7h-7z',
+ history:'M4 6a10 10 0 1 1-1 10 M3 3v5h5 M12 7v6l4 2',
+ check:'M9 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-9 M7 12l4 4L21 4',
+ research:'M8 3h8M10 3v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3M8 14h8',
+ sync:'M21 11a9 9 0 0 0-15-6L3 8m0-5v5h5 M3 13a9 9 0 0 0 15 6l3-3m0 5v-5h-5',
+ moon:'M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z',
+ sun:'M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0 M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',
+ copy:'M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM16 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1',
+ tick:'m4 12 5 5L20 6', lock:'M6 10h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2ZM7 10V7a5 5 0 1 1 10 0v3 M12 14v3',
+ next:'m9 6 6 6-6 6',prev:'m15 6-6 6 6 6', arrow:'M4 12h16m-6-6 6 6-6 6',close:'M6 6l12 12M6 18 18 6',
+ calendar:'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM3 10h18M8 3v4m8-4v4',
+ trophy:'M7 3h10v6c0 8-10 8-10 0V3ZM7 5H3q0 7 5 7m9-7h4q0 7-5 7m-4 3v4m-4 2h8',
+ search:'M18 10a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5',
+ save:'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',open:'M10 5H5v14h14v-5M14 4h6v6M20 4l-9 9',
+ shield:'M12 3 4 6v5q0 7 8 11 8-4 8-11V6L12 3ZM8 12l3 3 5-6',
+ chart:'M3 4v16h18M7 14l4-5 4 3 6-7'
+}
+const icon=(name,size=18)=>'<svg width="'+size+'" height="'+size+'" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[name]+'"/></svg>'
+const nav=[['pick','工作台','home'],['history','开奖记录','history'],['check','号码核验','check'],['research','研究中心','research']]
+const tabs=[['research','正式跟踪'],['compare','历史对比'],['archive','工具与档案']]
+const escapeHTML=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const comma=n=>n.toLocaleString('zh-CN'),pct=(a,n)=>n?(a*100/n).toFixed(2)+'%':'—'
+const btn=(action,text,cls='link',attr='')=>'<button type="button" class="'+cls+'" data-do="'+action+'" '+attr+'>'+text+'</button>'
+const link=(url,text,cls='link')=>'<a href="'+url+'" class="'+cls+'">'+text+'</a>'
+const tool=(action,name,label)=>btn(action,icon(name),'icon-btn','aria-label="'+label+'" title="'+label+'"')
+const badge=(s,cls='')=>'<span class="tag '+cls+'">'+s+'</span>'
+const shortDate=d=>+d.slice(5,7)+' 月 '+Number(d.slice(8))+' 日'
+const day=d=>'周'+'日一二三四五六'[new Date(d).getUTCDay()]
+const bj=t=>new Date(+new Date(t)+28800000).toISOString().slice(0,16).replace('T',' ')
+const isOld=t=>Date.now()-Date.parse(t)>86400000
+const textTime=t=>bj(t).slice(5)
+const sum=d=>d.red.reduce((a,b)=>a+b,0),span=d=>Math.max(...d.red)-Math.min(...d.red)
+const parity=d=>{const k=d.red.filter(x=>x%2).length;return k+'∶'+(6-k)}
+const odds=d=>[sum(d),span(d),parity(d)]
+const meta=(code,date)=>'第 '+code+' 期　'+shortDate(date)+' '+day(date)
+let route='pick',db=null,state=null,cloudRows=[],recent=[],earlier=[],rows=[],busy=false,err='',saved=false
+let see='sum',days=10,period='all',page=0,query='',year='',historyErr=false,readyPast=false,checkedOnly=false
+let picked={red:[],blue:null},checkIssue='',batch='',verified=[],inputError='',timer
+function toast(s){clearTimeout(timer);$('toast').textContent=s;timer=setTimeout(()=>$('toast').textContent='',2300)}
+function modal(title,content){
+ $('dialog').innerHTML='<div class="spread"><h2 id="modal-title">'+title+'</h2>'+tool('close','close','关闭')+'</div>'+content
+ if(!$('dialog').open)$('dialog').showModal()
+ $('dialog').scrollTop=0
+}
+function theme(){
+ const dark=document.documentElement.dataset.theme==='dark',title=dark?'切换为浅色':'切换为深色'
+ $('theme').innerHTML=icon(dark?'sun':'moon',19)
+ $('theme').title=title;$('theme').setAttribute('aria-label',title)
+}
+function balls(q,cls='',draw){
+ return '<div class="balls '+cls+'">'+q.red.concat(q.blue).map((n,i)=>{
+  const blue=i===6,dim=draw&&!(blue?draw.blue===n:draw.red.includes(n))
+  return (blue?'<span class="plus">+</span>':'')+'<span class="ball '+(blue?'blue':'')+(dim?' dim':'')+'">'+pad(n)+'</span>'
+ }).join('')+'</div>'
+}
+const empty=msg=>'<div class="empty">'+msg+'</div>'
+function locked(){
+ const x=state?.current
+ if(!x)return '<section class="panel pending"><h1>本期五注</h1>'+empty((!db&&busy?'正在读取开奖前留档…':!state?'暂时无法核验正式留档。':state.r.status+'，暂无可展示的正式五注。')+'<br>'+btn('sync','重新同步 '+icon('sync',15)))+'</section>'
+ const snapshot=saved||isOld(db.tracking.summary.checkedAt)
+ const expired=Date.now()>=Date.parse(x.expected+'T21:00:00+08:00')
+ return '<section class="panel pick"><div class="spread pick-head"><div><div class="flex"><h1>'+(snapshot?'留档五注':'本期五注')+'</h1>'+badge(icon('lock',13)+(expired?'待核奖':'已锁定'),'green')+'</div><p class="issue">第 <b>'+x.target+'</b> 期 <i></i> '+shortDate(x.expected)+' '+day(x.expected)+(expired?' 等待开奖同步':' 预计开奖')+'</p></div>'+
+ btn('copy-all',icon('copy',17)+'复制五注','primary')+'</div><ol class="tickets">'+
+ x.tickets.map((q,i)=>'<li><span class="idx">'+pad(i+1)+'</span>'+balls(q)+tool('copy-'+i,'copy','复制第 '+(i+1)+' 注')+'</li>').join('')+
+ '</ol><div class="spread seal"><span>'+icon('shield',17)+'<span>正式方案 · '+textTime(x.time)+' 锁定</span></span>'+btn('seal','留档详情'+icon('next',15))+'</div></section>'
+}
+function summary(tickets,d){
+ const wins=tickets.map(q=>score(q,d)).filter(x=>x.level).sort((a,b)=>a.level-b.level)
+ return wins.length?'命中 '+wins.length+' 注'+(wins.length===1?' · ':' · 最高')+wins[0].prize:'未中常规奖'
+}
+function latest(){
+ const d=rows[0]
+ if(!d||!db&&busy)return '<section class="panel result"><h2>最新开奖</h2>'+empty('等待开奖数据')+'</section>'
+ const pre=state?.checked.get(d.code)
+ const note=pre?(pre.legacy?'旧版 · ':'')+summary(pre.tickets,d):'无对应的开奖前留档'
+ return '<section class="panel result"><h2>'+(db&&!saved?'最新开奖':'历史开奖')+'</h2><p>'+meta(d.code,d.date)+'</p>'+balls(d,'white')+
+ '<div class="spread result-foot"><span>'+icon('trophy',17)+note+'</span>'+btn('detail-'+d.code,(pre?'查看复盘':'开奖详情')+icon('next',15))+'</div></section>'
+}
+function chart(){
+ const data=rows.slice(0,days).reverse(),by=see==='sum'?sum:span
+ const header='<div class="spread"><h2>红球走势</h2><div class="flex"><div class="seg">'+[['sum','和值'],['span','跨度']].map(([v,t])=>btn('trend-'+v,t,'','aria-pressed="'+(v===see)+'"')).join('')+'</div><select id="days" aria-label="走势区间">'+[10,20,30].map(n=>'<option value="'+n+'" '+(n===days?'selected':'')+'>近 '+n+' 期</option>').join('')+'</select></div></div>'
+ if(data.length<2)return header+empty(historyErr?'历史数据加载失败。'+btn('retry','重试'):'正在读取历史数据…')
+ const values=data.map(by),step=see==='sum'?20:5
+ const lo=Math.max(0,Math.floor(Math.min(...values)/step)*step),hi=Math.ceil(Math.max(...values)/step)*step
+ const stride=Math.max(1,Math.ceil((hi-lo)/3)),x=i=>31+i*350/(values.length-1),y=v=>14+102*(1-(v-lo)/(stride*3))
+ const line=values.map((v,i)=>(i?'L':'M')+x(i)+','+y(v)).join(' ')
+ const label=see==='sum'?'和值':'跨度'
+ let svg='<svg viewBox="0 0 400 148" role="img" aria-label="近 '+data.length+' 期红球'+label+' '+values.join('、')+'"><defs><linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#477cf6" stop-opacity=".26"/><stop offset="1" stop-color="#477cf6" stop-opacity=".01"/></linearGradient></defs>'
+ for(let i=0;i<4;i++){
+  const v=lo+i*stride
+  svg+='<path d="M31 '+y(v)+'H385" stroke="var(--line)" stroke-dasharray="4 4"/><text text-anchor="end" x="24" y="'+(y(v)+4)+'">'+v+'</text>'
+ }
+ svg+='<path d="'+line+'L381,116H31Z" fill="url(#area)"/><path d="'+line+'" fill="none" stroke="var(--accent)" stroke-linejoin="round" stroke-width="2.4"/>'
+ const marks=new Set(Array.from({length:5},(_,i)=>Math.round(i*(values.length-1)/4)))
+ data.forEach((d,i)=>{
+  if(marks.has(i))svg+='<text x="'+x(i)+'" y="139" text-anchor="middle">'+d.code.slice(-3)+'期</text>'
+  svg+='<circle cx="'+x(i)+'" cy="'+y(values[i])+'" r="'+(i===values.length-1?4.6:days===10?3.4:2.3)+'" stroke="var(--accent)" stroke-width="2" fill="'+(i===values.length-1?'var(--accent)':'var(--panel)')+'"/>'
+ })
+ const mean=(values.reduce((a,b)=>a+b,0)/values.length).toFixed(1)
+ return header+'<div class="graph-info">最新'+label+' <b>'+values.at(-1)+'</b>　近 '+values.length+' 期平均 <b>'+mean+'</b></div><div class="plot" id="plot" data-count="'+data.length+'">'+svg+'</svg><div id="tip" hidden></div></div>'
+}
+function table(list){
+ if(!list.length)return empty('未找到符合条件的开奖记录')
+ return '<div class="draw-table"><div class="draw-label"><span>期号</span><span>开奖日期</span><span>开奖号码</span><span>和值</span><span>跨度</span><span>奇偶比</span><span></span></div>'+
+ list.map(d=>'<button class="draw-line" data-do="detail-'+d.code+'" aria-label="查看第 '+d.code+' 期开奖详情"><b>'+d.code+'</b><span class="draw-date">'+d.date+' <small>'+day(d.date)+'</small></span>'+balls(d,'mini')+odds(d).map(v=>'<span class="metric">'+v+'</span>').join('')+icon('next',17)+'</button>').join('')+'</div>'
+}
+function home(){
+ return '<div class="dashboard">'+locked()+'<div class="rail">'+latest()+'<section class="panel chart" id="chart">'+chart()+'</section></div></div>'+
+ '<section class="panel recent"><div class="spread"><h2>近期开奖</h2>'+link('#history','全部记录'+icon('next',16))+'</div>'+
+ (rows.length?table(rows.slice(0,5)):empty('正在加载开奖数据…'))+'</section>'
+}
+function detail(code){
+ const d=rows.find(v=>v.code===code)
+ if(!d)return
+ const x=state?.checked.get(code)
+ const hdr='<div class="actual"><p>'+d.date+' '+day(d.date)+' · 开奖号码</p>'+balls(d)+'<div class="flex facts">和值 '+sum(d)+'　跨度 '+span(d)+'　奇偶比 '+parity(d)+'</div></div>'
+ const result=x?'<div class="spread"><h3>五注复盘</h3><b class="score">'+summary(x.tickets,d)+'</b></div>'+results(x.tickets,d)+
+ '<p class="hint">'+(x.legacy?'旧版跟踪记录，不计入本轮正式成绩。':'当期正式方案 '+x.version+'。')+'亮色表示命中。</p>':'<p>此期没有对应的正式五注留档。</p>'
+ modal('第 '+code+' 期',hdr+result+'<div class="end">'+btn('against-'+code,'核验我的号码'+icon('arrow',16),'primary')+'</div>')
+}
+function results(q,d){
+ return '<ol class="matches">'+q.map(t=>{
+  const h=score(t,d)
+  return '<li>'+balls(t,'mini',d)+'<span>'+h.red+' 红 '+h.blue+' 蓝</span><b class="'+(h.level?'score':'')+'">'+(h.level?h.prize:'未中')+'</b></li>'
+ }).join('')+'</ol>'
+}
+function receipt(){
+ const x=state.current
+ modal('第 '+x.target+' 期 · 留档详情','<dl>'+[['正式方案',x.version],['使用数据','截至 '+x.source+' 期'],['锁定时间',bj(x.time)+'（北京）'],['预计开奖',x.expected+' '+day(x.expected)],['记录校验','SHA-256 已核对']].map(([k,v])=>'<dt>'+k+'</dt><dd>'+v+'</dd>').join('')+'</dl><code>'+x.hash+'</code><p class="hint">留档只记录开奖前生成的五注。开奖后可在开奖记录中逐注复盘。</p><div class="end">'+link('#research','查看正式跟踪')+btn('download',icon('save',16)+'下载留档','primary')+'</div>')
+}
+function matching(){
+ return rows.filter(d=>(!year||d.date.startsWith(year))&&(!query||d.code.includes(query)||d.date.includes(query))&&(!checkedOnly||state?.checked.has(d.code)))
+}
+function historyPage(){
+ const a=matching(),total=Math.max(1,Math.ceil(a.length/15))
+ page=Math.min(page,total-1)
+ const years=[...new Set(rows.map(x=>x.date.slice(0,4)))]
+ return '<div class="page-title"><h1>开奖记录</h1>'+btn('csv',icon('save',16)+'导出记录','secondary',''+(a.length?'':'disabled'))+'</div>'+
+ '<section class="panel"><form id="filter" class="filters"><label class="search">'+icon('search')+'<input type="search" id="keyword" inputmode="text" aria-label="按期号或日期查询" placeholder="输入期号或日期" value="'+escapeHTML(query)+'" maxlength="12"></label><select id="year" aria-label="开奖年份"><option value="">全部年份</option>'+years.map(v=>'<option '+(v===year?'selected':'')+'>'+v+'</option>').join('')+'</select><button class="primary">查询</button>'+btn('reset','重置')+'</form>'+
+ '<div class="spread info"><span>共 '+comma(a.length)+' 期'+(!readyPast?' · '+(historyErr?'部分数据未载入':'加载历史中'):'')+'</span><label><input type="checkbox" id="has-lock" '+(checkedOnly?'checked':'')+'> 仅看可复盘</label></div>'+
+ table(a.slice(page*15,(page+1)*15))+'<div class="pager">'+btn('prev',icon('prev',15)+'上一页','secondary',!page?'disabled':'')+ (page+1)+' / '+total+btn('next','下一页'+icon('next',15),'secondary',page+1>=total?'disabled':'')+'</div></section>'
+}
+function currentDraw(){
+ if(!db&&busy)return null
+ return rows.find(d=>d.code===checkIssue)||rows[0]
+}
+function checkPage(){
+ const d=currentDraw()
+ if(!d)return '<section class="panel">'+empty(busy?'正在读取开奖数据…':'暂无开奖记录。'+btn('sync','重新同步'))+'</section>'
+ if(!checkIssue)checkIssue=d.code
+ const grid=(count,key)=>'<div class="grid-balls '+key+'">'+Array.from({length:count},(_,i)=>{
+  const v=i+1,on=key==='red'?picked.red.includes(v):picked.blue===v
+  return btn(key+'-'+v,pad(v),'','aria-label="'+(key==='red'?'红':'蓝')+'球 '+v+'" aria-pressed="'+on+'"')
+ }).join('')+'</div>'
+ const result=verified.length?'<div class="spread block-title"><h2>核验结果</h2><b class="score">'+summary(verified,d)+'</b></div>'+results(verified,d)+'<p class="hint">亮色表示命中。仅统计常规奖，不含福运奖和临时派奖。</p>':empty('点选六红一蓝，或粘贴号码后核验。')
+ return '<div class="page-title"><h1>号码核验</h1><label class="flex">核验期号<select id="against" aria-label="选择核验期号">'+rows.map(v=>'<option value="'+v.code+'" '+(d.code===v.code?'selected':'')+'>'+v.code+' 期</option>').join('')+'</select></label></div><div class="check-grid"><section class="panel"><div class="spread"><h2>我的号码</h2>'+btn('clear','清空')+'</div>'+
+ '<div class="spread block-title"><h3 class="red-text">红球</h3><span>'+picked.red.length+' / 6</span></div>'+grid(33,'red')+
+ '<div class="spread block-title"><h3 class="blue-text">蓝球</h3><span>'+(picked.blue?1:0)+' / 1</span></div>'+grid(16,'blue')+
+ '<form id="check-form"><label for="batch">粘贴号码 <small>每行一注，最多 100 注</small></label><textarea id="batch" rows="3" maxlength="4800" placeholder="01 02 03 04 05 06 + 07">'+escapeHTML(batch)+'</textarea><p id="input-error" role="alert">'+escapeHTML(inputError)+'</p><button class="primary">'+icon('check')+'核验号码</button><p class="hint">号码仅在本机核验，不会上传。</p></form></section>'+
+ '<section class="panel"><div class="spread"><h2>核对开奖</h2><b>第 '+d.code+' 期</b></div>'+
+ '<div class="actual"><p>'+d.date+' '+day(d.date)+'</p>'+balls(d)+'</div><div id="checked" aria-live="polite">'+result+'</div></section></div>'
+}
+function choose(key,n){
+ const {red,blue}=picked
+ if(key==='blue')picked.blue=blue===n?null:n
+ else if(red.includes(n))picked.red=red.filter(x=>x!==n)
+ else if(red.length<6){red.push(n);red.sort((a,b)=>a-b)}
+ else return toast('已选满六个红球，可先取消一个')
+ verified=[];batch='';inputError=''
+ if(SSQ.valid(picked)){batch=plain([picked]);verified=[picked]}
+ render()
+ document.querySelector('[data-do="'+key+'-'+n+'"]')?.focus({preventScroll:true})
+}
+function validate(){
+ try{
+  verified=SSQ.parse(batch);inputError=''
+  if(verified.length===1)picked={red:verified[0].red.slice(),blue:verified[0].blue}
+  else picked={red:[],blue:null}
+  render()
+  if(innerWidth<860)$('checked').scrollIntoView({block:'center'})
+ }catch(e){inputError=e.message;$('input-error').textContent=inputError;$('batch').focus()}
+}
+const names=['分散组合','去重投票','逐期切换','相似案例','号码置换']
+const model=(i,flag='')=>'<div class="model"><b>'+names[i]+'</b> <small>'+models[i]+'</small>'+flag+'</div>'
+const headRow=headers=>'<thead><tr>'+headers.map(s=>'<th>'+s+'</th>').join('')+'</tr></thead>'
+function ongoing(){
+ if(!state)return '<section class="panel">'+empty('正式记录暂时无法核验。'+btn('sync','重新同步'))+'</section>'
+ const {r}=state,s=r.formal,n=s.n,pos=n%180
+ const counts=[['正式方案',r.active],['常规奖命中率',pct(s.hit,n)],['一等奖',s.first+' 期'],['二等奖',s.second+' 期']]
+ const list=models.map((v,i)=>{
+  const t=r.totals[v],active=v===r.active
+  return '<tr class="'+(active?'current':'')+'"><td>'+model(i,active?badge('正式','green'):'')+'</td><td>'+t.hit+' / '+n+'</td><td>'+pct(t.hit,n)+'</td><td>'+t.first+'</td><td>'+t.second+'</td></tr>'
+ }).join('')
+ const changes=r.releases.slice().reverse().map(v=>'<p>第 '+v.end+' 期 · '+(v.to===v.from?'保留 '+v.to:v.from+' → '+v.to)+'</p>').join('')
+ return '<section class="panel"><div class="spread"><h2>正式方案成绩</h2>'+link('#ledger','留档复盘'+icon('next',16))+'</div>'+
+ '<div class="stats">'+counts.map(([k,v])=>'<div><small>'+k+'</small><strong>'+v+'</strong></div>').join('')+'</div>'+
+ '<div class="spread"><b>第 '+(r.releases.length+1)+' 轮评估</b><span>'+pos+' / 180 期</span></div><progress max="180" value="'+pos+'"></progress><p>自第 2026145 期开始，已核验 '+n+' 期，命中 '+s.hit+' 期。'+(r.next?'第 '+r.next+' 期已留档，等待开奖。':r.status)+'每期五注中任意一注获常规奖计一次。</p></section>'+
+ '<section class="panel"><div class="spread"><h2>同期方案对比</h2>'+link('#compare','历史对比'+icon('next',16))+'</div><div class="scroll"><table>'+headRow(['方案','命中 / 已核验','命中率','一等奖','二等奖'])+'<tbody>'+list+'</tbody></table></div>'+
+ '<p class="hint">只统计开奖前留档的期次。未开奖显示「—」，历史回放单独计算。</p>'+
+ '<details><summary>自动升级规则与记录</summary><p>每满 180 期复核。候选在三个连续的 60 期内均须领先当前方案和去重投票对照，并通过配对检验。一、二等奖次数分别不能减少。通过后从下期切换。</p>'+(changes||'<p>尚未完成首轮评估。</p>')+link('lab/report.html','完整核验报告 '+icon('open',14))+'</details></section>'
+}
+function comparison(){
+ const a=LAB14.results[period],b=C2.results[period],list=[a.arms[4],a.arms[2],a.arms[3],a.arms[0],b.arms[0]]
+ const order=list.map((t,i)=>({...t,i})).sort((x,y)=>y.hit-x.hit)
+ const range=[['all','全部'],['early','早期'],['late','后期'],['last','近 180 期']]
+ return '<section class="panel"><div class="spread wrap"><h2>历史回放</h2><div class="seg">'+range.map(([v,t])=>btn('period-'+v,t,'','aria-pressed="'+(period===v)+'"')).join('')+'</div></div>'+
+ '<p class="hint">'+a.start+' 至 '+a.end+' 期 · 共 '+comma(a.n)+' 期 · 固定五注</p><div class="scroll"><table>'+headRow(['方案','中奖期数','命中率','一等奖','二等奖'])+'<tbody>'+
+ order.map(v=>'<tr><td>'+model(v.i)+'</td><td>'+v.hit+'</td><td><span class="rate"><i style="--amount:'+pct(v.hit,a.n)+'"></i>'+pct(v.hit,a.n)+'</span></td><td>'+v.first+'</td><td>'+v.second+'</td></tr>').join('')+'</tbody></table></div>'+
+ '<p class="hint">历史成绩用于探索，不触发正式方案切换。所有方案使用相同的开奖区间，不含临时派奖和福运奖。</p></section>'+
+ '<section class="panel"><h2>如何读这组数据</h2><p class="hint">每期至少中一注就算命中一期。一等奖需同一注命中六红加蓝，二等奖需命中六红未中蓝。两者次数均为零时，无法推断大奖概率提高。</p><p class="hint">阶段目标为 180 期命中 108 期。公平独立开奖时，五注覆盖常规奖的单期概率上限约为 32.93%，无法保证每期命中。</p><div class="end">'+link('lab/report.html#history','查看错位对照和复算资料 '+icon('open',15))+'</div></section>'
+}
+function archive(){
+ const items=[
+  ['lab/report.html','相似案例与号码置换','V14','市场数据、错位对照与自动切换规则'],
+  ['v13/','逐期切换与配对','V13','24 种方案与红蓝球重新配对'],
+  ['v12/','双通道实验','V12','常规奖和六红分别跟踪'],
+  ['v11/','顺序实验','V11','滚动更新与早期样本复验'],
+  ['v11/#v10','联合研究','V10','红蓝组合和重叠控制'],
+  ['classic.html#monitor','旧版自动跟踪','V9.6','查看原始五注记录和逐期收支']
+ ]
+ const tools=[['pick','旧版组合与随机摇号'],['models','策略对比'],['ledger','本机留档'],['data','数据导入与导出'],['stability','稳定性验证'],['v94','历史复验'],['about','全量枚举与说明']]
+ return '<section class="panel"><h2>常用工具</h2><div class="shortcuts">'+tools.map(([v,t])=>link('classic.html#'+v,t+icon('open',14),'secondary')).join('')+'</div><p class="hint">旧版工具独立运行，本机留档仍保存在原浏览器。模拟组合不计入正式方案。</p></section>'+
+ '<section class="panel"><h2>研究档案</h2><div class="archives">'+items.map(([href,t,v,d])=>link(href,'<div><h3>'+t+' <small>'+v+'</small></h3><p>'+d+'</p></div>'+icon('next',17),'archive')).join('')+'</div></section>'
+}
+function research(){
+ return '<div class="page-title"><h1>研究中心</h1></div><nav class="tabs" aria-label="研究内容">'+tabs.map(([v,t])=>'<a href="#'+v+'" '+(v===route?'aria-current="page"':'')+'>'+t+'</a>').join('')+'</nav>'+
+ ({research:ongoing,compare:comparison,archive})[route]()
+}
+function syncInfo(){
+ $('sync').disabled=busy
+ $('sync-info').textContent=busy?'同步中':saved?'本地快照':err?'同步异常':db?'同步于 '+bj(db.tracking.summary.checkedAt).slice(11):'等待同步'
+ $('sync-info').classList.toggle('bad',!!err||saved||!!db&&isOld(db.tracking.summary.checkedAt))
+ $('sync-info').title=db?'云端检查时间 '+bj(db.tracking.summary.checkedAt)+'（北京）':''
+ const warn=[err,saved?'当前使用上次留档，请联网刷新。':'',db&&isOld(db.tracking.summary.checkedAt)?'云端超过一天未更新，仅展示历史快照。':'',historyErr?'历史数据不完整。':''].filter(Boolean)
+ $('warning').innerHTML=warn.length?'<div class="warn">'+warn.join(' ')+btn('retry','重试')+'</div>':''
+}
+function render(){
+ const active=tabs.some(([v])=>v===route)?'research':route
+ $('nav').innerHTML=nav.map(([v,t,i])=>'<a href="#'+v+'" '+(active===v?'aria-current="page"':'')+'>'+icon(i,18)+t+'</a>').join('')
+ document.title=nav.find(([v])=>v===active)[1]+' · 双色球研究台'
+ const previous=document.activeElement?.id,selection=previous==='batch'||previous==='keyword'?$(previous).selectionStart:null
+ if(previous==='keyword')query=$('keyword').value
+ $('page').innerHTML=({pick:home,history:historyPage,check:checkPage})[route]?.()||research()
+ if(selection!==null&&$(previous)){$(previous).focus({preventScroll:true});$(previous).setSelectionRange(selection,selection)}
+ syncInfo()
+}
+function navigate(){
+ const hash=location.hash.slice(1)
+ if(hash==='content')return $('content').focus()
+ if(['goal','selection','audit','round4','models','lab','optimize','stability','learn','v94','v95','about'].includes(hash)){
+  location.replace('classic.html#'+hash);return
+ }
+ if(hash==='ledger'||hash==='data'){
+  checkedOnly=hash==='ledger';query=year='';page=0
+  history.replaceState(null,'','#history')
+ }
+ if($('dialog').open)$('dialog').close()
+ route=nav.concat(tabs).some(([v])=>v===hash)?hash:({monitor:'research',home:'pick',ledger:'history',data:'history'})[hash]||'pick'
+ render();window.scrollTo(0,0)
+}
+function save(file,body,type){
+ const a=document.createElement('a')
+ a.download=file;a.href=URL.createObjectURL(new Blob([body],{type}))
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+}
+async function copy(i){
+ const q=state?.current?.tickets
+ if(!q)return
+ const text=plain(i==='all'?q:[q[+i]])
+ try{await navigator.clipboard.writeText(text);toast(i==='all'?'已复制全部五注':'已复制第 '+(+i+1)+' 注')}
+ catch{modal('手动复制号码','<textarea id="manual" readonly rows="6">'+text+'</textarea>');$('manual').select()}
+}
+function clear(){batch='';inputError='';verified=[];picked={red:[],blue:null}}
+function about(){
+ modal('数据来源与说明','<p class="hint">工作台每期显示一套正式五注。开奖后按同一注号码核对奖级，不合并候选方案。历史回放不计入正式成绩。</p><p class="hint">开奖和锁定时间按北京时间显示。云端每天检查四次，遇到延迟时可手动刷新。核奖内容只在本机处理。</p><p class="hint">图表的和值是六个红球之和，跨度是最大与最小红球之差，奇偶比只计算红球。走势图仅描述历史数据。</p><div class="shortcuts">'+[['cloud.json','公开留档'],['https://github.com/sinper47/ssq-lab','代码仓库'],['https://github.com/wangdaodao/DoubleColorBall','开奖数据'],['https://github.com/GuofengZ/lotto-trend','走势数据'],['https://www.zhcw.com/c/2026-01-29/557266.shtml','奖级规则']].map(([u,t])=>'<a class="secondary" target="_blank" rel="noopener" href="'+u+'">'+t+icon('open',14)+'</a>').join('')+'</div>')
+}
+document.addEventListener('click',e=>{
+ if(e.target.closest('a[href="#history"]')){query=year='';page=0;checkedOnly=false;if(route==='history')render()}
+ const item=e.target.closest('[data-do]')
+ if(!item)return
+ const [key,arg]=item.dataset.do.split('-')
+ switch(key){
+ case 'sync':return sync(true)
+ case 'retry':if(historyErr)loadHistory();return sync(true)
+ case 'theme':
+  document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark'
+  try{localStorage.setItem('ssq-theme',document.documentElement.dataset.theme)}catch{}
+  return theme()
+ case 'about':return about()
+ case 'close':return $('dialog').close()
+ case 'trend':see=arg;$('chart').innerHTML=chart();document.querySelector('[data-do="trend-'+arg+'"]').focus({preventScroll:true});return
+ case 'copy':return copy(arg)
+ case 'detail':return detail(arg)
+ case 'seal':return receipt()
+ case 'download':return save('SSQ-'+state.current.target+'.json',JSON.stringify(state.current,null,2),'application/json')
+ case 'against':checkIssue=arg;$('dialog').close();location.hash='check';return
+ case 'clear':clear();return render()
+ case 'red':case 'blue':return choose(key,+arg)
+ case 'period':period=arg;return render()
+ case 'csv':return save('SSQ-'+rows[0].code+'.csv','\ufeff期号,日期,红球,蓝球,和值,跨度,奇偶比\n'+matching().map(d=>[d.code,d.date,d.red.map(pad).join(' '),pad(d.blue),...odds(d)].join(',')).join('\n'),'text/csv;charset=utf-8')
+ case 'reset':$('keyword').value='';query=year='';page=0;checkedOnly=false;return render()
+ case 'prev':case 'next':page+=key==='prev'?-1:1;render();window.scrollTo(0,0);return
+ }
+})
+document.addEventListener('change',e=>{
+ const v=e.target.value
+ if(e.target.id==='days'){days=+v;$('chart').innerHTML=chart()}
+ if(e.target.id==='against'){checkIssue=v;render()}
+ if(e.target.id==='year'||e.target.id==='has-lock'){
+  query=$('keyword').value.trim();year=$('year').value;checkedOnly=$('has-lock').checked;page=0;render()
+ }
+})
+document.addEventListener('input',e=>{
+ if(e.target.id==='batch'){
+  batch=e.target.value;inputError='';verified=[];picked={red:[],blue:null}
+  $('input-error').textContent=''
+  $('checked').innerHTML=empty('输入完成后点击「核验号码」。')
+  document.querySelectorAll('.grid-balls button[aria-pressed=true]').forEach(b=>b.setAttribute('aria-pressed','false'))
+  document.querySelectorAll('.check-grid .block-title span').forEach((el,i)=>el.textContent=i?'0 / 1':'0 / 6')
+ }
+})
+document.addEventListener('submit',e=>{
+ e.preventDefault()
+ if(e.target.id==='filter'){query=$('keyword').value.trim();page=0;render()}
+ if(e.target.id==='check-form')validate()
+})
+document.addEventListener('pointermove',e=>{
+ const rect=$('plot')?.getBoundingClientRect(),tip=$('tip')
+ if(!rect||!tip)return
+ if(!e.target.closest('#plot')){tip.hidden=true;return}
+ const p=Math.min(1,Math.max(0,((e.clientX-rect.left)/rect.width*400-31)/350))
+ const n=+$('plot').dataset.count,d=rows[n-1-Math.round(p*(n-1))]
+ tip.textContent=d.code+' 期 · '+(see==='sum'?'和值 '+sum(d):'跨度 '+span(d))
+ tip.style.left=Math.max(75,Math.min(rect.width-75,e.clientX-rect.left))+'px';tip.hidden=false
+})
+$('dialog').addEventListener('click',e=>{
+ const box=$('dialog').getBoundingClientRect()
+ if(e.target===$('dialog')&&(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom))$('dialog').close()
+})
+async function get(url){
+ const res=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(12500)})
+ if(!res.ok)throw Error('读取失败')
+ return res.json()
+}
+function rebuild(){rows=SSQ.merge(recent.length?earlier:[],recent,cloudRows)}
+async function apply(newDB,local=false){
+ if(db&&Date.parse(newDB.tracking.summary.checkedAt)<Date.parse(db.tracking.summary.checkedAt))return false
+ const list=SSQ.merge(newDB.draws)
+ if(!list.length||!Number.isFinite(Date.parse(newDB.tracking?.summary?.checkedAt)))throw Error()
+ let next=null
+ try{next=await SSQ.verify(newDB,LAB14.lock,C2.lock)}catch{}
+ rows=SSQ.merge(recent.length?earlier:[],recent,list)
+ cloudRows=list;state=next;db=newDB;saved=local
+ err=next?'':'正式留档尚未通过核验，暂不展示五注。'
+ if(!local&&next)try{localStorage.setItem('ssq-workspace',JSON.stringify(db))}catch{}
+ return true
+}
+async function sync(manual=false){
+ if(busy)return
+ busy=true;syncInfo()
+ const prev=db?.release13?.next
+ const raw='https://raw.githubusercontent.com/sinper47/ssq-lab/main/cloud.json'
+ const candidates=location.protocol==='file:'?[raw]:['cloud.json',raw]
+ let fresh=false
+ for(const url of candidates){
+  try{
+   const incoming=await get(url+'?v='+(manual?Date.now():Math.floor(Date.now()/300000)))
+   if(await apply(incoming))fresh=true
+   if(state&&fresh){render();if(!manual&&Date.now()-Date.parse(db.tracking.summary.checkedAt)<9*3600000)break}
+  }catch{}
+ }
+ if(!fresh){
+  if(!db)try{await apply(JSON.parse(localStorage.getItem('ssq-workspace')),true)}catch{}
+  if(!saved)err='云端暂时无法同步。'
+ }
+ busy=false
+ if(prev&&prev!==state?.current?.target&&$('dialog').open)$('dialog').close()
+ render();if(manual)toast(err||saved?'请检查数据状态':'云端留档已更新')
+}
+async function loadHistory(){
+ historyErr=false
+ await Promise.all(['research/data/draws.json','research/direction/早期样本.json'].map(async (url,i)=>{
+  try{
+   const data=await get(url)
+   const checked=SSQ.merge(data)
+   SSQ.merge(checked,cloudRows,earlier,recent)
+   if(i)earlier=checked;else recent=checked
+   rebuild()
+   if(!i&&route==='pick'&&db)render()
+  }catch{historyErr=true}
+ }))
+ readyPast=!historyErr;render()
+}
+$('sync').innerHTML=icon('sync',18)
+theme();busy=true;navigate();busy=false;sync();loadHistory()
+window.addEventListener('hashchange',navigate)
+setInterval(()=>{if(!document.hidden)sync()},1800000)
+})()

@@ -2,7 +2,7 @@
 // node --test study.test.cjs monitor.test.cjs. Offline fixtures never write to the archive.
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs')
 const {follow,predict,unpack,labels,summarize,sha}=require('./monitor.cjs')
-const html=fs.readFileSync('index.html','utf8')
+const html=fs.readFileSync('classic.html','utf8')
 const rows=JSON.parse(html.split('const seed=')[1].split('.map(([code,date')[0]).map(([code,date,...v])=>({code,date,red:v.slice(0,6),blue:v[6]}))
 const p=predict(rows),start=new Date('2026-12-15T03:02Z'),end=new Date('2026-12-15T14:23Z')
 const pre=db=>follow(db,rows,start,{},()=>p)

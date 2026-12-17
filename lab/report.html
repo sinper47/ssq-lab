@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>双色球研究工作台 · V14</title>
+<style>
+:root{color-scheme:dark;--bg:#0e131c;--panel:#151d29;--ink:#eff5fd;--muted:#acbbcf;--stroke:#2a3649;--green:#66e3c1;--blue:#80b9ff;--gold:#f7c276;--rose:#f79291}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.62 system-ui,"PingFang SC","Microsoft Yahei",sans-serif;font-variant-numeric:tabular-nums}
+main,header{max-width:1216px;margin:auto;padding:0 30px}header,.row,nav,.brand,.tabs,.downloads{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,.row{justify-content:space-between}
+header{padding-top:20px;padding-bottom:19px;border-bottom:1px solid var(--stroke)}nav{gap:24px}.brand{font-size:17px;font-weight:720;letter-spacing:.5px}.logo{display:inline-flex;align-items:center;justify-content:center;gap:4px;width:35px;height:35px;background:#173e3b;border-radius:10px}.logo i{border-radius:4px;width:4px;height:16px;background:var(--green);transform:rotate(18deg)}.logo i:first-child{height:9px;margin-top:7px}.logo i:last-child{height:23px;margin-bottom:7px}
+h1,h2,p{margin:0}h1{font-size:clamp(25px,3.4vw,35px);letter-spacing:.7px;line-height:1.4;margin:5px 0 8px}h2{font-size:18px;letter-spacing:.3px}p,small,summary{color:var(--muted)}small{font-size:13px}a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}button{font:inherit;font-size:14px;cursor:pointer;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--muted);padding:7px 13px}button:hover,button[aria-pressed=true]{color:var(--green);background:#193e40}button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--gold)}.intro{padding:32px 0 19px}.tag{color:var(--green);font-size:13px;font-weight:650;letter-spacing:1px}.tabs{gap:3px;padding:4px;border-radius:10px;background:#111924;border:1px solid var(--stroke)}.stats,.pair{display:grid;gap:16px;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:16px}.pair{grid-template-columns:1.05fr 1fr}.box{background:var(--panel);border:1px solid var(--stroke);border-radius:14px;padding:22px;min-width:0}.stats .box{padding:18px 21px}.value{font-size:clamp(27px,3.2vw,37px);line-height:1.25;font-weight:700;margin:5px 0 7px;letter-spacing:-.5px}.stats .box:nth-child(1) .value,.green{color:var(--green)}.stats .box:nth-child(2) .value,.blue{color:var(--blue)}.stats .box:nth-child(3) .value,.gold{color:var(--gold)}.signal{font-size:14px;color:#c9d3e3;border-left:3px solid var(--gold);padding:10px 15px;background:#1d232e;margin:18px 0 0;border-radius:0 7px 7px 0}.mt{margin-top:16px}.sub{font-size:14px;margin-top:8px}.line{height:1px;background:var(--stroke);margin:17px 0}.bars{display:grid;grid-template-columns:110px minmax(0,1fr) 52px;align-items:center;gap:12px;font-size:14px;margin:16px 0}.bars b{text-align:right}.track{display:flex;align-items:center;height:12px;background:#283548;border-radius:4px;overflow:hidden}.bar{height:100%;background:var(--green)}.bar.b{background:var(--blue)}.bar.c{background:var(--gold)}.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:19px 0}.cols div{border-top:2px solid var(--stroke);padding-top:8px}.cols strong{display:block;font-size:24px}.tbl{overflow:auto;margin-top:14px}table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap;text-align:right}th,td{padding:11px 10px;border-bottom:1px solid var(--stroke)}th:first-child,td:first-child{text-align:left}th{font-weight:500;color:var(--muted)}td{color:#dbe5f5}tr:last-child td{border-bottom:0}.selected td{color:var(--green);background:#163035}summary{cursor:pointer;margin:14px 0 4px}details p{margin:8px 0}.downloads{gap:18px;font-size:14px}.outline{border-color:var(--stroke);color:var(--ink)}.foot{padding:24px 0 38px}code{font-size:13px;overflow-wrap:anywhere}.busy{color:var(--gold)}
+@media(max-width:930px){.stats{grid-template-columns:1fr 1fr}.pair{grid-template-columns:1fr}.intro{padding-top:20px}main,header{padding-left:19px;padding-right:19px}.box{padding:17px}}
+@media(max-width:550px){header{gap:10px;padding-top:15px;padding-bottom:13px}main,header{padding-left:13px;padding-right:13px}nav{gap:17px;font-size:13px}.brand{font-size:16px}body{font-size:14px}.stats,.pair{gap:9px}.stats .box,.box{padding:13px}.tabs{gap:1px}.tabs button{padding:6px 8px;font-size:13px}.bars{grid-template-columns:96px minmax(0,1fr) 42px;gap:8px}small{font-size:12px}.cols strong{font-size:21px}.value{font-size:26px}.downloads{gap:12px}.stats .box{min-height:121px}th,td{padding:9px 8px}}
+.rail{position:relative;height:13px;background:#283447;border-radius:4px;margin:10px 0 4px}.rail:after{content:"";position:absolute;top:-4px;bottom:-4px;left:60%;width:2px;background:var(--gold)}.rail i{height:100%;display:block;border-radius:4px;background:var(--green)}.meter b{font-size:19px}.meter{margin-top:19px}.meter .ticks{position:relative;display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}.ticks span{position:absolute;left:60%;transform:translateX(-50%);color:var(--gold)}.compact .value{font-size:26px}.panelhead{margin:30px 0 5px}.foot{font-size:13px}.nowrap{white-space:nowrap}.stats p{font-size:14px}
+@media(max-width:550px){.compact .value{font-size:23px}.compact .box{min-height:105px}.panelhead{margin-top:22px}.intro{padding-bottom:6px}}
+.row + .bars{margin-top:22px}.bars{grid-template-columns:112px minmax(0,1fr) 68px;gap:10px}.bar.muted{background:#7087a6}.bar.c{background:var(--gold)}.bar.b{background:var(--blue)}
+.lock{font:14px/1.9 ui-monospace,monospace;letter-spacing:1px;color:var(--rose)}.lock b{color:var(--blue)}.progress{display:flex;gap:7px;margin:16px 0 6px}.progress .track{flex:1}.break{overflow-wrap:anywhere}.badge{border-radius:6px;color:var(--green);background:#193839;padding:3px 8px;font-size:13px}button.outline{border:1px solid var(--stroke)}.dim td{color:var(--muted)}.wrap{display:flex;flex-wrap:wrap;gap:8px 24px}.wrap section{flex:1 1 195px;min-width:0}
+@media(max-width:550px){.intro h1{font-size:24px}.bars{grid-template-columns:92px minmax(0,1fr) 55px;font-size:13px}.value{font-size:24px}.stats .box{min-height:108px}.tabs button{padding:6px}.tabs{margin-top:6px}.tabs button{flex:1;white-space:nowrap}.panelhead{gap:5px}.box h2{font-size:16px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>研究档案 <span class="green">相似案例与号码置换</span></div><nav><a href="../#pick">← 工作台</a><a href="../#archive">研究档案</a><a href="#history">历史对比 ↓</a></nav></header>
+<main>
+<div class="intro"><div class="tag">SSQ-A1　/　开奖前留档</div><h1>五注命中率与版本升级</h1>
+<p>每期只统计正式版的一套五注。任一注中常规奖计一期，一、二等奖分别核对六红加蓝和六红未中蓝。排除福运奖与临时派奖。</p></div>
+<div class="row"><h2>前瞻验证</h2><button class="outline" onclick="refresh()">刷新留档 ↻</button></div>
+<div id="live" aria-live="polite"><p class="mt">正在读取云端版本与留档…</p></div>
+<div class="pair">
+<section class="box"><div class="row"><h2>切换正式版需要什么？</h2><span class="badge">自动复核</span></div>
+<p class="mt">从第 2026145 期起，每满 180 期评估一次，区间互不重叠。候选要在三个连续的 60 期内分别胜过当前版和 V9.5，并达到配对检验门槛。若候选本身是 V9.5，只与当前版比较。</p><p class="sub">一、二等奖的实中次数分别不得减少。两边都为零只能说明没有观察到差异。通过后从下一期切换，资料缺失、迟交或留档冲突时暂停。</p>
+<details><summary>查看判定细节</summary><p>仅比较两版胜负不同的期次。四组固定胜率的证据值取平均，按候选编号和复核轮次提高门槛。同轮多个通过时，依次比较常规奖、一等奖和二等奖，再按登记顺序择优。<a href="README.md">计算规则</a></p></details></section>
+<section class="box"><div class="row"><h2>离每期命中有多远？</h2><small>最终目标 100%</small></div>
+<div class="meter"><div class="row"><span>公平独立开奖下的五注上限</span><b class="green">32.9347%</b></div><div class="rail"><i style="width:32.9347%"></i></div><div class="ticks">0%<span>阶段 60%</span>100%</div></div>
+<p class="mt">17,721,088 种开奖中，五注至少漏掉 <b class="gold">11,884,708</b> 种。即使过去每期都中，也无法保证下一期中奖。阶段指标为连续 180 期中至少 108 期。</p>
+<details><summary>查看一、二等奖和覆盖上限</summary><p>五注最多覆盖五种蓝球。其余十一种蓝球，每注仅能靠至少四红覆盖 5,428 种红球组合。五组红球各异时，一等奖覆盖 5 种完整开奖，二等奖覆盖 75 种。更换红蓝配对不能增加六红覆盖。</p><p><a href="https://www.zhcw.com/c/2026-01-29/557266.shtml">查看奖级规则 ↗</a></p></details>
+</section></div>
+<div class="panelhead row" id="history"><h2>历史回放 <small id="range"></small></h2><div id="tabs" class="tabs" role="group" aria-label="历史区间"></div></div>
+<div id="board" aria-live="polite"></div>
+<section class="box mt"><div class="row"><h2>复算与下载</h2><small>每注 14 位，前 12 位为红球</small></div>
+<div class="downloads mt"><a href="history.csv" download>C1 逐期数据 ↓</a><a href="transfer.csv" download>C2 逐期数据 ↓</a><a href="plan.json">C1 规则</a><a href="transfer.json">C2 规则</a><a href="lock.json">C1 首期</a><a href="transfer-lock.json">C2 首期</a><a href="https://raw.githubusercontent.com/sinper47/ssq-lab/main/cloud.json">云端留档</a><a href="https://github.com/sinper47/ssq-lab/tree/main/lab">代码与核验说明 ↗</a></div>
+</section>
+<p class="foot">历史区间曾参与多轮研究，仅供探索。数据来自原站开奖库和 <a href="https://github.com/GuofengZ/lotto-trend">lotto-trend</a>。目前未发现可靠的概率提升。模拟中奖不等于盈利。</p>
+</main>
+<script src="study.js"></script>
+<script src="c2.js"></script>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const pct=(x,n)=>n?(100*x/n).toFixed(2)+'%':'待开奖'
+const names=['V9.4','V9.5','V13-P1','V14-C1','V14-C2']
+const tile=(a,b,c)=>'<div class="box"><small>'+a+'</small><div class="value">'+b+'</div><p>'+c+'</p></div>'
+function table(head,rows){
+ return '<div class="tbl"><table><thead><tr>'+head.map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+rows.map(([cls,...r])=>'<tr class="'+cls+'">'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+}
+function paint(k){
+ const labels={all:'全部',early:'早期',late:'后期',last:'近 180 期'}
+ const a=LAB14.results[k],b=C2.results[k],n=a.n
+ const data=[a.arms[4],a.arms[2],a.arms[3],a.arms[0],b.arms[0],a.arms[1],b.arms[1]]
+ const tags=names.concat(['C1 错位','C2 错位'])
+ $('range').textContent=a.start+' 至 '+a.end+' · '+n+' 期'
+ $('tabs').innerHTML=Object.entries(labels).map(([v,t])=>'<button aria-pressed="'+(v===k)+'" onclick="paint(\''+v+'\')">'+t+'</button>').join('')
+ const bars=data.map((s,i)=>'<div class="bars"><span>'+tags[i]+'</span><div class="track"><div class="bar '+(i>4?'muted':i<2?'b':i===4?'':'c')+'" style="width:'+100*s.hit/n+'%"></div></div><b>'+pct(s.hit,n)+'</b></div>').join('')
+ const delta=(s,t)=>s===t?'持平':(s>t?'多 ':'少 ')+Math.abs(s-t)+' 期'
+ const rows=data.map((v,i)=>[i===4?'selected':i>4?'dim':'',tags[i],v.hit,pct(v.hit,n),v.blue,v.r4,v.r5,v.p4,v.p5,v.first,v.second])
+ const gap='C2 比 C1 '+delta(data[4].hit,data[3].hit)+'，比 V9.5 '+delta(data[4].hit,data[1].hit)+'，比自身错位对照'+delta(data[4].hit,data[6].hit)+'。'
+ $('board').innerHTML='<div class="pair"><section class="box"><div class="row"><h2>常规奖命中率</h2><small>同一期 · 同样五注</small></div>'+bars+'<small>条形长度按 0% 至 100% 绘制。错位版只把可用市场信息再向前挪一期。</small></section>'+
+ '<section class="box"><h2>复用相似情境，能否找到新六红？</h2><p class="mt">C1 按前三期的销量、奖池和一二等奖注数变化找相似案例，沿用案例下一期的整注。此区间只有 '+b.repeat+' 期的六红曾在此前出现。</p><p class="mt">C2 对齐两个时期的三次开奖，依次交换号码标签，再翻译历史案例。这样能生成历史上没有开过的六红。</p><div class="cols"><div><small>C2 新六红占比</small><strong class="green">'+pct(b.fresh,n*5)+'</strong></div><div><small>一等奖</small><strong>'+data[4].first+' 期</strong></div><div><small>二等奖</small><strong>'+data[4].second+' 期</strong></div></div><div class="signal">'+gap+'历史成绩不触发升级。</div></section></div>'+
+ '<section class="box mt"><h2>同一注的红蓝命中情况</h2>'+table(['版本','常规奖','命中率','中蓝','≥4 红','≥5 红','≥4 红＋蓝','≥5 红＋蓝','一等奖','二等奖'],rows)+'<p class="sub">各列均为期数，可能重叠。错位对照只用于检查时间关系。新六红占比按注计算，不能替代中奖率。</p></section>'
+}
+function ensure(condition){if(!condition)throw Error('未能核验公开记录')}
+async function verify(db){
+ const r=db.release13,f=db.tracking.summary
+ ensure(r.protocol==='SSQ-A1'&&r.status!=='暂停核验'&&JSON.stringify(r.registry)===JSON.stringify(names))
+ ensure(names.includes(r.active)&&r.through===f.through&&r.through===db.draws.at(-1).code&&/^\d{7}$/.test(r.through))
+ const n=r.formal.n
+ ensure(Number.isSafeInteger(n)&&n>=0&&r.locks.length===n+Number(!!r.next)&&r.releases.length===Math.floor(n/180))
+ ensure(['已锁定','等待上游留档','等待上期市场资料','超过锁定期限'].includes(r.status))
+ ensure(r.next?r.next===f.pending&&r.status==='已锁定':r.status!=='已锁定')
+ const frozen=new Map(db.frozen.locks.map(x=>[x.target,x]))
+ let previous=null,source='2026144',version='V9.4'
+ for(const [i,l] of r.locks.entries()){
+  const {hash,...body}=l,orig=frozen.get(l.target)
+  ensure(l.previous===previous&&l.source===source&&l.version===version&&l.originalHash===orig.hash)
+  ensure(/^\d{7}$/.test(l.target)&&l.target>source&&l.groups.length===names.length&&l.groups.every(q=>/^\d{70}$/.test(q)))
+  ensure(Date.parse(l.time)>=Date.parse(orig.time)&&Date.parse(l.time)<Date.parse(orig.expected+'T19:55:00+08:00'))
+  const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(body)))
+  ensure(hash===Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,'0')).join(''))
+  if(!i)ensure(l.target===C2.lock.target&&l.groups[3]===LAB14.lock.groups&&l.groups[4]===C2.lock.groups)
+  previous=hash;source=l.target
+  if(i<n&&(i+1)%180===0){
+   const d=r.releases[(i+1)/180-1]
+   ensure(d.from===version&&names.includes(d.to)&&d.end===source)
+   version=d.to
+  }
+ }
+ ensure(source===(r.next||r.through)&&version===r.active)
+ for(const s of [r.formal,...names.map(v=>r.totals[v])]){
+  ensure(s.n===n&&[s.hit,s.first,s.second].every(x=>Number.isSafeInteger(x)&&x>=0&&x<=n))
+ }
+ return r
+}
+function render(r){
+ const s=r.formal,n=s.n,cycle=n%180,l=r.locks.at(-1)
+ const pctTitle=n?pct(s.hit,n):'—'
+ const t=tile('当前正式版',r.active,r.next?'第 '+r.next+' 期已锁定':r.status)+tile('前瞻命中率',pctTitle,s.hit+' / '+n+' 期常规奖')+tile('一等奖 · 二等奖',s.first+' / '+s.second,'分别按实中期数记录')+tile('距下次复核',180-cycle+' 期','已完成 '+r.releases.length+' 轮')
+ const rows=names.map(v=>{const x=r.totals[v];return [v===r.active?'selected':'',v,x.hit,pct(x.hit,n),x.first,x.second]})
+ const progress=[0,1,2].map(i=>'<div class="track"><div class="bar" style="width:'+Math.max(0,Math.min(100,(cycle-60*i)/.6))+'%"></div></div>').join('')
+ let forecast=''
+ if(r.next){
+  const g=l.groups[names.indexOf(r.active)].match(/.{14}/g)
+  forecast='<details><summary>查看第 '+r.next+' 期正式版五注和留档摘要</summary><div class="wrap"><section class="lock">'+g.map(v=>v.slice(0,12).match(/../g).join(' ')+'　<b>'+v.slice(12)+'</b>').join('<br>')+'</section><section class="break"><small>锁定时间（北京时间）<br>'+new Date(l.time).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai'})+'<br>SHA-256<br>'+l.hash+'</small></section></div></details>'
+ }
+ const decisions=r.releases.slice().reverse().map(d=>'<p>截至第 '+d.end+' 期　'+d.from+(d.from===d.to?' 维持原版':' → '+d.to)+'</p>').join('')
+ return '<div class="stats compact">'+t+'</div><section class="box mt"><div class="row"><h2>同期开奖对比</h2><small>已收录至 '+r.through+' 期　·　'+r.status+'</small></div><div class="progress">'+progress+'</div><div class="row"><small>本轮 '+cycle+' / 180 期　·　每格 60 期</small><small>累计阶段指标'+(r.stage.pass?'已满足':'尚未满足')+'</small></div>'+
+ table(['版本','常规奖','命中率','一等奖','二等奖'],rows)+forecast+
+ '<details><summary>版本复核记录（'+r.releases.length+'）</summary>'+(decisions||'<p>第一轮尚未完成。历史回放不计入本表。</p>')+'</details></section>'
+}
+async function refresh(){
+ const live=$('live')
+ live.textContent='正在核验公开留档…'
+ const raw='https://raw.githubusercontent.com/sinper47/ssq-lab/main/cloud.json'
+ const urls=location.protocol==='file:'?[raw]:[raw,'../cloud.json']
+ try{
+  const loaded=await Promise.allSettled(urls.map(async url=>{
+   const x=await fetch(url+'?t='+Math.floor(Date.now()/300000),{cache:'no-store',signal:AbortSignal.timeout(12000)})
+   if(!x.ok)throw Error()
+   return x.json()
+  }))
+  const db=loaded.filter(x=>x.status==='fulfilled'&&x.value?.tracking?.summary?.checkedAt).map(x=>x.value).sort((a,b)=>Date.parse(b.tracking.summary.checkedAt)-Date.parse(a.tracking.summary.checkedAt))[0]
+  const r=await verify(db)
+  const stamp=new Date(db.tracking.summary.checkedAt)
+  const warning=Date.now()-stamp>86400000?'数据超过 24 小时未更新，仅显示最近快照。':''
+  live.innerHTML=render(r)+'<p class="sub">'+warning+'云端检查时间 '+stamp.toLocaleString('zh-CN',{timeZone:'Asia/Shanghai'})+'（北京）</p>'
+ }catch{
+  live.innerHTML='<div class="signal">暂时无法确认最新留档。请检查云端同步状态或稍后刷新。下方提供截至 2026144 期的历史回放。</div>'
+ }
+}
+paint('all')
+refresh()
+</script>
+</body>
+</html>

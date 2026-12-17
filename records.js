@@ -1,0 +1,101 @@
+'use strict'
+const SSQ=(()=>{
+ const models=['V9.4','V9.5','V13-P1','V14-C1','V14-C2']
+ const prizes=['未中常规奖','一等奖','二等奖','三等奖','四等奖','五等奖','六等奖']
+ const pad=n=>String(n).padStart(2,'0')
+ function check(ok){if(!ok)throw Error('留档校验未通过')}
+ const valid=t=>Array.isArray(t.red)&&t.red.length===6&&new Set(t.red).size===6&&
+   t.red.every(x=>Number.isInteger(x)&&x>0&&x<=33)&&Number.isInteger(t.blue)&&t.blue>0&&t.blue<=16
+ function unpack(text){
+  check(typeof text==='string'&&/^\d{70}$/.test(text))
+  const q=text.match(/.{14}/g).map(v=>({red:v.slice(0,12).match(/../g).map(Number),blue:+v.slice(12)}))
+  check(q.every(valid))
+  return q
+ }
+ function parse(text){
+  const lines=text.trim().split(/[\r\n]+/).filter(s=>s.trim())
+  if(!lines.length||lines.length>100)throw Error('请输入 1 至 100 注号码，每行一注')
+  return lines.map((line,i)=>{
+   const s=line.trim()
+   const a=(/^\d{14}$/.test(s)?s.match(/../g):s.split(/[\s,，+、＋|]+/))
+   const t={red:a.slice(0,6).map(Number).sort((x,y)=>x-y),blue:Number(a[6])}
+   if(a.length!==7||a.some(x=>!/^\d{1,2}$/.test(x))||!valid(t))throw Error('第 '+(i+1)+' 行无效，请填写六个不同的红球（01–33）和一个蓝球（01–16）')
+   return t
+  })
+ }
+ const plain=q=>q.map(t=>t.red.map(pad).join(' ')+' + '+pad(t.blue)).join('\n')
+ function score(t,d){
+  const red=t.red.filter(n=>d.red.includes(n)).length,blue=Number(t.blue===d.blue)
+  const level=(blue?[6,6,6,5,4,3,1]:[0,0,0,0,5,4,2])[red]
+  return {red,blue,level,prize:prizes[level]}
+ }
+ function merge(...sources){
+  const map=new Map()
+  for(const rows of sources)for(const d of rows){
+   check(typeof d.code==='string'&&/^\d{7}$/.test(d.code)&&/^\d{4}-\d\d-\d\d$/.test(d.date)&&d.date.slice(0,4)===d.code.slice(0,4)&&new Date(d.date).toISOString().slice(0,10)===d.date&&valid(d))
+   const a=map.get(d.code)
+   if(a)check(d.date===a.date&&d.red.join()===a.red.join()&&d.blue===a.blue)
+   else map.set(d.code,d)
+  }
+  return [...map.values()].sort((a,b)=>b.code.localeCompare(a.code))
+ }
+ async function verifyHash({hash,...record}){
+  const raw=new TextEncoder().encode(JSON.stringify(record))
+  const digest=await crypto.subtle.digest('SHA-256',raw)
+  check(hash===Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join(''))
+ }
+ const cutoff=date=>Date.parse(date+'T19:55:00+08:00')
+ async function verify(db,c1,c2){
+  const r=db.release13,f=db.tracking.summary,n=r.formal.n
+  check(r.protocol==='SSQ-A1'&&JSON.stringify(models)===JSON.stringify(r.registry))
+  check(['已锁定','等待上游留档','等待上期市场资料','超过锁定期限'].includes(r.status))
+  check(r.through===db.draws.at(-1).code&&r.through===f.through&&Number.isFinite(Date.parse(f.checkedAt)))
+  check(Number.isSafeInteger(n)&&n>=0&&r.locks.length===n+Number(!!r.next)&&r.releases.length===Math.floor(n/180))
+  check(r.next?r.next===f.pending&&r.status==='已锁定':r.status!=='已锁定')
+  const original=new Map(db.frozen.locks.map(x=>[x.target,x]))
+  check(original.size===db.frozen.locks.length)
+  const checked=new Map(),totals=Object.fromEntries(['formal',...models].map(k=>[k,{hit:0,first:0,second:0}]))
+  const offset=db.draws.findIndex(d=>d.code===c1.source)
+  check(offset>=0&&offset+n+1===db.draws.length)
+  let active=models[0],previous=null
+  for(const [i,lock] of r.locks.entries()){
+   const src=db.draws[offset+i],d=db.draws[offset+i+1],base=original.get(lock.target)
+   check(lock.source===src.code&&base.source===src.code&&lock.version===active&&lock.previous===previous&&lock.originalHash===base.hash)
+   check(/^\d{7}$/.test(lock.target)&&lock.target>lock.source&&lock.target===(d?.code||r.next))
+   check(/^\d{4}-\d\d-\d\d$/.test(base.expected)&&base.expected>src.date&&Date.parse(lock.time)>=Date.parse(base.time)&&Date.parse(lock.time)<cutoff(base.expected))
+   check(lock.groups.length===models.length&&lock.groups[0]===base.groups[0]&&lock.groups[1]===base.groups[1])
+   if(!i)check(lock.target===c1.target&&lock.target===c2.target&&lock.groups[3]===c1.groups&&lock.groups[4]===c2.groups)
+   await Promise.all([verifyHash(lock),verifyHash(base)])
+   const sets=lock.groups.map(unpack),index=models.indexOf(active)
+   previous=lock.hash
+   checked.set(lock.target,{...lock,tickets:sets[index],expected:base.expected})
+   if(!d)continue
+   check(Date.parse(lock.time)<cutoff(d.date))
+   for(const k of ['formal',...models]){
+    const results=sets[k==='formal'?index:models.indexOf(k)].map(t=>score(t,d))
+    totals[k].hit+=+results.some(t=>t.level)
+    totals[k].first+=+results.some(t=>t.level===1)
+    totals[k].second+=+results.some(t=>t.level===2)
+   }
+   if((i+1)%180===0){
+    const change=r.releases[(i+1)/180-1]
+    check(change.from===active&&models.includes(change.to)&&change.end===lock.target)
+    active=change.to
+   }
+  }
+  check(r.active===active)
+  for(const [key,total] of Object.entries(totals)){
+   const s=key==='formal'?r.formal:r.totals[key]
+   check(s.n===n&&Object.keys(total).every(k=>s[k]===total[k]))
+  }
+  // Keep the pre-launch comparison visible without adding it to the official sample.
+  const old=original.get(c1.source),d=db.draws[offset]
+  if(old&&Date.parse(old.time)<cutoff(d.date)&&db.tracking.series.some(x=>x.code===d.code)){
+   await verifyHash(old)
+   checked.set(d.code,{...old,tickets:unpack(old.groups[0]),legacy:true,version:models[0]})
+  }
+  return {r,checked,current:checked.get(r.next)}
+ }
+ return {verify,models,merge,score,valid,unpack,parse,plain,pad}
+})()
+if(typeof module!=='undefined')module.exports=SSQ

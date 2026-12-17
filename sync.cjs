@@ -1,5 +1,5 @@
 const fs=require('node:fs'),assert=require('node:assert/strict')
-const html=fs.readFileSync('index.html','utf8')
+const html=fs.readFileSync('classic.html','utf8')
 const seed=JSON.parse(html.split('const seed=')[1].split('.map(([code,date')[0])
 const db=fs.existsSync('cloud.json')?JSON.parse(fs.readFileSync('cloud.json')):{draws:[],entries:[]}
 let rows=seed.map(([code,date,...v])=>({code,date,red:v.slice(0,6),blue:v[6]})).concat(db.draws)

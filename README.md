@@ -1,12 +1,34 @@
-# 双色球预测研究工作台
+# 双色球研究台
 
-[当前正式版与自动升级](https://sinper47.github.io/ssq-lab/lab/) · [V14 研究与复算](lab/README.md) · [V13 研究页](https://sinper47.github.io/ssq-lab/v13/) · [V12 研究页](https://sinper47.github.io/ssq-lab/v12/)
+[工作台](https://sinper47.github.io/ssq-lab/#pick) · [开奖记录](https://sinper47.github.io/ssq-lab/#history) · [号码核验](https://sinper47.github.io/ssq-lab/#check) · [研究中心](https://sinper47.github.io/ssq-lab/#research)
+
+工作台只展示通过核验的当期正式五注。点击最新开奖可以逐注复盘。历史记录支持期号、日期、年份筛选与导出。号码核验支持单注点选与多行粘贴，每行六红一蓝，输入只在本机处理。
+
+新增研究统一登记在[研究中心](https://sinper47.github.io/ssq-lab/#archive)。[历史对比](https://sinper47.github.io/ssq-lab/#compare)与正式跟踪按不同口径显示。原有 /lab/ 链接转到正式跟踪，完整技术报告保存在 [lab/report.html](https://sinper47.github.io/ssq-lab/lab/report.html)。旧版策略、随机摇号和本机留档仍在 [classic.html](https://sinper47.github.io/ssq-lab/classic.html#ledger)。
+
+## 本地运行和测试
+
+在仓库根目录运行下列命令，最后一条启动本地站点。打开 http://127.0.0.1:8080/。正式五注的留档校验需要 HTTPS 或本机回环地址提供的 Web Crypto。
+
+~~~sh
+node --test workspace.test.cjs monitor.test.cjs study.test.cjs
+node lab/test.cjs
+node v13/test.cjs
+node v12/test.cjs
+python3 -m http.server 8080 --bind 127.0.0.1
+~~~
+
+首页展示逻辑在 workspace.js 和 workspace.css。records.js 核对摘要链、逐期归属和命中数。sync.cjs 从 classic.html 读取不变的原始开奖种子，自动归档任务继续生成 cloud.json。新增算法需在发布脚本和客户端校验中同步登记，避免增加首页版本菜单。
+
+## 正式跟踪
+
+[研究方法与复算说明](lab/README.md)
 
 自第 2026145 期起，SSQ-A1 为各版分别锁定五注。仅使用开奖前留档进行正式版切换。V13 和 V14 均未在 2,724 期探索回放中超越 V9.5，维持原主方案 V9.4。阶段目标 60%，固定五注无法保证每期中奖。原 F96-1 和 S8.1 分开跟踪。
 
 ## V11 历史说明
 
-[原工作台](https://sinper47.github.io/ssq-lab/#pick) · [V11 研究页](https://sinper47.github.io/ssq-lab/v11/) · [研究说明](research/v11/研究说明.md) · [早期样本逐期记录](research/v11/replication.csv)
+[旧版工作台](https://sinper47.github.io/ssq-lab/classic.html#pick) · [V11 研究页](https://sinper47.github.io/ssq-lab/v11/) · [研究说明](research/v11/研究说明.md) · [早期样本逐期记录](research/v11/replication.csv)
 
 原站入口、开奖同步程序和 F96-1 留档规则不变。V11 在独立目录内运行，每个方案每期固定五注。研究统计中奖期数，常规奖排除福运奖和临时派奖。
 
