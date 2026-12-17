@@ -1,5 +1,11 @@
 # 双色球预测研究工作台
 
+[当前正式版与自动升级](https://sinper47.github.io/ssq-lab/lab/) · [V14 研究与复算](lab/README.md) · [V13 研究页](https://sinper47.github.io/ssq-lab/v13/) · [V12 研究页](https://sinper47.github.io/ssq-lab/v12/)
+
+自第 2026145 期起，SSQ-A1 为各版分别锁定五注。仅使用开奖前留档进行正式版切换。V13 和 V14 均未在 2,724 期探索回放中超越 V9.5，维持原主方案 V9.4。阶段目标 60%，固定五注无法保证每期中奖。原 F96-1 和 S8.1 分开跟踪。
+
+## V11 历史说明
+
 [原工作台](https://sinper47.github.io/ssq-lab/#pick) · [V11 研究页](https://sinper47.github.io/ssq-lab/v11/) · [研究说明](research/v11/研究说明.md) · [早期样本逐期记录](research/v11/replication.csv)
 
 原站入口、开奖同步程序和 F96-1 留档规则不变。V11 在独立目录内运行，每个方案每期固定五注。研究统计中奖期数，常规奖排除福运奖和临时派奖。

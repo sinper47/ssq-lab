@@ -98,11 +98,13 @@ async function run(){
  // All overlaps must agree, including the previous archive. update() rejects gaps.
  update(a,now)
  const tracking=follow(db,rows,new Date(),{feeds,meta,live:true})
+ const release13=await require('./lab/release.cjs').safe({...db,tracking},meta,new Date())
+ console.log('SSQ-A1',release13.status,release13.active,release13.next)
  const {report}=study(db.entries,rows)
  const {draws,entries,frozen}=db
  console.log('Sync',tracking.summary,'S8.1',report)
  const json=JSON.stringify
- fs.writeFileSync('cloud.json','{\n"stability":'+json(report)+',\n"tracking":{\n'+Object.entries(tracking).map(([k,v])=>json(k)+':'+json(v)).join(',\n')+'\n},\n"draws":'+json(draws)+',\n"frozen":'+json(frozen)+',\n"entries":'+json(entries)+'\n}\n')
+ fs.writeFileSync('cloud.json','{\n"stability":'+json(report)+',\n"tracking":{\n'+Object.entries(tracking).map(([k,v])=>json(k)+':'+json(v)).join(',\n')+'\n},\n"draws":'+json(draws)+',\n"frozen":'+json(frozen)+',\n"entries":'+json(entries)+',\n"release13":'+json(release13)+'\n}\n')
 }
 if(require.main===module)Promise.resolve().then(run).catch(e=>{console.error(e);process.exitCode=1})
 const names=['均匀基准','长期贝叶斯','窗口20','窗口60','窗口120','窗口240','指数15','指数60','指数120','遗漏假设','条件转移','冷号60','固定融合','动态融合','动态融合+收缩','在线择优'];

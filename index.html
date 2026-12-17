@@ -1573,10 +1573,27 @@ function ticketList(q,a,roll=false){
  }).join('')
 }
 function randNew(){pool=randomSet(()=>crypto.getRandomValues(new Uint32Array(1))[0]/4294967296,true);paint()}
+function labEntry14(){
+ const r=cloud?.release13,a=r?.locks?.at(-1),names=['V9.4','V9.5','V13-P1','V14-C1','V14-C2']
+ const verified=r?.protocol==='SSQ-A1'&&JSON.stringify(r.registry)===JSON.stringify(names)&&names.includes(r.active)
+ let title='V14　研究与自动升级',body='',note='查看正式方案、同期开奖前留档和版本对比。'
+ if(verified){
+  title+='　·　当前 '+r.active
+  note='本期尚未核验，查看留档状态和升级记录。'
+  if(r.status==='已锁定'&&r.next===f.target&&a?.target===f.target&&a.source===rows.at(-1).code&&a.version===r.active&&r.next===cloud.tracking?.summary?.pending){
+   try{
+    const q=monUnpack(a.groups[names.indexOf(r.active)])
+    note='第 '+f.target+' 期已锁定。每期只统计正式版五注，原站策略独立回放。'
+    body='<details class="card mb"><summary style="cursor:pointer">查看正式版 '+r.active+' 的五注留档</summary>'+ticketList(q,null)+'</details>'
+   }catch{note='留档格式异常，请查看核验状态。'}
+  }
+ }
+ return '<a class="studyLink spread wrap mb" href="./lab/"><div><b>'+title+'</b><p>'+note+'</p></div><span>研究与升级 →</span></a>'+body
+}
 function picker(){
  if(tab==='random'&&!pool.length)return '<div></div>'
  const h=f.history.at(-1),mode=tab==='random',replay=tab==='prior',q=mode?pool:replay?h.sets[st]:current()[st]
- return gBanner()+'<div class="spread wrap mb">'+seg([['next','下期组合'],['prior','上期回放'],['random','随机摇号']],tab,'pickTab')+(mode?'':selectStrategy())+'</div><div class="grid equal">'+card(mode?'随机分散 · 不计入留档':'第 '+(replay?h.draw.code:f.target)+' 期',ticketList(q,replay?h.draw:null,mode)+'<div class="row mt">'+(mode?'<button class="hot" onclick="randNew()">'+ic('dice')+'再摇一次</button>':'')+'<button onclick="copyQ('+(mode?'pool':replay?'f.history.at(-1).sets[st]':'current()[st]')+')">'+ic('copy')+'复制五组</button></div>','<span class="badge">'+new Set(q.flatMap(t=>t.red)).size+' 红 · '+new Set(q.map(t=>t.blue)).size+' 蓝</span>')+
+ return labEntry14()+gBanner()+'<div class="spread wrap mb">'+seg([['next','下期组合'],['prior','上期回放'],['random','随机摇号']],tab,'pickTab')+(mode?'':selectStrategy())+'</div><div class="grid equal">'+card(mode?'随机分散 · 不计入留档':'第 '+(replay?h.draw.code:f.target)+' 期',ticketList(q,replay?h.draw:null,mode)+'<div class="row mt">'+(mode?'<button class="hot" onclick="randNew()">'+ic('dice')+'再摇一次</button>':'')+'<button onclick="copyQ('+(mode?'pool':replay?'f.history.at(-1).sets[st]':'current()[st]')+')">'+ic('copy')+'复制五组</button></div>','<span class="badge">'+new Set(q.flatMap(t=>t.red)).size+' 红 · '+new Set(q.map(t=>t.blue)).size+' 蓝</span>')+
  card(replay?'当期开奖':mode?'随机实验':'组合依据',(replay?balls(h.draw)+'<p class="mt">亮色表示命中。此处按当时已知历史重算，开奖前的原始记录见留档。</p>':'<p>'+(mode?'每次重新打乱全部号码，取不重复的 30 红、5 蓝。随机结果不会修改模型组合。':descriptions[st])+'</p>')+'<div class="line mt"><h3>五注至少一注中奖的理论概率</h3>'+[['独立随机',independentRate],['完全分散',spreadRate]].map(([label,v])=>'<div class="row mt"><small>'+label+'</small><div class="track"><i style="width:'+pct(v*2)+'"></i></div>'+pct(v)+'</div>').join('')+'<p class="mt">两种方案均使用五组号码。分散减少同一期多组同时命中的重叠，不增加单注中奖率或期望奖金。</p></div><div class="note mt">第一组只是排序靠前的组合。公平开奖时，每组中一等奖的概率均为 1 / 17,721,088。</div>',act('ledger'))+'</div>'+frequency()
 }
 function freqSet(x){hotPeriod=+x;paint()}
@@ -1857,7 +1874,7 @@ async function sync(manual=false){
  for(let y=first;y<=+today().slice(0,4);y++)jobs.push(fetchJSON('https://raw.githubusercontent.com/wangdaodao/DoubleColorBall/main/data/'+y+'.json'))
  let [c,...annual]=await Promise.allSettled(jobs),hadCloud=cloud,ok=false,err=''
  try{
- if(c.status==='fulfilled'&&Array.isArray(c.value.entries)){append(c.value.draws);cloud={entries:c.value.entries.filter(validateEntry),draws:c.value.draws,stability:c.value.stability,tracking:c.value.tracking,frozen:c.value.frozen}}
+ if(c.status==='fulfilled'&&Array.isArray(c.value.entries)){append(c.value.draws);cloud={entries:c.value.entries.filter(validateEntry),draws:c.value.draws,stability:c.value.stability,tracking:c.value.tracking,frozen:c.value.frozen,release13:c.value.release13}}
  }catch(e){err=e.message}
  try{
  if(annual.every(z=>z.status==='fulfilled'&&Array.isArray(z.value.data)&&z.value.data.length)){append(annual.flatMap(z=>z.value.data));ok=true}
