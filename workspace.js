@@ -301,6 +301,19 @@ function candidateSeal(r){
  const note=i<0?'本期和 B1 一致。':'相较 B1，第 '+(i+1)+' 注红球 '+diff(base,q)+' 换为 '+diff(q,base)+'，蓝球不变。'
  return '<details><summary>第 '+row.target+' 期 · R1 实验留档</summary><p>'+note+'仅用于比较。'+bj(row.time)+'（北京）已锁定，SHA-256 校验通过。</p><code>'+row.hash+'</code></details>'
 }
+function pairedReport(){
+ if(!state?.r.joint)return ''
+ const f=db.forward
+ if(!f)return '<p class="hint" id="paired-status">J3 与 R1 的云端对比将在下次成功核验后更新。</p>'
+ try{
+  if(JSON.stringify(f)!==JSON.stringify(SSQ.paired(db,state)))throw Error()
+ }catch{return '<p class="hint" id="paired-status">同期开奖对比未通过复核，已隐藏。请刷新数据。</p>'}
+ const text=f.n?'同中 '+f.both+' 期，J3 独中 '+f.onlyJ3+' 期，R1 独中 '+f.onlyR1+' 期，两者均未中 '+f.neither+' 期。':'首期号码已锁定，等待开奖。'
+ const rows=f.sides.map(t=>'<tr><td>'+t.name+'</td><td>'+t.hit+'</td><td>'+t.five+'</td><td>'+t.first+'</td><td>'+t.second+'</td><td>'+(t.covered??'待核实')+'</td><td>'+money(t.amount)+'</td></tr>').join('')
+ return '<details id="paired-status"><summary>J3 与 R1 同期核验 · '+f.n+' 期</summary><p>从第 '+f.start+' 期起，每个方案每期五注。'+text+'</p>'+
+  (f.n?'<div class="scroll"><table>'+headRow(['方案','命中期','同注至少五红','一等奖','二等奖','达到票面期数','常规奖金'])+'<tbody>'+rows+'</tbody></table></div>':'')+
+  '<p class="hint">'+(f.through?'截至第 '+f.through+' 期。':'')+'只计双方均已提前留档的开奖。云端每天检查四次，按固定的 180 期节点复核换版。</p></details>'
+}
 function ongoing(){
  if(!state)return '<section class="panel">'+empty((busy?'正在读取正式留档…':'正式记录暂时无法核验。')+btn('sync','重新同步'))+'</section>'
  const {r}=state,s=r.formal,n=s.n,pos=n%180
@@ -320,7 +333,7 @@ function ongoing(){
  (n?bill(total(null),'正式奖金 · '+n+' 期'):'')+
  '<div class="spread"><b>第 '+(r.releases.length+1)+' 轮评估</b><span>'+pos+' / 180 期</span></div><progress max="180" value="'+pos+'"></progress><p>自第 2026145 期开始，已核验 '+n+' 期，命中 '+s.hit+' 期。'+(r.next?'第 '+r.next+' 期已留档，等待开奖。':r.status)+'每期五注中任意一注获常规奖计一次。</p></section>'+
  '<section class="panel"><div class="spread"><h2>同期方案对比</h2>'+link('#compare','历史对比'+icon('next',16))+'</div><div class="scroll"><table>'+headRow(['方案','命中 / 已核验','命中率','一等奖','二等奖','常规奖金'])+'<tbody>'+list+'</tbody></table></div>'+
- '<p class="hint">各方案从各自首次留档起独立计算，奖金不相加。'+(r.joint?'R1 和 J3 从第 2026146 期开始。':r.upgrades?'单红替换从第 2026146 期开始。':'')+(n>=180?'正式命中指数 '+indexText(s)+'。':'正式样本未满 180 期，暂不显示命中指数。')+'</p>'+jointLock(r)+candidateSeal(r)+
+ '<p class="hint">各方案从各自首次留档起独立计算，奖金不相加。'+(r.joint?'R1 和 J3 从第 2026146 期开始。':r.upgrades?'单红替换从第 2026146 期开始。':'')+(n>=180?'正式命中指数 '+indexText(s)+'。':'正式样本未满 180 期，暂不显示命中指数。')+'</p>'+pairedReport()+jointLock(r)+candidateSeal(r)+
  '<details><summary>自动升级规则与记录</summary><p>每满 180 期复核。候选在三个连续的 60 期内均须领先当前方案和去重投票对照，并通过配对检验。一、二等奖次数分别不能减少。单红替换还须在同一窗口通过蓝球回退对照，未满 180 期不参加复核。J3 还须通过 B1 和 R1 对照，且奖金和同注至少五红的期数均不下降。通过后从下期切换。</p>'+(changes||'<p>尚未完成首轮评估。</p>')+link('lab/report.html','完整核验报告 '+icon('open',14))+'</details></section>'
 }
 function indexText(v,n=v.n){
@@ -401,8 +414,27 @@ function comparison(){
  '<p class="hint">命中指数为回放命中率除以 32.9347% 再乘 100。指数超过 100 不表示未来有优势。仅比较同样五注的常规奖，不含临时派奖和福运奖。</p></section>'+
  researchUpdate()+upgradeSummary()+'<section class="panel"><h2>如何读这组数据</h2><p class="hint">每期至少中一注就算命中一期。公平开奖下，五组不同的六红各配一个蓝球，在 17,721,088 种结果中覆盖 5 种一等奖、75 种二等奖。替换红球只改变覆盖的组合，无法增加这些结果的数量。</p><p class="hint">阶段目标为 180 期命中 108 期。公平独立开奖时，五注覆盖常规奖的单期概率上限约为 32.93%，无法保证每期命中。</p><div class="end">'+link('lab/report.html#history','查看错位对照和复算资料 '+icon('open',15))+'</div></section>'
 }
+// Platform history does not participate in model selection or draw replay.
+const releases=typeof SSQVersions!=='undefined'?SSQVersions:[]
+if(releases.length){
+ const version=$('version')
+ version.hidden=false
+ version.textContent=releases[0][0]
+ version.title='查看版本更新记录'
+ version.setAttribute('aria-label','平台版本 '+version.textContent+'，查看更新记录')
+}
+function versions(){
+ const current=state?.r.active
+ const list=releases.map(([code,date,name,description,commit],i)=>
+  '<details class="release" '+(i===0?'open':'')+'><summary><b>'+escapeHTML(code)+'</b><span>'+escapeHTML(name)+'</span><time datetime="'+date+'">'+date+'</time></summary>'+
+  '<p>'+escapeHTML(description)+(commit?' <a class="link" href="https://github.com/sinper47/ssq-lab/commit/'+commit+'" rel="noopener" target="_blank">查看代码</a>':'')+'</p></details>').join('')
+ modal('版本更新记录','<div class="release-meta">平台 '+escapeHTML(releases[0][0])+'　·　正式方案 '+(current?escapeHTML(current):'待核验')+(state?.r.joint&&current!=='J3'?'　·　观察 J3':'')+'</div>'+
+  '<div class="shortcuts">'+link('lab/paper.html','阅读研究论文','primary')+link('lab/paper.html#comments','参与讨论','secondary')+'</div>'+
+  '<p class="hint">日期为仓库收录日期。实验单独计分，平台更新不会更换正式五注。</p>'+list)
+}
 function archive(){
  const items=[
+  ['lab/paper.html','固定五注下的双色球覆盖与预测检验','论文','组合计数、算法推导、逐期复核和读者评论'],
   ['lab/report.html','相似案例与号码置换','V14','市场数据、错位对照与自动切换规则'],
   ['v13/','逐期切换与配对','V13','24 种方案与红蓝球重新配对'],
   ['v12/','双通道实验','V12','常规奖和六红分别跟踪'],
@@ -415,7 +447,7 @@ function archive(){
  '<section class="panel"><h2>研究档案</h2><div class="archives">'+items.map(([href,t,v,d])=>link(href,'<div><h3>'+t+' <small>'+v+'</small></h3><p>'+d+'</p></div>'+icon('next',17),'archive')).join('')+'</div></section>'
 }
 function research(){
- return '<div class="page-title"><h1>研究中心</h1></div><nav class="tabs" aria-label="研究内容">'+tabs.map(([v,t])=>'<a href="#'+v+'" '+(v===route?'aria-current="page"':'')+'>'+t+'</a>').join('')+'</nav>'+
+ return '<div class="page-title"><h1>研究中心</h1><a href="lab/paper.html" class="secondary">论文与评论</a></div><nav class="tabs" aria-label="研究内容">'+tabs.map(([v,t])=>'<a href="#'+v+'" '+(v===route?'aria-current="page"':'')+'>'+t+'</a>').join('')+'</nav>'+
  ({research:ongoing,compare:comparison,archive})[route]()
 }
 function syncInfo(){
@@ -497,6 +529,7 @@ document.addEventListener('click',e=>{
   document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark'
   try{localStorage.setItem('ssq-theme',document.documentElement.dataset.theme)}catch{}
   return theme()
+ case 'versions':return versions()
  case 'about':return about()
  case 'close':return $('dialog').close()
  case 'trend':see=arg;$('chart').innerHTML=chart();document.querySelector('[data-do="trend-'+arg+'"]').focus({preventScroll:true});return

@@ -10,12 +10,26 @@
 
 新增研究统一登记在[研究中心](https://sinper47.github.io/ssq-lab/#archive)。[历史对比](https://sinper47.github.io/ssq-lab/#compare)与正式跟踪按不同口径显示。原有 /lab/ 链接转到正式跟踪，完整技术报告保存在 [lab/report.html](https://sinper47.github.io/ssq-lab/lab/report.html)。旧版策略、随机摇号和本机留档仍在 [classic.html](https://sinper47.github.io/ssq-lab/classic.html#ledger)。
 
+## V15.0 版本记录与论文
+
+点击左上角版本号即可展开每版改进，平台版本、正式方案与观察方案分别显示。[研究论文](https://sinper47.github.io/ssq-lab/lab/paper.html) 提供 [PDF](lab/paper.pdf)、[Word](lab/paper.docx) 和 [逐期原始结果](lab/joint.csv)。从 V4 起，按可查的仓库提交与合并档案记录，日期表示收录时间。新增版本在 [versions.js](versions.js) 顶部登记，更新 index.html 中的资源版本，并运行 publication.test.cjs。
+
+[论文讨论](https://sinper47.github.io/ssq-lab/lab/paper.html#comments) 允许匿名提交，审核后公开。来源、设备和网络地区分类仅用于站主的评论统计。评论独立于个人浏览记录，不在 GitHub 仓库中保存评论明细或后台凭据。
+
+## 云端持续运行
+
+[GitHub Actions 运行记录](https://github.com/sinper47/ssq-lab/actions/workflows/research.yml) 包含每次同步的执行结果。按北京时间每日 00:23、08:23、14:23、22:23 计划检查。实际执行时间随云端队列而变。任务使用两个开奖数据源交叉核对重叠记录。开奖后核奖、计算奖金并在截止前锁定后续方案。数据冲突或漏期时保留原档，禁止追补预测。
+
+[正式跟踪](https://sinper47.github.io/ssq-lab/#research) 从第 2026146 期单列 J3 与 R1 的配对结果。每次云端同步以开奖前留档重新计算命中、独中、同注至少五红、一等奖、二等奖与奖金，写入 cloud.json 的 forward 字段和运行摘要。平台展示前再次核对。金额未公布时相关合计显示待核实。配对统计只用于观察，自动换版仍按 [固定的 180 期规则](lab/joint.md) 判断。
+
 ## 本地运行和测试
 
 在仓库根目录运行下列命令，最后一条启动本地站点。打开 http://127.0.0.1:8080/。正式五注的留档校验需要 HTTPS 或本机回环地址提供的 Web Crypto。
 
 ~~~sh
-node --test workspace.test.cjs monitor.test.cjs study.test.cjs
+node --test *.test.cjs
+node lab/joint-build.cjs
+python3 lab/joint-verify.py
 node lab/test.cjs
 python3 lab/focus-verify.py
 node v13/test.cjs

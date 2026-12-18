@@ -186,6 +186,42 @@ const SSQ=(()=>{
   }
   return {r,roster,checked,current:checked.get(r.next)}
  }
- return {verify,models,extras,prizes,unit,settlement,balance,prices,award,matches,index,portfolios,merge,score,valid,unpack,parse,plain,pad}
+ // Input is the verified, pre-draw ledger. No backtest rows participate.
+ function paired(db,{r,roster,checked}){
+  if(!r.joint)return null
+  const names=['J3','R1'],ids=names.map(k=>roster.indexOf(k))
+  check(ids.every(i=>i>=0))
+  const draws=new Map(db.draws.map(d=>[d.code,d]))
+  const periods=[]
+  for(const lock of r.joint){
+   if(lock.target===r.next)continue
+   const draw=draws.get(lock.target),sets=checked.get(lock.target)?.sets
+   check(draw&&sets)
+   const scores=ids.map(i=>{
+    const tickets=sets[i]
+    check(tickets?.length===5)
+    const result=award({tickets},draw,db.frozen.prices?.[draw.code])
+    return {hit:+result.won,five:+tickets.some(t=>score(t,draw).red>=5),
+     first:+!!result.counts[1],second:+!!result.counts[2],amount:result.amount}
+   })
+   periods.push({code:draw.code,scores})
+  }
+  const n=periods.length
+  const sides=names.map((name,i)=>{
+   const rows=periods.map(t=>t.scores[i])
+   const count=key=>rows.reduce((s,t)=>s+t[key],0)
+   const pending=rows.filter(t=>t.amount===null).length
+   const hit=count('hit'),first=count('first'),second=count('second')
+   const total=r.totals[name]
+   check(total.n===n&&total.hit===hit&&total.first===first&&total.second===second)
+   return {name,hit,first,second,five:count('five'),pending,
+    amount:pending?null:count('amount'),covered:pending?null:rows.filter(t=>t.amount>=10).length}
+  })
+  const both=periods.filter(({scores:[a,b]})=>a.hit&&b.hit).length
+  const [j,k]=sides
+  return {start:r.joint[0].target,through:periods.at(-1)?.code||null,n,both,
+   onlyJ3:j.hit-both,onlyR1:k.hit-both,neither:n-j.hit-k.hit+both,sides}
+ }
+ return {verify,paired,models,extras,prizes,unit,settlement,balance,prices,award,matches,index,portfolios,merge,score,valid,unpack,parse,plain,pad}
 })()
 if(typeof module!=='undefined')module.exports=SSQ

@@ -36,6 +36,8 @@ test('additional freeze preserves previous bets, blocks late additions, rejects 
  for(const k of ['locks','extras','upgrades'])assert.deepEqual(r[k],before[k])
  assert.equal(r.joint[0].group,require('./lab/joint-lock.json').group)
  assert.equal(r.totals.J3.n,0)
+ const beforeDraw=S.paired(d,await S.verify(d,...ids))
+ assert.deepEqual([beforeDraw.start,beforeDraw.through,beforeDraw.n],['2026146',null,0])
  assert.deepEqual((await S.verify(d,...ids)).current.tickets,S.unpack(before.locks[1].groups[0]))
  assert.deepEqual(await A.refresh(d,new Map(),new Date(+stamp+86400000)),r)
  for(const change of [x=>x.joint.pop(),x=>x.joint[0].parent='missing',x=>x.joint[0].time='2026-12-20T12:00Z',x=>x.joint[0].group=x.locks[1].groups[0]]){
@@ -59,6 +61,15 @@ test('hypothetical next issue settles real six-red classes only in their own tra
   assert.equal(out.r.totals.J3.second,+(blue!==t.blue))
   assert.equal(out.r.formal.first+out.r.formal.second,0)
   assert.equal(out.checked.get(draw.code).sets.length,9)
+  const pair=S.paired(d,out),j=pair.sides[0]
+  assert.deepEqual([pair.n,pair.through,j.first,j.second,j.five],[1,draw.code,+(blue===t.blue),+(blue!==t.blue),1])
+  assert.equal(pair.both+pair.onlyJ3+pair.onlyR1+pair.neither,1)
+  assert.equal(pair.onlyJ3+pair.both,1)
+  assert.deepEqual([j.pending,j.amount,j.covered],[1,null,null])
+  d.frozen.prices={...d.frozen.prices,[draw.code]:{p1m:5000000,p2m:200000}}
+  const paid=S.paired(d,out).sides[0]
+  assert.deepEqual([paid.pending,paid.covered],[0,1])
+  assert.ok(paid.amount>=(blue===t.blue?5000000:200000))
   delete d.release13.joint
   d.release13.totals.J3.n=0
   await assert.rejects(A.refresh(d,new Map(),new Date()))

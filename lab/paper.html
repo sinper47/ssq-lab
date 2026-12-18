@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="研究台 V15.0 论文。用完整开奖结果枚举、2,724 期配对回放与独立前瞻记录，分析固定五注的常规奖与一、二等奖覆盖。">
+<title>固定五注下的双色球覆盖与预测检验 · 双色球研究台</title>
+<link rel="icon" href="../mark.svg">
+<link rel="stylesheet" href="paper.css?v=15.0">
+<script defer src="paper.js?v=15.0"></script>
+</head>
+<body id="top">
+<header><div class="bar">
+<a class="brand" href="../#pick"><img src="../mark.svg" alt="" width="36" height="36">双色球研究台 <b>V15.0</b></a>
+<nav aria-label="论文导航"><a href="../#research">正式跟踪</a><a href="#comments">评论区</a></nav>
+</div></header>
+<div class="layout">
+<aside>
+<details id="contents" open><summary>论文目录</summary>
+<nav aria-label="章节目录"><a href="#s1">摘要与结论</a><a href="#s2">1　数据来源与评价标准</a><a href="#s3">2　固定五注的概率上限</a><a href="#s4">3　奖金门槛与红球重叠</a><a href="#s5">4　从单球排序到集合建模</a><a href="#s6">5　切换、案例迁移与局部替换</a><a href="#s7">6　整组联合预测与蓝球分配</a><a href="#s8">7　同中注数与组合拆分实验</a><a href="#s9">8　配对结果与目标检验</a><a href="#s10">9　大奖证据、前瞻验证与复算</a><a href="#references">资料与文献</a><a href="#comments">读者评论</a></nav>
+</details>
+</aside>
+<main>
+<article class="paper">
+<h1><span>固定五注下的双色球</span><span>覆盖与预测检验</span></h1>
+<div class="options">
+<a href="paper.pdf" target="_blank" rel="noopener">阅读 PDF</a>
+<a href="paper.docx" download="SSQ-V15.0.docx">下载 Word</a>
+<a href="joint.csv" download>逐期数据</a>
+</div>
+<section id="s1">
+<p class="minor">双色球研究台　V15.0 研究报告　　2026 年 12 月 18 日</p>
+<h3>摘要</h3>
+<p>固定每期五注，怎样提高至少中一次常规奖的概率？提高这个指标，是否也会提高一、二等奖的命中机会？本文从两个方向检验这些问题。先计算公平独立开奖下五注能覆盖多少种结果，再用相同历史开奖逐期比较不同算法。</p>
+<p>在 2,724 期历史回放中，整组红球与分段蓝球组合 J3 命中 957 期，比单红替换方案 R1 多 10 期。两者的五蓝集合相同，全部净增都来自漏蓝时的红球命中。J3 同注至少五红少 1 期，常规奖金少 2,965 元。两者一、二等奖均为零。J3 在查看首轮结果后才提出，现有回放不足以证明未来胜率提高。<sup id="n1"><a href="#r1">1</a></sup></p>
+<p class="caption">表 1　同一批开奖中的五注表现</p>
+<div class="scroll" tabindex="0"><table>
+<tr><th>方案</th><th>常规中奖期数</th><th>命中率</th><th>近 180 期中奖</th><th>常规奖金（元）</th></tr>
+<tr><td>V9.4 正式</td><td>923</td><td>33.88%</td><td>62</td><td>9,190</td></tr>
+<tr><td>B1 调整蓝球</td><td>945</td><td>34.69%</td><td>58</td><td>12,305</td></tr>
+<tr><td>R1 替换一红</td><td>947</td><td>34.77%</td><td>58</td><td>12,905</td></tr>
+<tr><td>J3 整组红球</td><td>957</td><td>35.13%</td><td>60</td><td>9,940</td></tr>
+</table></div>
+<p class="minor">各行分别模拟每期 10 元，总票面均为 27,240 元。近 180 期包含在总样本中。</p>
+<h3>主要结论</h3>
+<p>五个不同蓝球配合低重叠的红球组，已能达到常规奖的单期公平覆盖上限 32.9347%。样本命中率可以高于这一概率。对五组不同六红，公平开奖下一、二等奖合计仅覆盖 17,721,088 种结果中的 80 种。现有结果支持保留正式方案 V9.4，并独立跟踪 J3。</p>
+<p class="minor">关键词　组合设计、无放回抽样、联合预测、配对检验、序贯验证</p>
+<p class="minor">本文为可复算的项目研究报告，未经同行评审。历史模拟不涉及购票或兑奖。</p>
+</section>
+<section id="s2"><h2>1　数据来源与评价标准</h2>
+<h3>研究对象与时间边界</h3>
+<p>历史资料共 3,541 期。前 817 期用于建立整组模型的初始统计量，其后从 2008147 到 2026144 共 2,724 期纳入主表。每个方法在第 t 期只读取此前已经公开的资料，先确定五注，评分后才用该期开奖更新模型。基准的早期复核将原有研究年度起点从 2017 年平移至 2009 年。<sup id="n2"><a href="#r2">2</a></sup></p>
+<p class="caption">表 2　研究阶段及允许使用的数据</p>
+<div class="scroll" tabindex="0"><table>
+<tr><th>区间</th><th>期数</th><th>用途</th></tr>
+<tr><td>2008147 至 2016146</td><td>1,228</td><td>较早时段的复核</td></tr>
+<tr><td>其后至最后 360 期之前</td><td>1,136</td><td>检查中段表现</td></tr>
+<tr><td>截至 2026144 的最后 360 期</td><td>360</td><td>检查近期方向</td></tr>
+<tr><td>2026145</td><td>1</td><td>更新下一期输入，不补记 J3</td></tr>
+<tr><td>2026146 起</td><td>逐期</td><td>J3 开奖前独立留档</td></tr>
+</table></div>
+<p>旧数据已被多轮研究使用。按时间顺序重算可以排除直接读取本期结果的错误，仍无法消除研究人员看过样本后调整模型的影响。因此，各段只用于描述稳定性，不能当作从未接触的新样本。</p>
+<h3>如何定义命中</h3>
+<p>每注由六个不同的红球和一个蓝球组成。每期任一注中蓝，或任一注至少中四个红球，即计一次常规中奖。同一期多注中奖只增加奖金和中奖注数。一等奖必须同注六红并中蓝，二等奖必须同注六红且未中蓝。<sup id="n3"><a href="#r3">3</a></sup></p>
+<p>三至六等奖分别按每注 3,000、200、10、5 元累计。一、二等奖取当期公告金额，未知金额不得填零。本文采用统一的常规奖口径，排除福运奖、临时派奖与税费。单期票面为五注共 10 元。</p>
+<h3>不同指标回答不同问题</h3>
+<p>常规中奖率衡量中奖频次。达到 10 元表示奖金覆盖当期票面，超过 10 元才有正差额。同注至少五红衡量接近六红的次数，候选池保留率衡量筛选范围。后两项都不能计作大奖命中。</p>
+</section>
+<section id="s3"><h2>2　固定五注的概率上限</h2>
+<h3>单期公平基准</h3>
+<p>假设每期在给定全部历史后，六红集合仍等概率，蓝球在 16 个数中均匀抽取且与红球独立。记 C(n,k) 为从 n 个元素中选 k 个的组合数。设 M 为六红集合数，N 为完整开奖结果数。</p>
+<div class="formula">M = C(33,6) = 1,107,568　　 N = 16M = 17,721,088</div>
+<p>固定一组六红，若恰好命中 k 红，则有 C(6,k) 种选法来自组内，另从 27 个组外号码补足。至少四红对应的六红集合数 A 为</p>
+<div class="formula">A = C(6,4) C(27,2) + C(6,5) C(27,1) + 1 = 5,428</div>
+<h3>为什么五蓝分散能达到上限</h3>
+<p>设五注用了 d 个不同蓝球，U 是五个“至少四红”事件所覆盖的不同六红集合数。中蓝覆盖 dM 种完整结果。其余蓝球只能靠至少四红中奖，因此总数恰为</p>
+<div class="formula">H = dM + (16 − d) U　　 U ≤ 5A</div>
+<p>由于 M 大于 5A，上界随 d 增大。当 d 等于 5，且任两注最多共享一个红球时，两注同时中四红至少需要 7 个红球，故这五个事件两两互斥，U 恰为 5A。由此得到可达到的全局上限。</p>
+<div class="formula">H(max) = 5M + 11 × 5A = 5,836,380</div>
+<p class="caption">表 3　达到上限的五注在公平开奖中的覆盖</p>
+<div class="scroll" tabindex="0"><table>
+<tr><th>指标</th><th>完整结果数</th><th>单期概率</th></tr>
+<tr><td>至少一次常规奖</td><td>5,836,380</td><td>32.934660%</td></tr>
+<tr><td>一等奖</td><td>5</td><td>0.00002821%</td></tr>
+<tr><td>二等奖</td><td>75</td><td>0.00042322%</td></tr>
+<tr><td>一等奖或二等奖</td><td>80</td><td>0.00045144%</td></tr>
+</table></div>
+<p>每个不同的六红集合对应 1 个中蓝结果和 15 个漏蓝结果。改变这五组之间的蓝球配对无法改变表中的计数。以上结论也适用于根据过去开奖动态生成、每期都满足同一结构条件的五注。</p>
+</section>
+<section id="s4"><h2>3　奖金门槛与红球重叠</h2>
+<h3>达到票面金额的条件</h3>
+<p>在五蓝不同、每两注最多共一红的条件下，若没有任何一注达到四红，则至多一注中蓝。此时达到 10 元的唯一方式是中蓝且恰中三红。若至少有一注达到四红，则无论蓝球怎样，奖金都达到 10 元。<sup id="n4"><a href="#r4">4</a></sup></p>
+<p>设 m 为共享一个红球的无序票对数。先计算至少四红的完整结果，再加上某一注三红中蓝的结果。两类事件有重复。对每个共享一红的票对，某注恰中三红且另一注恰中四红，必须命中共享的红球，再分别从各自余下五红选择两个和三个，蓝球由三红那注确定。</p>
+<div class="formula">C(5,2) C(5,3) = 100</div>
+<p>互换两注的角色再计 100 种。由于至多一注能中蓝，也至多一注达到四红，没有更高阶重复。达到票面的完整结果数为</p>
+<div class="formula">H(≥10) = 80A + 5 C(6,3) C(27,3) − 200m</div>
+<div class="formula">H(≥10) = 726,740 − 200m</div>
+<h3>超过票面的条件</h3>
+<p>至少五红时，16 种蓝球均可超过票面。恰好四红时，五个已选蓝球中的任一个都能使总奖金超过 10 元。其余情况至多 10 元。因此超过票面的完整结果数与 m 无关。</p>
+<div class="formula">H(&gt;10) = 5 × (163 × 16 + 5,265 × 5) = 144,665</div>
+<p class="caption">表 4　第 2026146 期逐套穷举，每套均检查 17,721,088 种结果</p>
+<div class="scroll" tabindex="0"><table>
+<tr><th>方案</th><th>共享一红的票对数</th><th>至少 10 元</th><th>超过 10 元</th></tr>
+<tr><td>V9.4 与 B1 各自</td><td>4</td><td>725,940</td><td>144,665</td></tr>
+<tr><td>R1</td><td>5</td><td>725,740</td><td>144,665</td></tr>
+<tr><td>J3</td><td>0</td><td>726,740</td><td>144,665</td></tr>
+</table></div>
+<p>J3 比 R1 多覆盖 1,000 种恰好达到票面的结果，增幅仅约 0.00564 个百分点。该差异只针对本期布局。四套方案的一、二等奖覆盖均相同。</p>
+</section>
+<section id="s5"><h2>4　从单球排序到集合建模</h2>
+<h3>早期方法与 V9 系列</h3>
+<p>早期方法按频率、遗漏间隔和历史转移给号码排序。V7 至 V8 系列分别更新红蓝权重，加入五注反馈、分段比较、递归岭回归和相似期加权。后者按特征距离给过去样本不同权重。岭回归给系数平方和增加惩罚，限制数据少时的拟合波动。两类方法都需要逐期与简单基准比较。<sup id="n5"><a href="#r5">5</a></sup></p>
+<p>V9.2 在年度起点先取此前累计命中最多的方法，允许前两年都胜过它的候选按两年合计替换。V9.3 检验蓝球校准。若第 j 个蓝球的预测概率为 p(j)，实际开出时指标 I(j) 为 1，否则为 0，则 Brier 分数是 16 项平方误差之和。越小越好，均匀模型每期得 15/16。</p>
+<div class="formula">B = Σ [p(j) − I(j)]²</div>
+<p>V9.4 保留年度决定，优先替换造成多重重叠的红球。V9.5 将 22 个方案的相同五蓝集合合并后投票，只有外部最高票比组内最低票至少多两票时才替换一蓝。V9.6 引入可按期复核的封存协议。</p>
+<h3>V10 至 V12 的三个问题</h3>
+<p>V10 对近似重复的蓝球集合降低权重，再枚举五组红球与五蓝间的 120 种配对。V11 设上期和某历史期共用 u 红，其中 v 个出球位置相同。随机排列下 v 的期望为 u/6，故用 6v−u 衡量位置贡献。高分时切换在后段多中 12 期，在早段少中 20 期，改善未能复现。<sup id="n6"><a href="#r6">6</a></sup></p>
+<p>V12 依据最近 180 期的对数得分混合频率、间隔和转移模型，为每个红球赋正权重。六红集合的质量与组内权重之积成正比，分母为所有六元集合的乘积和。用前 j 个号码中取 k 个的乘积和 F(j,k) 递推求分母，初值 F(j,0) 为 1，k 大于 j 时为 0。<sup id="n7"><a href="#r7">7</a></sup></p>
+<div class="formula">F(j,k) = F(j−1,k) + w(j) F(j−1,k−1)</div>
+<p>D1 的前 20 红保留完整六红 107 次，校正后 p 约为 0.369。20 个号码可组成 38,760 组六红，每期只取五组，最终没有一、二等奖。</p>
+</section>
+<section id="s6"><h2>5　切换、案例迁移与局部替换</h2>
+<h3>怎样决定是否切换</h3>
+<p>V13 的 P1 每期比较 24 个模型。设过去 180 期中某候选相对 V9.5 独中 a 期、独失 b 期。只有三个连续 60 期区间均未落后，且总净增满足下式时，才允许转向该候选。<sup id="n8"><a href="#r8">8</a></sup></p>
+<div class="formula">a − b &gt; 2√(a + b)</div>
+<p>这条规则是筛选条件。24 个候选共享开奖，择优后的结果不能按单次检验解释。另一个实验 Q2 扩大红球集合后有 17 期包含真实六红，最终选出的五注仍未中一、二等奖。</p>
+<h3>市场资料能否指示下一期</h3>
+<p>V14 的 C1 按销量、奖池和一二等奖注数的三期变化寻找历史近邻，复用近邻下一期的整注。C2 根据三期号码的对应关系重命名红蓝球。将市场资料错开一期后，两个对照均优于原方法。这削弱了市场信息具有时序预测力的解释。<sup id="n9"><a href="#r9">9</a></sup></p>
+<p class="caption">表 5　切换与迁移实验，统一为 2,724 期</p>
+<div class="scroll" tabindex="0"><table>
+<tr><th>实验</th><th>常规中奖期数</th><th>同口径对照</th><th>相差期数</th></tr>
+<tr><td>P1 逐期切换</td><td>930</td><td>V9.5　935</td><td>−5</td></tr>
+<tr><td>C1 相似案例</td><td>874</td><td>错位　905</td><td>−31</td></tr>
+<tr><td>C2 号码置换</td><td>898</td><td>错位　910</td><td>−12</td></tr>
+<tr><td>B1 调整蓝球</td><td>945</td><td>V9.5　935</td><td>+10</td></tr>
+<tr><td>S1 红球互换</td><td>944</td><td>B1　945</td><td>−1</td></tr>
+<tr><td>R1 单红替换</td><td>947</td><td>B1　945</td><td>+2</td></tr>
+</table></div>
+<h3>缩小每次改动的范围</h3>
+<p>B1 在过去三段各 60 期中，若 V9.5 至少两段落后 V9.4，则用 V9.4 五蓝，否则用 V9.5。S1 固定红球总频次，只交换两注各一红，要求此前三个各 180 期的组内号码对共现得分都增加。</p>
+<p>R1 将 C1、C2 共十组六红作为参考，一对号码每在同一组出现一次就得一分。枚举只改一个红球且符合重叠限制的方案，有增益才替换。该得分衡量与参考组合的一致程度，其数值不能解释为中奖概率。</p>
+</section>
+<section id="s7"><h2>6　整组联合预测与蓝球分配</h2>
+<h3>J1 如何给一整注分配概率</h3>
+<p>将六红按升序排列为 x(1) 至 x(6)。按最大元素逐层计数，把每个集合唯一映射到 0 至 M−1。对于第 i 个元素，选择 i 个更小号码共有 C(x(i)−1,i) 种，逐层相加得到其在反字典序中的位置。<sup id="n10"><a href="#r10">10</a></sup></p>
+<div class="formula">r = Σ C(x(i) − 1,i)　　 i = 1,…,6</div>
+<p>分别取 r 除以 16 的余数、除以 69,223 的整数商，得到两种红球分类 h。每种分类均有 16 类，每类 69,223 组。令 b 为蓝球号码减一，z 为 h 与 b 之和对 16 取余。每个通道分别预测 h、b、z。</p>
+<p>对任一信号 k，使用上期 h、上期 b、上期 z 和无条件四张表。对每个 k 分开计数，记 n(c,x) 为条件 c 下结果 x 的次数，n(c) 为该条件总数。每个格子加 8，四张表等权平均。</p>
+<div class="formula">p(k,x) = ¼ Σ [n(c,x) + 8] / [n(c) + 128]</div>
+<p>对每一对 (h,b)，将三个信号在相应取值上的预测概率相乘，在全部 256 个红蓝格上除以总和。格内均分给 69,223 组六红，再等权平均两个通道，得到完整分布 P。这是归一化的模型假设，三个信号并不独立。</p>
+<h3>五注怎样选出</h3>
+<p>以目标期号固定伪随机序列。每期生成 128 个排列，各取前 30 个红球分成五组。先找出边际概率最高的五个蓝球。令 R 为六红边际分布，g(i) 为第 i 组红球，π 为蓝球分配，最大化</p>
+<div class="formula">S = ½ Σ [M R(g(i)) + N P(g(i),b(π(i)))]</div>
+<p>两个分量分别衡量六红全中和完整命中的相对质量。对指定的五蓝集合，动态规划记录每个已用蓝球子集分配给前几组的最大分数。每次尝试取出最后分配的蓝球，共 32 个子集、80 次转移，等价于遍历 120 种配对。</p>
+<p>只有得分最高的一套五注进入回放。动态规划保证给定五组和五蓝时的最优配对，128 个候选的有限搜索无法保证所有五注布局中的全局最优。</p>
+</section>
+<section id="s8"><h2>7　同中注数与组合拆分实验</h2>
+<h3>J2 预测哪些组合更拥挤</h3>
+<p>对已开出的六红，设一、二等奖注数之和为 W，当期销售额为 L 元。销量折合 L/2 注。若每注独立均匀选择六红，同一组六红的期望注数为 L/(2M)。将计数加 0.5 后，构造相对热度的对数响应量。<sup id="n11"><a href="#r11">11</a></sup></p>
+<div class="formula">y = ln [(W + 0.5) × 2M / L]</div>
+<p>用含截距的 17 项特征描述和值、奇偶、跨度、相邻号、同尾号与上期重合等。将预测残差平方和与非截距系数平方和的 40 倍相加并最小化。累计 817 期后首次拟合，随后每 60 期更新。J2 从 J1 得分中减去五组预测对数热度之和的四分之一。</p>
+<p>与只用此前平均值比较，真实开出六红上的对数热度均方误差全段下降约 24.1%，最后 360 期下降约 19.3%。它衡量对参与者选号行为的拟合。未开出的组合没有真实同中奖金可用，故不能据此声称提高了实际回报。</p>
+<h3>联合概率预测是否优于均匀分布</h3>
+<p>对每期真实结果 D，计算模型相对均匀分布的对数得分 log₂[N P(D)] 并累加。对数评分会惩罚给真实结果分配过低概率的模型。J1 累计得分为 −28.56 比特，最后 360 期为 −8.85 比特，两个区间均落后于均匀分布。<sup id="n12"><a href="#r12">12</a></sup></p>
+<p class="caption">表 6　更换组成部分后的历史命中</p>
+<div class="scroll" tabindex="0"><table>
+<tr><th>五注选择方法</th><th>全段中奖期数</th><th>比较目的</th></tr>
+<tr><td>首个排列与初始五蓝</td><td>897</td><td>无排列择优对照</td></tr>
+<tr><td>J1 联合预测</td><td>898</td><td>加入整组评分</td></tr>
+<tr><td>J2 叠加热度惩罚</td><td>897</td><td>估计同中注数</td></tr>
+<tr><td>R1 红球配 J1 蓝球</td><td>905</td><td>反向组合</td></tr>
+<tr><td>J3 采用 J1 红球与 B1 五蓝</td><td>957</td><td>保留蓝球基准</td></tr>
+</table></div>
+<p>J1 至少四红有 94 期，中蓝 843 期，低于 B1 的 894 期。看到这组差异后才追加 J3，保留 J1 红球，在 B1 五蓝内重新求解配对。此操作没有重新选择红球，也没有产生独立测试集。</p>
+</section>
+<section id="s9"><h2>8　配对结果与目标检验</h2>
+<h3>净增十期来自哪里</h3>
+<p>R1 与 J3 共有 894 期中蓝。漏蓝时，R1 另有 53 期至少四红，J3 有 63 期。以下按相同期开奖配对，避免把两组命中率当作彼此独立的样本。<sup id="n13"><a href="#r13">13</a></sup></p>
+<p class="caption">表 7　J3 与 R1 的逐期配对，单位为期</p>
+<div class="scroll" tabindex="0"><table>
+<tr><th>J3 结果</th><th>R1 中</th><th>R1 未中</th><th>合计</th></tr>
+<tr><td>中</td><td>895</td><td>62</td><td>957</td></tr>
+<tr><td>未中</td><td>52</td><td>1,715</td><td>1,767</td></tr>
+<tr><td>合计</td><td>947</td><td>1,777</td><td>2,724</td></tr>
+</table></div>
+<p>差值为 10/2,724，即 0.367 个百分点。若把 114 个差异期视为独立、等概率的胜负，单侧参照概率为二项分布从 62 到 114 的上尾，约为 0.200。适应性更新、重复比较和事后挑选使这些假设未必成立。此值仅作描述，不能当作前瞻确证。</p>
+<p class="caption">表 8　分段与奖金差异，金额为 J3 减 R1</p>
+<div class="scroll" tabindex="0"><table>
+<tr><th>历史区间</th><th>J3 中奖</th><th>R1 中奖</th><th>奖金差（元）</th></tr>
+<tr><td>最早 1,228 期</td><td>426</td><td>420</td><td>−5,925</td></tr>
+<tr><td>中间 1,136 期</td><td>407</td><td>406</td><td>−30</td></tr>
+<tr><td>最后 360 期</td><td>124</td><td>121</td><td>+2,990</td></tr>
+<tr><td>合计</td><td>957</td><td>947</td><td>−2,965</td></tr>
+</table></div>
+<p>J3 有 816 期中奖而未达到票面，107 期恰好 10 元，34 期超过 10 元。R1 对应为 801、113 和 33 期。J3 少中一次三等奖，模拟奖金扣除票面后合计 −17,300 元。命中率与金额排序可以相反。</p>
+<h3>阶段目标有多远</h3>
+<p>平台指数为样本命中率除以公平覆盖上限再乘 100。J3 指数 106.7，不代表下期概率增加 6.7%。全段 2,545 个重叠的 180 期窗口中，最高 81 期，均未达到 108 期。公平且每期达到覆盖上限时，一个事先固定的 180 期窗口平均命中 59.28 期，命中至少 108 期的二项上尾概率约为 9.47 × 10⁻¹⁴。重叠窗口不能当作独立重复。</p>
+</section>
+<section id="s10"><h2>9　大奖证据、前瞻验证与复算</h2>
+<h3>零次大奖能说明什么</h3>
+<p>记 K 为样本中至少一注六红全中的期数。在独立公平开奖下，每期五组不同六红中一、二等奖任一项的概率为 5/M。即使每期调整号码，只要条件概率不变，连续 2,724 期至少出现一次的概率也仅约 1.22%。同注至少五红在 J3 和 R1 中分别出现 4 期和 5 期。短样本零次大奖很常见，也无法据此区分两者的真实大奖能力。</p>
+<div class="formula">P(K ≥ 1) = 1 − (1 − 5/M)²⁷²⁴</div>
+<h3>正式换版规则</h3>
+<p>自 2026146 期起，J3 在开奖前独立封存，绑定当期 R1 和上一条 J3 的摘要。只在平台固定的 180 期复核节点检查完整的 180 期记录。相对现任、V9.5、B1 和 R1，三个 60 期段均须严格多中，且一、二等奖次数分别不减，同注至少五红和常规奖金不减，金额缺失则不能换版。<sup id="n14"><a href="#r14">14</a></sup></p>
+<p>令 a、b 为候选独中、独失的累计期数，平局不变。每个 q 取 0.55、0.60、0.70、0.80 之一，混合证据值为四个乘积的均值。</p>
+<div class="formula">E = ¼ Σ (2q)ᵃ (2 − 2q)ᵇ</div>
+<p>若给定过去，候选独中概率不超过独失概率，则每次乘数的条件期望至多为 1，四项平均也具有此性质。平台门槛为 20i(i+1)r(r+1)，i 是候选序号，r 是复核轮次。将历史 62 胜、52 负代入只得 0.571，用于演示公式，不计入正式证据。<sup id="n15"><a href="#r15">15</a></sup></p>
+<h3>复算与结论</h3>
+<p>在版本 78dcfe0 的仓库根目录依次运行下列命令。第一步重建组合并检查完整空间计数，第二步用独立奖级逻辑复核四种方法共 54,480 注。逐期明细见 lab/joint.csv。</p>
+<p class="mono">node lab/joint-build.cjs</p>
+<p class="mono">python3 lab/joint-verify.py</p>
+<p>固定五注能够优化覆盖结构。现有结果没有证明可持续提高常规中奖率或大奖概率，无法保证每期中奖。后续判断应依据封存后的新开奖，并保留所有不利结果。</p>
+</section><section id="references"><h2>资料与文献</h2><ol>
+<li id="r1">双色球研究台，<a target="_blank" rel="noopener" href="https://github.com/sinper47/ssq-lab/blob/78dcfe01fd50f033fefd827925020a018d3930e6/lab/joint.md">整组选号实验 J3</a>，逐期回放与研究限制。 <a href="#n1">回到正文</a></li>
+<li id="r2">双色球研究台，<a target="_blank" rel="noopener" href="https://github.com/sinper47/ssq-lab/blob/78dcfe01fd50f033fefd827925020a018d3930e6/research/v11/%E7%A0%94%E7%A9%B6%E8%AF%B4%E6%98%8E.md">V11 出球顺序与五注布局</a>，早期 1,228 期与研究年度平移。 <a href="#n2">回到正文</a></li>
+<li id="r3">中彩网，<a target="_blank" rel="noopener" href="https://www.zhcw.com/c/2026-01-29/557266.shtml">双色球游戏规则</a>，第二、三、五章，2026 年 1 月 29 日。 <a href="#n3">回到正文</a></li>
+<li id="r4">双色球研究台，<a target="_blank" rel="noopener" href="https://github.com/sinper47/ssq-lab/blob/78dcfe01fd50f033fefd827925020a018d3930e6/lab/joint-count.cjs">完整开奖空间的计数程序</a>，按五注合计金额逐项计数。 <a href="#n4">回到正文</a></li>
+<li id="r5">双色球研究台，<a target="_blank" rel="noopener" href="https://github.com/sinper47/ssq-lab/blob/78dcfe01fd50f033fefd827925020a018d3930e6/monitor.cjs">正式方案和候选模型</a>，m4ridge、m4kernel、blue95 与 v94replay。 <a href="#n5">回到正文</a></li>
+<li id="r6">双色球研究台，<a target="_blank" rel="noopener" href="https://github.com/sinper47/ssq-lab/blob/78dcfe01fd50f033fefd827925020a018d3930e6/research/v11/%E7%A0%94%E7%A9%B6%E8%AF%B4%E6%98%8E.md">V11 出球顺序复核</a>，第 1、2 节与追加复核。 <a href="#n6">回到正文</a></li>
+<li id="r7">双色球研究台，<a target="_blank" rel="noopener" href="https://github.com/sinper47/ssq-lab/blob/78dcfe01fd50f033fefd827925020a018d3930e6/v12/README.md">V12 双通道实验</a>，D1 的两步与校正检验。 <a href="#n7">回到正文</a></li>
+<li id="r8">双色球研究台，<a target="_blank" rel="noopener" href="https://github.com/sinper47/ssq-lab/blob/78dcfe01fd50f033fefd827925020a018d3930e6/v13/README.md">V13 逐期切换与红蓝配对</a>，P1 与 Q2 的规则及逐期结果。 <a href="#n8">回到正文</a></li>
+<li id="r9">双色球研究台，<a target="_blank" rel="noopener" href="https://github.com/sinper47/ssq-lab/blob/78dcfe01fd50f033fefd827925020a018d3930e6/lab/README.md">V14 与后续局部替换实验</a>，C1、C2 的错位对照及 B1、S1 实验。 <a href="#n9">回到正文</a></li>
+<li id="r10">双色球研究台，<a target="_blank" rel="noopener" href="https://github.com/sinper47/ssq-lab/blob/78dcfe01fd50f033fefd827925020a018d3930e6/lab/joint-model.cjs">整组预测源程序</a>，rank、channel、assign 与 pick。 <a href="#n10">回到正文</a></li>
+<li id="r11">双色球研究台，<a target="_blank" rel="noopener" href="https://github.com/sinper47/ssq-lab/blob/78dcfe01fd50f033fefd827925020a018d3930e6/lab/joint-plan.json">整组预测初始实验计划</a>，同中注数与比较规则。 <a href="#n11">回到正文</a></li>
+<li id="r12">T. Gneiting and A. E. Raftery，<a target="_blank" rel="noopener" href="https://sites.stat.washington.edu/raftery/Research/PDF/Gneiting2007jasa.pdf">Strictly Proper Scoring Rules, Prediction, and Estimation</a>，JASA 102 (2007), 359–378, p. 365。 <a href="#n12">回到正文</a></li>
+<li id="r13">双色球研究台，<a target="_blank" rel="noopener" href="https://github.com/sinper47/ssq-lab/blob/78dcfe01fd50f033fefd827925020a018d3930e6/lab/joint.csv">逐期五注及奖金</a>，按期号对齐 J3 和 R1，取两者奖金大于零的指示量。 <a href="#n13">回到正文</a></li>
+<li id="r14">双色球研究台，<a target="_blank" rel="noopener" href="https://github.com/sinper47/ssq-lab/blob/78dcfe01fd50f033fefd827925020a018d3930e6/lab/release.cjs">候选升级程序</a>，compare、select 与 refresh，J3 附加检验见 joint-track.cjs。 <a href="#n14">回到正文</a></li>
+<li id="r15">G. Shafer et al.，<a target="_blank" rel="noopener" href="https://arxiv.org/abs/0912.4269">Test Martingales, Bayes Factors and p-Values</a>，Statistical Science 26 (2011), 84–101。 <a href="#n15">回到正文</a></li>
+</ol></section>
+</article>
+<section id="comments">
+<div class="heading"><h2>读者评论 <span id="count"></span></h2><button type="button" id="refresh">刷新评论</button></div>
+<p class="minor">欢迎讨论算法、数据和复算结果。无需登录，审核通过后公开昵称、正文和时间。请勿留下联系方式或付款信息。</p>
+<form id="comment-form" method="dialog">
+<label for="nickname">昵称 <span>（选填）</span></label>
+<input maxlength="24" id="nickname" placeholder="匿名读者" autocomplete="off">
+<input id="website" tabindex="-1" aria-hidden="true" autocomplete="off" type="hidden">
+<div class="heading"><label for="message">评论内容</label><span id="length">0 / 600</span></div>
+<textarea id="message" required maxlength="600" rows="4" placeholder="例如，你复算了哪一节，得到了什么结果？" aria-describedby="privacy"></textarea>
+<p class="minor" id="privacy">提交时记录来源类别、设备类型及可用的国家或地区，仅供站主统计。防刷使用按日变化的网络标记，评论库不保存原始 IP。浏览论文不计入个人访问量。</p>
+<div class="heading"><button id="submit" type="submit" disabled>提交评论</button><span id="notice" role="status"></span></div>
+</form>
+<noscript>请启用 JavaScript 查看和提交评论。</noscript>
+<p id="feedback" role="status"></p>
+<div id="messages"></div>
+<button id="more" hidden type="button">加载更早评论</button>
+</section>
+<footer><a href="../#research">返回研究中心</a><a href="#top">返回顶部</a></footer>
+</main>
+</div>
+</body>
+</html>

@@ -6,20 +6,22 @@
 <meta name="description" content="查看双色球每期五注的开奖前留档，查询开奖记录，核验号码，跟踪研究进度。">
 <title>双色球研究台</title>
 <link rel="icon" type="image/svg+xml" href="mark.svg">
-<link rel="stylesheet" href="workspace.css?v=j3">
+<link rel="stylesheet" href="workspace.css?v=15.0">
 <script>try{if(localStorage.getItem('ssq-theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
 <script defer src="lab/study.js"></script>
 <script defer src="lab/c2.js"></script>
 <script defer src="lab/focus-results.js"></script>
 <script defer src="lab/upgrade-results.js"></script>
 <script defer src="lab/joint-results.js"></script>
-<script defer src="records.js?v=j3"></script>
-<script defer src="workspace.js?v=j3"></script>
+<script defer src="records.js?v=15.0"></script>
+<script defer src="versions.js?v=15.0"></script>
+<script defer src="workspace.js?v=15.0"></script>
 </head>
 <body>
 <a href="#content" class="skip">跳到主要内容</a>
 <header class="topbar"><div class="container top-inner">
- <a href="#pick" class="brand"><img width="39" height="39" alt="" src="mark.svg">双色球研究台</a>
+ <div class="identity"><a href="#pick" class="brand"><img width="39" height="39" alt="" src="mark.svg">双色球研究台</a>
+  <button id="version" type="button" data-do="versions" aria-haspopup="dialog" aria-controls="dialog" hidden></button></div>
  <nav id="nav" aria-label="主要导航"></nav>
  <div class="top-actions">
   <span id="sync-info" role="status">正在同步</span>
@@ -32,7 +34,7 @@
  <div id="page"><section class="panel empty">正在读取开奖前留档…</section></div>
  <noscript>请启用 JavaScript 以查看开奖数据和号码。</noscript>
 </main>
-<footer class="container"><span>仅供研究 · 历史表现无法保证未来命中</span><button class="link" data-do="about">数据来源与说明</button></footer>
+<footer class="container"><span>仅供研究 · 历史表现无法保证未来命中</span><a class="link" href="lab/paper.html">论文与评论</a><button class="link" data-do="about">数据来源与说明</button></footer>
 <dialog id="dialog" aria-labelledby="modal-title"></dialog>
 <div class="toast" role="status" id="toast"></div>
 </body></html>
