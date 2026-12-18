@@ -6,6 +6,8 @@
 
 开奖记录按当期五注标出一至六等奖和注数，支持按奖级、中奖、未中或无留档筛选。初始展示开奖前留档。历史模拟单独切换，不能作为提前预测的证明。导出记录包含来源和五注各自的奖级。
 
+直接打开公开工作台时，应用不发送访问统计。仅在站主登录私人统计页并主动打开工作台后，嵌入的工作台才向核验过的父窗口发送栏目名称。核奖号码、表单和网址参数不参与统计，仓库不保存访问明细。
+
 新增研究统一登记在[研究中心](https://sinper47.github.io/ssq-lab/#archive)。[历史对比](https://sinper47.github.io/ssq-lab/#compare)与正式跟踪按不同口径显示。原有 /lab/ 链接转到正式跟踪，完整技术报告保存在 [lab/report.html](https://sinper47.github.io/ssq-lab/lab/report.html)。旧版策略、随机摇号和本机留档仍在 [classic.html](https://sinper47.github.io/ssq-lab/classic.html#ledger)。
 
 ## 本地运行和测试

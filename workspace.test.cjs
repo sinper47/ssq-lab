@@ -111,3 +111,25 @@ test('additional preregistered candidates cannot rewrite an existing lock or be 
  all['V9.4'][0].first=1
  assert.equal(A.select(all,'V9.4',1).to,'V9.4')
 })
+test('direct visits and unrelated frames never notify, authorized frame receives only route changes',async()=>{
+ const part=read('workspace.js').split('let notifyPage=')[1].split('function navigate()')[0]
+ const origin='https://private.example'
+ const digest=require('node:crypto').createHash('sha256').update(origin).digest('hex')
+ const run=Function('window','crypto','let route="pick",notifyPage='+part.replace(/[a-f0-9]{64}/,digest)+';return r=>{route=r;notifyPage()}')
+ let message
+ const calls=[],win={isSecureContext:true,addEventListener:(type,f)=>{assert.equal(type,'message');message=f}}
+ win.parent=win
+ run(win,crypto)('history')
+ assert.equal(message,undefined)
+ win.parent={postMessage:(...args)=>calls.push(args)}
+ const change=run(win,crypto)
+ const request={source:win.parent,data:'ssq-private:start',origin}
+ await message({...request,source:{}})
+ await message({...request,origin:'https://other.example'})
+ await message({...request,data:'something else'})
+ change('check')
+ assert.deepEqual(calls,[])
+ await message(request)
+ change('check');change('history');change('history')
+ assert.deepEqual(calls,['check','history'].map(page=>[{type:'ssq-private:view',page},origin]))
+})

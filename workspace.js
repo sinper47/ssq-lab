@@ -335,6 +335,25 @@ function render(){
  if(selection!==null&&$(previous)){$(previous).focus({preventScroll:true});$(previous).setSelectionRange(selection,selection)}
  syncInfo()
 }
+// Only a private parent can request page names. A direct visit has no listener,
+// telemetry request, visitor ID or analytics storage.
+let notifyPage=()=>{}
+if(window.parent!==window&&window.isSecureContext){
+ const dashboard='a467f13383ff5f5ee507e8c19f3c03d7fd61838707d98f43e9d2c5c845e17ea0'
+ window.addEventListener('message',async event=>{
+  if(event.source!==window.parent||event.data!=='ssq-private:start'||
+    !event.origin.startsWith('https://')||!crypto.subtle)return
+  const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(event.origin))
+  if(Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('')!==dashboard)return
+  let last=''
+  notifyPage=()=>{
+   if(last===route)return
+   last=route
+   window.parent.postMessage({type:'ssq-private:view',page:route},event.origin)
+  }
+  notifyPage()
+ })
+}
 function navigate(){
  const hash=location.hash.slice(1)
  if(hash==='content')return $('content').focus()
@@ -347,7 +366,7 @@ function navigate(){
  }
  if($('dialog').open)$('dialog').close()
  route=nav.concat(tabs).some(([v])=>v===hash)?hash:({monitor:'research',home:'pick',ledger:'history',data:'history'})[hash]||'pick'
- render();window.scrollTo(0,0)
+ render();window.scrollTo(0,0);notifyPage()
 }
 function save(file,body,type){
  const a=document.createElement('a')
