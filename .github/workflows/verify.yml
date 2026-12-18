@@ -1,0 +1,26 @@
+name: SSQ verification
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    paths-ignore: ['cloud.json']
+permissions:
+  contents: read
+concurrency:
+  group: ssq-verify-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Check published draws, five-ticket locks and replay
+        run: node verify.cjs
