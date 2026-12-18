@@ -133,3 +133,65 @@ test('direct visits and unrelated frames never notify, authorized frame receives
  change('check');change('history');change('history')
  assert.deepEqual(calls,['check','history'].map(page=>[{type:'ssq-private:view',page},origin]))
 })
+test('gross, unit stake, prizes and partial totals survive repeated tickets and missing floating payouts',async()=>{
+ const text=read('lab/prices.json')
+ const history=await S.prices(text)
+ await assert.rejects(S.prices(text+' '))
+ assert.equal(history.size,3542)
+ assert.deepEqual(history.get('2026145'),{p1m:1111111,p2m:47911})
+ assert.equal(history.get('2003001').p1m,null)
+ assert.deepEqual(S.settlement([0,1,2,3,4,5,6,6],history.get('2026144')),{
+  payments:[0,10000000,452034,3000,200,10,5,5],stake:16,known:10455254,pending:0,amount:10455254,net:10455238
+ })
+ for(const p of [undefined,{p1m:0},{p1m:'900'},{p1m:-1},{p1m:2.5}]){
+  const missing=S.settlement([1,5,0],p)
+  assert.equal(missing.pending,1)
+  assert.deepEqual(S.balance([missing,S.settlement([6])]),{pending:1,known:15,stake:8,amount:null,net:null})
+ }
+ const gross=S.settlement([5,0,0,0,0])
+ assert.equal(gross.stake,10);assert.equal(gross.net,0)
+ assert.equal(S.settlement([0,0,0,0,0]).net,-10)
+})
+test('late challenger has its own clock, verifies existing five tickets and cannot score retrospectively',async()=>{
+ const db=structuredClone(require('./cloud.json')),A=require('./lab/release.cjs'),when=new Date('2026-12-18T02:00:00Z')
+ // Recreate the original starting data even after later syncs.
+ db.draws=db.draws.filter(d=>d.code<='2026145')
+ db.frozen.locks=db.frozen.locks.slice(0,3)
+ db.tracking.series=db.tracking.series.filter(d=>d.code<='2026145')
+ Object.assign(db.tracking.summary,{through:'2026145',pending:'2026146'})
+ const before=db.release13.locks.slice(0,2),others=db.release13.extras.slice(0,2)
+ db.release13={locks:before,extras:others}
+ const r=await A.refresh(db,new Map(),when)
+ assert.deepEqual(r.locks,before);assert.deepEqual(r.extras,others)
+ assert.equal(r.totals.R1.n,0);assert.equal(r.formal.n,1)
+ assert.equal(r.upgrades[0].group,require('./lab/upgrade-lock.json').group)
+ const expire=await A.refresh(db,new Map(),new Date('2026-12-20T12:00Z'))
+ assert.equal(expire.upgrades,undefined)
+ db.release13=r
+ const state=await S.verify(db,...locks)
+ assert.equal(state.current.hash,before[1].hash)
+ assert.deepEqual(state.current.tickets,S.unpack(before[1].groups[0]))
+ assert.equal(state.checked.get('2026145').sets.length,7)
+ for(const mutate of [x=>x.upgrades.pop(),x=>x.upgrades[0].time='2026-12-21T02:00Z',x=>x.upgrades[0].group=before[1].groups[0]]){
+  const bad=structuredClone(db)
+  mutate(bad.release13)
+  await assert.rejects(S.verify(bad,...locks))
+  await assert.rejects(A.refresh(bad,new Map(),when))
+ }
+ const lock=db.frozen.locks.at(-1),ticket=S.unpack(r.upgrades[0].group)[4]
+ for(const blue of [ticket.blue,ticket.blue%16+1]){
+  const x=structuredClone(db),draw={code:lock.target,date:lock.expected,red:ticket.red,blue}
+  x.draws.push(draw);x.tracking.summary.through=draw.code;x.tracking.summary.pending=null
+  x.tracking.series.push(require('./monitor.cjs').matchRow(draw,lock))
+  x.release13=await A.refresh(x,new Map(),new Date('2026-12-20T15:00Z'))
+  const v=await S.verify(x,...locks)
+  assert.equal(v.r.totals.R1.n,1);assert.equal(v.r.formal.n,2)
+  assert.equal(v.r.totals.R1.first,+(blue===ticket.blue))
+  assert.equal(v.r.totals.R1.second,+(blue!==ticket.blue))
+  assert.equal(v.checked.get(draw.code).sets.length,8)
+ }
+ const series=Object.fromEntries(state.roster.map(k=>[k,Array.from({length:180},(_,i)=>({hit:+(k==='R1'||i%3===0),first:0,second:0}))]))
+ assert.equal(A.select(series,'V9.4',2).to,'R1')
+ series.B1[1].second=1
+ assert.equal(A.select(series,'V9.4',2).to,'V9.4')
+})

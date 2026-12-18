@@ -30,12 +30,32 @@ const SSQ=(()=>{
   const level=(blue?[6,6,6,5,4,3,1]:[0,0,0,0,5,4,2])[red]
   return {red,blue,level,prize:prizes[level]}
  }
- function award(record,draw){
+ function unit(level,price){
+  check(Number.isInteger(level)&&level>=0&&level<=6)
+  const value=[0,price?.p1m,price?.p2m,3000,200,10,5][level]
+  return !level?0:Number.isSafeInteger(value)&&value>0?value:null
+ }
+ function balance(parts){
+  const sum=key=>parts.reduce((s,p)=>s+p[key],0)
+  const stake=sum('stake'),known=sum('known'),pending=sum('pending')
+  return {stake,known,pending,amount:pending?null:known,net:pending?null:known-stake}
+ }
+ function settlement(levels,price){
+  const payments=levels.map(x=>unit(x,price))
+  const pending=payments.filter(v=>v===null).length
+  const known=payments.reduce((s,v)=>s+(v??0),0)
+  return {payments,...balance([{stake:levels.length*2,known,pending}])}
+ }
+ async function prices(text){
+  check(await sha(text)==='b2959fcf790f2684fd3d8e9cba6d17e13f0bb6d7de17058998fb0a933ba8cb9d')
+  return new Map(JSON.parse(text).map(([code,p1m,p2m])=>[String(code),{p1m,p2m}]))
+ }
+ function award(record,draw,price){
   if(!record)return null
   const levels=record.tickets.map(t=>score(t,draw).level)
   const counts=prizes.map((_,i)=>levels.filter(k=>k===i).length)
   const labels=prizes.flatMap((name,i)=>i&&counts[i]?[name+(counts[i]>1?' ×'+counts[i]:'')]:[])
-  return {levels,counts,labels,won:labels.length>0,total:levels.length-counts[0],top:counts.findIndex((n,i)=>i&&n>0)}
+  return {...settlement(levels,price),levels,counts,labels,won:labels.length>0,total:levels.length-counts[0],top:counts.findIndex((n,i)=>i&&n>0)}
  }
  function matches(item,filter){
   if(filter==='all')return true
@@ -81,7 +101,11 @@ const SSQ=(()=>{
   check(r.next?r.next===f.pending&&r.status==='已锁定':r.status!=='已锁定')
   const original=new Map(db.frozen.locks.map(x=>[x.target,x]))
   check(original.size===db.frozen.locks.length)
-  const roster=r.extras?models.concat(extras):models
+  const roster=r.extras?models.concat(extras):models.slice()
+  if(r.upgrades){
+   check(r.extras&&r.upgrades.length===r.locks.length-1&&r.upgrades.length>0)
+   roster.push('R1')
+  }else check(!Object.hasOwn(r.totals,'R1'))
   if(r.extras)check(r.extras.length===r.locks.length)
   else check(!extras.some(k=>Object.hasOwn(r.totals,k)))
   const checked=new Map(),totals=Object.fromEntries(['formal',...roster].map(k=>[k,{hit:0,first:0,second:0}]))
@@ -104,12 +128,25 @@ const SSQ=(()=>{
     await verifyHash(extra)
    }
    const sets=lock.groups.concat(extra?.groups||[]).map(unpack),index=roster.indexOf(active)
+   const up=r.upgrades?.[i-1]
+   if(r.upgrades&&i>0){
+    check(up.target===lock.target&&up.parent===extra.hash&&up.previous===(r.upgrades[i-2]?.hash||null))
+    const ts=Date.parse(up.time)
+    check(ts>=Date.parse(extra.time)&&ts<cutoff(base.expected)&&(!d||ts<cutoff(d.date)))
+    if(i===1)check(lock.target==='2026146'&&lock.hash==='6cba64c050a6bc3f4b3445a0e2ae4bc9e849823a0e49d66f47ee9849ed09061f'&&up.group==='0209101422300804060913243212011518252732050507151621261002071119293302')
+    const updated=unpack(up.group)
+    check(updated.every((v,j)=>v.blue===sets[5][j].blue&&updated.slice(0,j).every(t=>v.red.filter(x=>t.red.includes(x)).length<=1)))
+    check(updated.reduce((s,v,j)=>s+v.red.filter(x=>!sets[5][j].red.includes(x)).length,0)<=1)
+    await verifyHash(up);sets.push(updated)
+   }
+   check(sets[index])
    previous=lock.hash
-   const chosen=extras.includes(active)?{...lock,...extra,main:lock}:lock
+   const chosen=active==='R1'?{...lock,...up,main:lock,extra}:extras.includes(active)?{...lock,...extra,main:lock}:lock
    checked.set(lock.target,{...chosen,...(d?{sets}:{}),tickets:sets[index],expected:base.expected})
    if(!d)continue
    check(Date.parse(lock.time)<cutoff(d.date))
    for(const k of ['formal',...roster]){
+    if(k==='R1'&&!up)continue
     const results=sets[k==='formal'?index:roster.indexOf(k)].map(t=>score(t,d))
     totals[k].hit+=+results.some(t=>t.level)
     totals[k].first+=+results.some(t=>t.level===1)
@@ -124,7 +161,7 @@ const SSQ=(()=>{
   check(r.active===active)
   for(const [key,total] of Object.entries(totals)){
    const s=key==='formal'?r.formal:r.totals[key]
-   check(s.n===n&&Object.keys(total).every(k=>s[k]===total[k]))
+   check(s.n===(key==='R1'?n-1:n)&&Object.keys(total).every(k=>s[k]===total[k]))
   }
   // Keep the pre-launch comparison visible without adding it to the official sample.
   const old=original.get(c1.source),d=db.draws[offset]
@@ -134,6 +171,6 @@ const SSQ=(()=>{
   }
   return {r,roster,checked,current:checked.get(r.next)}
  }
- return {verify,models,extras,prizes,award,matches,index,portfolios,merge,score,valid,unpack,parse,plain,pad}
+ return {verify,models,extras,prizes,unit,settlement,balance,prices,award,matches,index,portfolios,merge,score,valid,unpack,parse,plain,pad}
 })()
 if(typeof module!=='undefined')module.exports=SSQ

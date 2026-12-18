@@ -547,7 +547,9 @@ function follow(db,draws,now,info={},forecast=predict){
   const ex=info.meta?.get(draw.code)
   if(ex&&draw.date===ex.date&&ex.blues?.[0]===draw.blue&&JSON.stringify(draw.red)===JSON.stringify(ex.reds)){
    if(Number.isSafeInteger(ex.pool)&&ex.pool>=0)ledger.pools[draw.code]=ex.pool
-   if([ex.p1m,ex.p2m].some(v=>Number.isSafeInteger(v)&&v>0))ledger.prices[draw.code]={p1m:ex.p1m,p2m:ex.p2m}
+   const price=(count,money)=>(count===undefined||Number.isSafeInteger(count)&&count>0)&&Number.isSafeInteger(money)&&money>0?money:null
+   const p1m=price(ex.p1c,ex.p1m),p2m=price(ex.p2c,ex.p2m)
+   if(p1m||p2m)ledger.prices[draw.code]={p1m,p2m}
   }
   const row=matchRow(draw,x,{...ledger.prices[draw.code],code:draw.code,date:draw.date,reds:draw.red,blues:[draw.blue]})
   series.push(row)
