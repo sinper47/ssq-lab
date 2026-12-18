@@ -41,7 +41,7 @@ h1,h2,p{margin:0}h1{font-size:clamp(25px,3.4vw,35px);letter-spacing:.7px;line-he
 </section>
 <p class="foot">历史区间曾参与多轮研究，仅供探索。数据来自原站开奖库和 <a href="https://github.com/GuofengZ/lotto-trend">lotto-trend</a>。目前未发现可靠的概率提升。模拟中奖不等于盈利。</p>
 </main>
-<script src="../records.js?v=pay1"></script>
+<script src="../records.js?v=j3"></script>
 <script src="study.js"></script>
 <script src="c2.js"></script>
 <script>
@@ -72,15 +72,15 @@ async function verify(db){
  return (await SSQ.verify(db,LAB14.lock,C2.lock)).r
 }
 function render(r){
- const s=r.formal,n=s.n,cycle=n%180,l=r.locks.at(-1),roster=r.extras?names.concat(SSQ.extras,r.upgrades?['R1']:[]):names
+ const s=r.formal,n=s.n,cycle=n%180,l=r.locks.at(-1),roster=r.extras?names.concat(SSQ.extras,r.upgrades?['R1']:[],r.joint?['J3']:[]):names
  const pctTitle=n?pct(s.hit,n):'—'
  const t=tile('当前正式版',r.active,r.next?'第 '+r.next+' 期已锁定':r.status)+tile('前瞻命中率',pctTitle,s.hit+' / '+n+' 期常规奖')+tile('一等奖 · 二等奖',s.first+' / '+s.second,'分别按实中期数记录')+tile('距下次复核',180-cycle+' 期','已完成 '+r.releases.length+' 轮')
  const rows=roster.map(v=>{const x=r.totals[v];return [v===r.active?'selected':'',v,x.hit+' / '+x.n,x.n?pct(x.hit,x.n):'—',x.first,x.second]})
  const progress=[0,1,2].map(i=>'<div class="track"><div class="bar" style="width:'+Math.max(0,Math.min(100,(cycle-60*i)/.6))+'%"></div></div>').join('')
  let forecast=''
  if(r.next){
-  const a=r.active==='R1'?r.upgrades.at(-1):SSQ.extras.includes(r.active)?r.extras.at(-1):l
-  const g=l.groups.concat(r.extras?.at(-1)?.groups||[],r.upgrades?[r.upgrades.at(-1).group]:[])[roster.indexOf(r.active)].match(/.{14}/g)
+  const a=r.active==='J3'?r.joint.at(-1):r.active==='R1'?r.upgrades.at(-1):SSQ.extras.includes(r.active)?r.extras.at(-1):l
+  const g=l.groups.concat(r.extras?.at(-1)?.groups||[],r.upgrades?[r.upgrades.at(-1).group]:[],r.joint?[r.joint.at(-1).group]:[])[roster.indexOf(r.active)].match(/.{14}/g)
   forecast='<details><summary>查看第 '+r.next+' 期正式版五注和留档摘要</summary><div class="wrap"><section class="lock">'+g.map(v=>v.slice(0,12).match(/../g).join(' ')+'　<b>'+v.slice(12)+'</b>').join('<br>')+'</section><section class="break"><small>锁定时间（北京时间）<br>'+new Date(a.time).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai'})+'<br>SHA-256<br>' +a.hash+'</small></section></div></details>'
  }
  const decisions=r.releases.slice().reverse().map(d=>'<p>截至第 '+d.end+' 期　'+d.from+(d.from===d.to?' 维持原版':' → '+d.to)+'</p>').join('')

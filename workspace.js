@@ -2,7 +2,7 @@
 ;(()=>{
 const $=id=>document.getElementById(id)
 const {pad,score,plain}=SSQ
-const models=SSQ.models.concat(SSQ.extras,'R1')
+const models=SSQ.models.concat(SSQ.extras,'R1','J3')
 const paths={
  home:'M3 4h7v7H3z M14 4h7v5h-7z M3 15h7v5H3z M14 13h7v7h-7z',
  history:'M4 6a10 10 0 1 1-1 10 M3 3v5h5 M12 7v6l4 2',
@@ -288,7 +288,7 @@ function validate(){
   if(innerWidth<860)$('checked').scrollIntoView({block:'center'})
  }catch(e){inputError=e.message;$('input-error').textContent=inputError;$('batch').focus()}
 }
-const names=['分散组合','去重投票','逐期切换','相似案例','号码置换','蓝球回退','红蓝联调','单红替换']
+const names=['分散组合','去重投票','逐期切换','相似案例','号码置换','蓝球回退','红蓝联调','单红替换','整组选号']
 const model=(i,flag='')=>'<div class="model"><b>'+names[i]+'</b> <small>'+models[i]+'</small>'+flag+'</div>'
 const concise={'模拟方案':'方案','命中 / 已核验':'命中 / 期','中奖期数':'命中','命中指数':'指数','同注至少五红':'≥5红','一等奖':'一等','二等奖':'二等','三等奖':'三等','四等奖':'四等','五等奖':'五等','六等奖':'六等','税前常规奖金':'奖金','常规奖金':'奖金'}
 const headRow=headers=>'<thead><tr>'+headers.map(s=>'<th scope="col" aria-label="'+s+'"><span>'+s+'</span><span>'+ (concise[s]||s)+'</span></th>').join('')+'</tr></thead>'
@@ -320,17 +320,17 @@ function ongoing(){
  (n?bill(total(null),'正式奖金 · '+n+' 期'):'')+
  '<div class="spread"><b>第 '+(r.releases.length+1)+' 轮评估</b><span>'+pos+' / 180 期</span></div><progress max="180" value="'+pos+'"></progress><p>自第 2026145 期开始，已核验 '+n+' 期，命中 '+s.hit+' 期。'+(r.next?'第 '+r.next+' 期已留档，等待开奖。':r.status)+'每期五注中任意一注获常规奖计一次。</p></section>'+
  '<section class="panel"><div class="spread"><h2>同期方案对比</h2>'+link('#compare','历史对比'+icon('next',16))+'</div><div class="scroll"><table>'+headRow(['方案','命中 / 已核验','命中率','一等奖','二等奖','常规奖金'])+'<tbody>'+list+'</tbody></table></div>'+
- '<p class="hint">各方案从各自首次留档起独立计算，奖金不相加。'+(r.upgrades?'单红替换从第 2026146 期开始。':'')+(n>=180?'正式命中指数 '+indexText(s)+'。':'正式样本未满 180 期，暂不显示命中指数。')+'</p>'+candidateSeal(r)+
- '<details><summary>自动升级规则与记录</summary><p>每满 180 期复核。候选在三个连续的 60 期内均须领先当前方案和去重投票对照，并通过配对检验。一、二等奖次数分别不能减少。单红替换还须在同一窗口通过蓝球回退对照，未满 180 期不参加复核。通过后从下期切换。</p>'+(changes||'<p>尚未完成首轮评估。</p>')+link('lab/report.html','完整核验报告 '+icon('open',14))+'</details></section>'
+ '<p class="hint">各方案从各自首次留档起独立计算，奖金不相加。'+(r.joint?'R1 和 J3 从第 2026146 期开始。':r.upgrades?'单红替换从第 2026146 期开始。':'')+(n>=180?'正式命中指数 '+indexText(s)+'。':'正式样本未满 180 期，暂不显示命中指数。')+'</p>'+jointLock(r)+candidateSeal(r)+
+ '<details><summary>自动升级规则与记录</summary><p>每满 180 期复核。候选在三个连续的 60 期内均须领先当前方案和去重投票对照，并通过配对检验。一、二等奖次数分别不能减少。单红替换还须在同一窗口通过蓝球回退对照，未满 180 期不参加复核。J3 还须通过 B1 和 R1 对照，且奖金和同注至少五红的期数均不下降。通过后从下期切换。</p>'+(changes||'<p>尚未完成首轮评估。</p>')+link('lab/report.html','完整核验报告 '+icon('open',14))+'</details></section>'
 }
 function indexText(v,n=v.n){
  const x=SSQ.index(v.hit,n)
  return x===null?'—':x.toFixed(1)
 }
-const displayArms=[0,1,5,6,7,2,4,8]
+const displayArms=[0,1,5,6,7,2,4,8,9]
 function armData(key){
  const a=STUDY_S1.results[key]
- return {...a,arms:a.arms.concat(STUDY_R1.summaries[key].candidate)}
+ return {...a,arms:a.arms.concat(STUDY_R1.summaries[key].candidate,STUDY_J3.summary[key].candidate)}
 }
 function historicalTotal(t){
  if(t.first||t.second)return null
@@ -356,19 +356,50 @@ function upgradeSummary(){
  const rs=STUDY_R1.summaries[period],a=rs.baseline,b=rs.candidate
  const pair=(x,y)=>comma(x)+' → '+comma(y)
  const cards=[['中奖期数',pair(a.hit,b.hit)],['同注至少五红',pair(a.r5,b.r5)],['一、二等奖合计',pair(a.first+a.second,b.first+b.second)],['常规奖金（元）',pair(historicalTotal(a),historicalTotal(b))]]
- return '<section class="panel"><div class="spread wrap"><h2>单红替换实验</h2>'+badge('B1 → R1')+'</div><div class="change-grid comparison-money">'+cards.map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('')+'</div>'+
+ return '<section class="panel earlier-trials"><details><summary>上轮实验 · 单红替换 R1</summary><div class="spread wrap"><h2>单红替换实验</h2>'+badge('B1 → R1')+'</div><div class="change-grid comparison-money">'+cards.map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('')+'</div>'+
  '<p>在所选的 '+comma(rs.n)+' 期中，R1 比 B1 新增命中 '+rs.gained+' 期，失去 '+rs.lost+' 期。按每期五注计算，R1 票面共 '+money(rs.n*10)+'，奖金减票款为 '+money(historicalTotal(b)-rs.n*10)+'。</p><p class="hint">固定规则后复核最后 360 期，R1 命中 121 期，比 B1 少 1 期。五红只是观察指标，大奖须同注六红。</p>'+
- '<details><summary>查看实验规则和分段检验</summary><p>保留 B1 的五个蓝球，只换一个红球。参考相似案例和号码置换两套候选组合，优先保留共同出现较多的红球对。任意两注最多共用一个红球。</p><p>先在前 2,364 期比较 6 种红球替换和 10 种蓝球变体。单红替换命中 826 期，B1 命中 823 期。固定规则后，在最后 360 期分别命中 121、122 期，优势没有延续。这些历史数据曾参与其他实验，排名只供探索。</p><div class="shortcuts">'+link('lab/upgrade-plan.json','实验规则','secondary')+link('lab/upgrade.csv','逐期号码和奖级','secondary')+'</div></details></section>'
+ '<details><summary>查看实验规则和分段检验</summary><p>保留 B1 的五个蓝球，只换一个红球。参考相似案例和号码置换两套候选组合，优先保留共同出现较多的红球对。任意两注最多共用一个红球。</p><p>先在前 2,364 期比较 6 种红球替换和 10 种蓝球变体。单红替换命中 826 期，B1 命中 823 期。固定规则后，在最后 360 期分别命中 121、122 期，优势没有延续。这些历史数据曾参与其他实验，排名只供探索。</p><div class="shortcuts">'+link('lab/upgrade-plan.json','实验规则','secondary')+link('lab/upgrade.csv','逐期号码和奖级','secondary')+'</div></details></details></section>'
+}
+let compareWith=2
+function jointStudy(){
+ const s=STUDY_J3.summary[period],a=[s.formal,s.b1,s.r1][compareWith],b=s.candidate
+ const [plus,minus,p]=s.comparisons[compareWith],rate=x=>pct(x,s.n)
+ const tip=(num,unit='')=>(num>0?'+':'')+comma(num)+unit
+ const metric=(label,value,reference,delta)=>'<div><small>'+label+'</small><b>'+value+'</b><span>'+a.name+'　'+reference+'</span><em>'+delta+'</em></div>'
+ const controls=['V9.4','B1','R1'].map((name,i)=>btn('reference-'+i,name,'','aria-pressed="'+(i===compareWith)+'"')).join('')
+ const diff=(b.hit-a.hit)*100/s.n
+ const odds=STUDY_J3.universe,old=odds[compareWith],fresh=odds[3]
+ const rates=[['任一常规奖','hit'],['奖金 ≥ 10 元','paid'],['奖金 > 10 元','profit'],['一等奖','first'],['二等奖','second']]
+ return '<div id="joint-study"><div class="spread wrap"><h3>整组选号 J3 '+badge('观察中')+'</h3><div class="flex"><small>对照</small><div class="seg">'+controls+'</div></div></div>'+
+ '<div class="joint-grid">'+metric('命中率',rate(b.hit),rate(a.hit),(diff>0?'+':'')+diff.toFixed(2)+' 个百分点')+
+ metric('中奖期数',comma(b.hit),comma(a.hit),tip(b.hit-a.hit,' 期'))+
+ metric('同注至少五红',b.five,a.five,tip(b.five-a.five,' 期'))+
+ metric('常规奖金（元）',comma(b.gross),comma(a.gross),tip(b.gross-a.gross,' 元'))+'</div>'+
+ '<p class="hint">两套都中的有 '+comma(b.hit-plus)+' 期，只有 J3 中的有 '+plus+' 期，只有 '+a.name+' 中的有 '+minus+' 期。J3 一等奖 '+b.first+' 期，二等奖 '+b.second+' 期。每套票面各 '+money(s.n*10)+'。</p>'+
+ '<details id="joint-explain"><summary>差异来自哪里</summary><p>J3 的五个蓝球取自 B1，五组红球由整组预测重新生成。每期共用 30 个不同红球。下面按同一时间区间分解命中来源。中蓝同时中四红归入第一行。</p>'+
+ '<div class="scroll"><table>'+headRow(['所选区间',a.name,'J3','变化'])+'<tbody>'+
+ [['中蓝','blue'],['漏蓝但至少四红','added'],['至少四红（含中蓝）','four'],['奖金达到 10 元','redeem'],['奖金超过 10 元','over']].map(([label,key])=>'<tr><td>'+label+'</td><td>'+a[key]+'</td><td>'+b[key]+'</td><td>'+tip(b[key]-a[key])+'</td></tr>').join('')+
+ '</tbody></table></div><p class="hint">本段的单侧配对检验 p = '+p.toFixed(3)+'，仅供探索。J3 在看到首轮结果后追加，同一批历史已反复使用。全段相对 R1 多中 10 期，奖金少 2,965 元。没有证据表明一、二等奖概率提高。</p>'+
+ '<p>最初的 J1 同时重排红球和蓝球，J2 还考虑同中注数。本段分别命中 '+s.trials[0]+'、'+s.trials[1]+' 期，均未通过全段筛选。J3 只作为候选，正式成绩从第 2026146 期开奖前留档起独立核算。</p>'+
+ '<div class="shortcuts">'+link('lab/joint.csv','下载逐期核验 '+icon('save',15),'secondary')+link('https://github.com/sinper47/ssq-lab/blob/main/lab/joint.md','方法与复算 '+icon('open',14),'secondary')+'</div></details>'+
+ '<details id="joint-odds"><summary>第 '+STUDY_J3.target+' 期 · 全部可能结果的覆盖</summary><p>固定这期留档的五注，分别核对 '+comma(fresh.n)+' 种可能开奖。下表显示覆盖的结果数，与上方历史区间无关。</p><div class="scroll"><table>'+headRow(['中奖条件',a.name,'J3','变化'])+'<tbody>'+
+ rates.map(([label,key])=>'<tr><td>'+label+'</td><td>'+comma(old[key])+'</td><td>'+comma(fresh[key])+'</td><td>'+tip(fresh[key]-old[key])+'</td></tr>').join('')+
+ '</tbody></table></div><p class="hint">J3 多覆盖的 '+comma(fresh.paid-old.paid)+' 种结果都恰好中 10 元。常规奖、一二等奖和奖金超过 10 元的覆盖数保持不变。按公平开奖、税前常规奖计算。</p></details></div>'
+}
+function jointLock(r){
+ const x=r.joint?.at(-1)
+ if(!x||x.target!==r.next)return ''
+ return '<details id="joint-lock"><summary>第 '+x.target+' 期 · J3 实验留档</summary><p>固定五注，红球不重复，沿用 B1 的五个蓝球。仅用于开奖后对照，不合并到正式五注。'+bj(x.time)+'（北京）已锁定，SHA-256 校验通过。</p><code>'+x.hash+'</code></details>'
 }
 function comparison(){
  const a=armData(period),list=displayArms.map(i=>a.arms[i])
  const order=list.map((t,i)=>({...t,i})).sort((x,y)=>y.hit-x.hit)
  const range=[['all','全部'],['early','早期'],['late','后期'],['last','近 180 期'],['last60','近 60 期']]
  return '<section class="panel"><div class="spread wrap"><h2>历史回放</h2><div class="seg">'+range.map(([v,t])=>btn('period-'+v,t,'','aria-pressed="'+(period===v)+'"')).join('')+'</div></div>'+
- '<p class="hint">'+a.start+' 至 '+a.end+' 期 · 共 '+comma(a.n)+' 期 · 固定五注</p><div class="scroll"><table>'+headRow(['方案','中奖期数','命中率','命中指数','同注至少五红','一等奖','二等奖'])+'<tbody>'+
- order.map(v=>'<tr><td>'+model(v.i)+'</td><td>'+v.hit+'</td><td><span class="rate"><i style="--amount:'+pct(v.hit,a.n)+'"></i>'+pct(v.hit,a.n)+'</span></td><td>'+indexText(v,a.n)+'</td><td>'+v.r5+'</td><td>'+v.first+'</td><td>'+v.second+'</td></tr>').join('')+'</tbody></table></div>'+
+ '<p class="hint">'+a.start+' 至 '+a.end+' 期 · 共 '+comma(a.n)+' 期 · 固定五注</p>'+jointStudy()+'</section><section class="panel"><h2>各方案历史表现</h2><div class="scroll"><table>'+headRow(['方案','中奖期数','命中率','命中指数','同注至少五红','一等奖','二等奖'])+'<tbody>'+
+ order.map(v=>'<tr class="'+(models[v.i]==='J3'?'current':'')+'"><td>'+model(v.i)+'</td><td>'+v.hit+'</td><td><span class="rate"><i style="--amount:'+pct(v.hit,a.n)+'"></i>'+pct(v.hit,a.n)+'</span></td><td>'+indexText(v,a.n)+'</td><td>'+v.r5+'</td><td>'+v.first+'</td><td>'+v.second+'</td></tr>').join('')+'</tbody></table></div>'+
  '<p class="hint">命中指数为回放命中率除以 32.9347% 再乘 100。指数超过 100 不表示未来有优势。仅比较同样五注的常规奖，不含临时派奖和福运奖。</p></section>'+
- upgradeSummary()+researchUpdate()+'<section class="panel"><h2>如何读这组数据</h2><p class="hint">每期至少中一注就算命中一期。公平开奖下，五组不同的六红各配一个蓝球，在 17,721,088 种结果中覆盖 5 种一等奖、75 种二等奖。替换红球只改变覆盖的组合，无法增加这些结果的数量。</p><p class="hint">阶段目标为 180 期命中 108 期。公平独立开奖时，五注覆盖常规奖的单期概率上限约为 32.93%，无法保证每期命中。</p><div class="end">'+link('lab/report.html#history','查看错位对照和复算资料 '+icon('open',15))+'</div></section>'
+ researchUpdate()+upgradeSummary()+'<section class="panel"><h2>如何读这组数据</h2><p class="hint">每期至少中一注就算命中一期。公平开奖下，五组不同的六红各配一个蓝球，在 17,721,088 种结果中覆盖 5 种一等奖、75 种二等奖。替换红球只改变覆盖的组合，无法增加这些结果的数量。</p><p class="hint">阶段目标为 180 期命中 108 期。公平独立开奖时，五注覆盖常规奖的单期概率上限约为 32.93%，无法保证每期命中。</p><div class="end">'+link('lab/report.html#history','查看错位对照和复算资料 '+icon('open',15))+'</div></section>'
 }
 function archive(){
  const items=[
@@ -476,6 +507,14 @@ document.addEventListener('click',e=>{
  case 'against':checkIssue=arg;$('dialog').close();location.hash='check';return
  case 'clear':clear();return render()
  case 'red':case 'blue':return choose(key,+arg)
+ case 'reference':{
+  const nodes=['joint-explain','joint-odds'],open=nodes.filter(id=>$(id)?.open)
+  compareWith=+arg
+  $('joint-study').outerHTML=jointStudy()
+  for(const id of open)$(id).open=true
+  document.querySelector('[data-do="reference-'+arg+'"]').focus({preventScroll:true})
+  return
+ }
  case 'period':period=arg;return render()
  case 'source':return changeSource(arg)
  case 'csv':return exportRows()

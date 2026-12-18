@@ -106,6 +106,10 @@ const SSQ=(()=>{
    check(r.extras&&r.upgrades.length===r.locks.length-1&&r.upgrades.length>0)
    roster.push('R1')
   }else check(!Object.hasOwn(r.totals,'R1'))
+  if(r.joint){
+   check(r.upgrades&&r.joint.length===r.upgrades.length)
+   roster.push('J3')
+  }else check(!Object.hasOwn(r.totals,'J3'))
   if(r.extras)check(r.extras.length===r.locks.length)
   else check(!extras.some(k=>Object.hasOwn(r.totals,k)))
   const checked=new Map(),totals=Object.fromEntries(['formal',...roster].map(k=>[k,{hit:0,first:0,second:0}]))
@@ -139,14 +143,25 @@ const SSQ=(()=>{
     check(updated.reduce((s,v,j)=>s+v.red.filter(x=>!sets[5][j].red.includes(x)).length,0)<=1)
     await verifyHash(up);sets.push(updated)
    }
+   const joint=r.joint?.[i-1]
+   if(r.joint&&i>0){
+    check(joint.target===lock.target&&joint.parent===up.hash&&joint.previous===(r.joint[i-2]?.hash||null))
+    const ts=Date.parse(joint.time)
+    check(ts>=Date.parse(up.time)&&ts<cutoff(base.expected)&&(!d||ts<cutoff(d.date)))
+    if(i===1)check(joint.parent==='ede78effc178ade7cfbde503dab68944452747a42ce28845cb2afc6d71f14189'&&joint.group==='1718262831330801060713153205041112212425020510141922271202081620293010')
+    const list=unpack(joint.group)
+    check(new Set(list.flatMap(t=>t.red)).size===30)
+    check(list.map(t=>t.blue).sort().join()===sets[5].map(t=>t.blue).sort().join())
+    await verifyHash(joint);sets.push(list)
+   }
    check(sets[index])
    previous=lock.hash
-   const chosen=active==='R1'?{...lock,...up,main:lock,extra}:extras.includes(active)?{...lock,...extra,main:lock}:lock
+   const chosen=active==='J3'?{...lock,...joint,main:lock,extra,up}:active==='R1'?{...lock,...up,main:lock,extra}:extras.includes(active)?{...lock,...extra,main:lock}:lock
    checked.set(lock.target,{...chosen,...(d?{sets}:{}),tickets:sets[index],expected:base.expected})
    if(!d)continue
    check(Date.parse(lock.time)<cutoff(d.date))
    for(const k of ['formal',...roster]){
-    if(k==='R1'&&!up)continue
+    if((k==='R1'&&!up)||(k==='J3'&&!joint))continue
     const results=sets[k==='formal'?index:roster.indexOf(k)].map(t=>score(t,d))
     totals[k].hit+=+results.some(t=>t.level)
     totals[k].first+=+results.some(t=>t.level===1)
@@ -161,7 +176,7 @@ const SSQ=(()=>{
   check(r.active===active)
   for(const [key,total] of Object.entries(totals)){
    const s=key==='formal'?r.formal:r.totals[key]
-   check(s.n===(key==='R1'?n-1:n)&&Object.keys(total).every(k=>s[k]===total[k]))
+   check(s.n===(['R1','J3'].includes(key)?n-1:n)&&Object.keys(total).every(k=>s[k]===total[k]))
   }
   // Keep the pre-launch comparison visible without adding it to the official sample.
   const old=original.get(c1.source),d=db.draws[offset]

@@ -9,7 +9,8 @@ const {transfer}=require('./transfer.js'),second=require('./transfer-lock.json')
 const registry=['V9.4','V9.5','V13-P1','V14-C1','V14-C2']
 const trial=require('./focus-track.cjs'),full=registry.concat(trial.names)
 const rule=require('./upgrade-lock.json'),upgrade=require('./upgrade.cjs')
-const eligible=full.concat('R1')
+const upgraded=full.concat('R1'),eligible=upgraded.concat('J3')
+const J=require('./joint-track.cjs'),S=require('../records.js')
 const versions=Object.fromEntries(eligible.slice(1).map((v,i)=>[v,i+1]))
 const stamp=(date,hm)=>Date.parse(date+'T'+hm+':00+08:00')
 function summarize(a){
@@ -32,8 +33,14 @@ function select(series,active,round){
  for(const name of roster){
   if(name===active||name==='V9.4')continue
   const i=versions[name],threshold=20*i*(i+1)*round*(round+1)
-  const refs=Array.from(new Set([active,'V9.5',...(name==='R1'?['B1']:[])])).filter(v=>v!==name)
-  const checks=refs.map(ref=>({ref,...compare(series[name],series[ref],threshold)}))
+  const refs=Array.from(new Set([active,'V9.5',...(name==='R1'?['B1']:name==='J3'?['B1','R1']:[])])).filter(v=>v!==name)
+  const checks=refs.map(ref=>{
+   if(!series[ref])return {ref,pass:false}
+   const result=compare(series[name],series[ref],threshold)
+   if(name!=='J3')return {ref,...result}
+   const quality=J.quality(series[name],series[ref])
+   return {ref,...result,quality,pass:result.pass&&quality.pass}
+  })
   if(checks.length&&checks.every(t=>t.pass))winners.push(name)
   tests.push({name,checks})
  }
@@ -63,7 +70,9 @@ async function refresh(db,meta,now=new Date()){
  const upgrades=db.release13?.upgrades?.slice()||[]
  const startR1=enabled&&locks[1]?.hash===rule.parent&&extras[1]?.target===rule.target&&
    (upgrades.length>0||(t.entries.length===1&&t.pending?.target===rule.target&&+now<stamp(frozen.get(rule.target).expected,'19:55')))
- const tracks=startR1?eligible:roster
+ const joint=J.prepare(events,db.release13,upgrades,frozen.get(rule.target)?.expected,now,t.entries.length)
+ if(joint)assert.ok(startR1)
+ const tracks=joint?eligible:startR1?upgraded:roster
  const previous=locks.length,chain=[],releases=[],all=Object.fromEntries(tracks.map(k=>[k,[]]))
  if(db.release13?.totals?.R1||upgrades.length)assert.ok(startR1&&upgrades.length===previous-1,'R1 留档不完整')
  if(startR1){
@@ -121,10 +130,18 @@ async function refresh(db,meta,now=new Date()){
    if(existing)assert.deepEqual(signed,existing)
    else upgrades.push(signed)
    more.push(group)
+   if(joint)more.push(joint.attach(j-1,signed,source,more[0],f.expected,draws[j+1],isPending))
   }
   if(isPending){status='已锁定';next=target;break}
   assert.ok(Date.parse(body.time)<stamp(draws[j+1].date,'19:55'))
-  const scores=groups.concat(more).map(s=>P.score(P.unpack(s),row.draw))
+  const scores=groups.concat(more).map(s=>{
+   const result=P.score(P.unpack(s),row.draw)
+   if(joint){
+    const d=draws[j+1]
+    result.gross=S.award({tickets:S.unpack(s)},d,db.frozen.prices?.[d.code]).amount
+   }
+   return result
+  })
   scores.forEach((v,i)=>all[tracks[i]].push(v))
   chain.push(scores[tracks.indexOf(active)])
   if((j+1)%180===0){
@@ -135,7 +152,7 @@ async function refresh(db,meta,now=new Date()){
  }
  assert.ok(locks.length>=previous)
  const totals=Object.fromEntries(tracks.map(v=>[v,summarize(all[v])]))
- return {protocol:'SSQ-A1',registry,active,status,through:t.through,next,locks,...(enabled?{extras}:{}),...(startR1?{upgrades}:{}),releases,totals,formal:summarize(chain),stage:P.goal(chain.map(v=>v.hit)),allHit:chain.length>0&&chain.every(v=>v.hit===1)}
+ return {protocol:'SSQ-A1',registry,active,status,through:t.through,next,locks,...(enabled?{extras}:{}),...(startR1?{upgrades}:{}),...(joint?{joint:joint.history}:{}),releases,totals,formal:summarize(chain),stage:P.goal(chain.map(v=>v.hit)),allHit:chain.length>0&&chain.every(v=>v.hit===1)}
 }
 async function safe(db,meta,now){
  try{return await refresh(db,meta,now)}catch(e){

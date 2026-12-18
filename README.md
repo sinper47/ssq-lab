@@ -82,3 +82,9 @@ node lab/upgrade-replay.cjs --csv
 python3 lab/upgrade-verify.py
 node lab/price-data.cjs /path/to/ssq.json
 ~~~
+
+## 整组选号实验 J3
+
+[历史比较与理论覆盖](https://sinper47.github.io/ssq-lab/#compare) · [完整实验、留档和复算方法](lab/joint.md) · [可下载的逐期记录](lab/joint.csv)
+
+固定五注，J3 以整组预测生成 30 个互异红球，使用 B1 的蓝球重新配对。2,724 期回放比 R1 多中 10 期，少 1 期同注至少五红，模拟常规奖金少 2,965 元。没有实中一、二等奖，历史优势尚未证实。自第 2026146 期独立观察，原有正式留档保持不变。
