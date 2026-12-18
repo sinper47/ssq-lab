@@ -2,6 +2,23 @@
 
 [工作台](https://sinper47.github.io/ssq-lab/#pick) · [开奖记录](https://sinper47.github.io/ssq-lab/#history) · [号码核验](https://sinper47.github.io/ssq-lab/#check) · [研究中心](https://sinper47.github.io/ssq-lab/#research)
 
+## 从手机继续研究
+
+在手机端打开 Codex，选择 Cloud 下的默认环境或已绑定此仓库的环境。将下面一段作为新任务发送，可在最后加上具体的系统改动或研究方向。
+
+~~~text
+打开 sinper47/ssq-lab 的 main 分支，阅读 AGENTS.md。
+核对最新开奖与奖金，保持每期五注，研究一个新候选。
+与正式方案、J3 和 R1 同期对比，分列中奖率、一二等奖及奖金。
+运行 node verify.cjs，把改动和实测结果放进合并请求，给我链接。
+~~~
+
+只查数据可运行 `node verify.cjs --status`。它核验仓库内的数据，不访问外网。要拉取最新开奖，可在 [SSQ research](https://github.com/sinper47/ssq-lab/actions/workflows/research.yml) 选 **Run workflow** 和 **main**。算法和界面更新可在[合并请求](https://github.com/sinper47/ssq-lab/pulls)检查。合并后打开[工作台](https://sinper47.github.io/ssq-lab/)核对左上角版本。
+
+若要固定专用环境，按[官方环境说明](https://learn.chatgpt.com/docs/environments/cloud-environments)从网页版或桌面端创建，选择 `sinper47/ssq-lab`、仅自己可用，检查 Node.js 22 或 24 和 Python 3.9 以上可用。仓库无需第三方依赖。用 `node verify.cjs` 检验后发布，手机端即可选择已发布环境。Codex 环境用于修改和测试，GitHub Pages 托管工作台，GitHub Actions 定时同步开奖。
+
+## 工作台功能
+
 工作台只展示通过核验的当期正式五注。点击最新开奖可以逐注复盘。历史记录支持期号、日期、年份筛选与导出。号码核验支持单注点选与多行粘贴，每行六红一蓝，输入只在本机处理。
 
 开奖记录按当期五注标出一至六等奖和注数，支持按奖级、中奖、未中或无留档筛选。初始展示开奖前留档。历史模拟单独切换，不能作为提前预测的证明。导出记录包含来源和五注各自的奖级。
