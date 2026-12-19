@@ -2,6 +2,18 @@
 
 [工作台](https://sinper47.github.io/ssq-lab/#pick) · [开奖记录](https://sinper47.github.io/ssq-lab/#history) · [号码核验](https://sinper47.github.io/ssq-lab/#check) · [研究中心](https://sinper47.github.io/ssq-lab/#research)
 
+## V16.0 · 分期研究与 50 注实验
+
+[交互报告](https://sinper47.github.io/ssq-lab/lab/time.html) · [研究计划](lab/time-plan.json) · [逐期奖级与奖金](lab/time-ledger.csv) · [独立模拟留档](lab/width-lock.json)
+
+在 3,542 期中按 4 年分组，分别观察全国中奖注数和每百万注的中奖密度。红蓝球边际频率按相邻的 60、180、360 期扫描，固定随机种子对整期开奖做 1,999 次置换。经两项校正，红球和蓝球的 p 值分别为 0.420 和 0.189。此检验只覆盖所列窗口和统计量，不能证明开奖过程完全平稳。
+
+2,724 期策略回放先留 384 期建立历史，随后按 13 个不重叠的 180 期复核。六档动态选择 T6 在 2,340 期中命中 767 期，V9.4 命中 789 期，J3 命中 822 期。回放已经反复探索，正式方案不变。D50 以同期 V9.4 为前五注，依次扩展至 10、16、25、50 注，保证前 16 注覆盖全部蓝球。50 注每期都有常规奖，其中 46 期回本，合计奖金 55,750 元、票面 234,000 元。第 2026146 期 D50 为单独封存的一期实验，未参加历史比较。
+
+全国一二等奖注数和销量来自 [joint-market.json](lab/joint-market.json)，三至六等奖注数来自 [terry2010 的开奖历史](https://github.com/terry2010/china-lottery-caipiao-data) 的 data/ssq.json。按期号连接，核对全部 3,542 期号码、销售额及前两档注数。派生表 [tier-counts.json](lab/tier-counts.json) 每行依次记录期号、三等奖至六等奖注数。原文件 Git 对象和派生表摘要见研究计划。福运奖仅单列 2026014 至 2026075，不并入常规奖。
+
+在仓库根目录运行 `node lab/time-study.cjs` 和 `python3 -I lab/time-verify.py` 即可只读复算。前者还会穷举 D50 留档的全部开奖结果，后者独立重建 T6 的选择和不同预算的每一注。两项均纳入 `node verify.cjs`。
+
 ## 从手机继续研究
 
 在手机端打开 Codex，选择 Cloud 下的默认环境或已绑定此仓库的环境。将下面一段作为新任务发送，可在最后加上具体的系统改动或研究方向。

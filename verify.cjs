@@ -50,6 +50,8 @@ async function main(args) {
   run(process.execPath, '--test', ...fs.readdirSync(__dirname).filter(f => f.endsWith('.test.cjs')).sort())
   for (const file of ['v12/test', 'v13/test', 'lab/test', 'lab/joint-build']) run(process.execPath, file+'.cjs')
   for (const arm of ['focus', 'upgrade', 'joint']) run('python3', '-I', 'lab/'+arm+'-verify.py')
+  run(process.execPath, 'lab/time-study.cjs')
+  run('python3', '-I', 'lab/time-verify.py')
   console.log('留档、核奖、各版测试与历史复算通过。')
 }
 if (require.main === module) main(process.argv.slice(2)).catch(error => {

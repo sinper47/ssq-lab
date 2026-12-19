@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>分期研究与 50 注实验 · 双色球研究台</title>
+<link rel="icon" href="../mark.svg">
+<link rel="stylesheet" href="time.css?v=16.0">
+<script>try{if(localStorage.getItem('ssq-theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
+<script defer src="../records.js?v=16.0"></script>
+<script defer src="time-results.js?v=16.0"></script>
+<script defer src="time.js?v=16.0"></script>
+</head>
+<body>
+<header><div class="wrap top"><a class="brand" href="../#pick"><img src="../mark.svg" alt="" width="33" height="33">双色球研究台 <b>V16.0</b></a>
+<nav><a href="../#compare">研究中心</a><a href="paper.html#comments">讨论</a></nav></div></header>
+<main class="wrap">
+<div class="intro"><p class="eyebrow">分期研究　/　D50 模拟实验</p>
+<h1>从 5 注到 50 注，改变了什么？</h1>
+<p>2,340 期回放中，覆盖全部蓝球的 50 注每期都有常规奖，只有 <strong>46 期</strong>达到 100 元票面。正式方案仍为五注。所有金额均为税前模拟值。</p>
+<nav class="anchors"><a href="#scale">注数对照</a><a href="#odds">理论概率</a><a href="#period">13 段复核</a><a href="#tiers">全国奖级</a><a href="#freeze">独立留档</a></nav>
+</div>
+<section id="scale">
+<div class="head"><h2>同期开奖，改变注数</h2><label>回放区间 <select id="periods" aria-label="回放区间"></select></label></div>
+<div id="sizes" class="seg" aria-label="模拟注数"></div>
+<div id="metrics" class="metrics" aria-live="polite"></div>
+<div class="line" id="span"></div>
+<div id="width"></div>
+<p>保留 V9.4 五注，再按固定次序增加不同红球组合。前 16 注各配一个不同蓝球，之后轮换到每个蓝球出现 3 至 4 次。每两组六红至多有 3 个相同号码。一期多注中奖只算一个中奖期。回本指奖金至少等于当期票面。</p>
+<details open><summary>各奖级实际命中注数</summary><div id="prizes"></div><p>四等奖及以上按期统计，具体奖级按注统计。至少五红指同一注中五个或六个红球。五红未中蓝是四等奖，不能算作一、二等奖。</p></details>
+<details><summary>相同 50 注预算的对照实验</summary><div id="controls"></div><p>C50 沿用 D50 的全部红球，蓝球只轮换原来的五种。U50 按期号独立均匀模拟 50 注，T50 从六档动态方案的五注开始扩展。全段 D50 比 C50 多中 1,248 期，奖金合计少 385 元。单条模拟路径不能代表长期收益。</p></details>
+</section>
+<section id="odds">
+<h2>一、二等奖能提高多少？</h2>
+<p>对第 2026146 期实验留档，逐一核对 17,721,088 种可能开奖。假设每种结果等可能，各期开奖独立。此表只随注数变化，与回放区间无关。</p>
+<div id="oddsBoard"></div><div id="exact"></div>
+<p>六红共有 1,107,568 种组合。每一注对应 1 种一等奖和 15 种二等奖结果。这里各注六红不同，覆盖可以直接相加。增加到十倍票面，一、二等奖的总覆盖都变成十倍，<strong>每元票面的大额奖覆盖不变</strong>。回本枚举假设当期任一浮动奖超过 100 元，固定奖按常规金额计。</p>
+<p>在这个模型下，连续 2,340 期每期 50 注，一、二等奖都没中的概率仍约为 89.97%。短期内有没有中出大奖，很难用来区分算法优劣。</p>
+</section>
+<section id="period"><h2>动态换方案能否提前识别变化？</h2>
+<p>先用 384 期积累历史，再逐期选择八套方案之一。下图每格为不重叠的 180 期，显示 T6 比 V9.4 多中或少中的期数。点选后可查看该段的全部对照。</p>
+<div id="blocks" class="blocks"></div>
+<div class="head"><h3 id="selected">分段结果</h3><button id="reset">恢复全段</button></div>
+<div id="arms"></div>
+<p>V9.4 是正式基线，J3 和 R1 是既有观察方案。T0 看最近 180 期表现。T2 按上期全国一、二等奖中奖密度寻找相似期，T6 用六个奖级。H6 只按中奖期数选方案，L7 将 T6 特征再滞后七期。</p>
+<details><summary>为什么没有采用 T6？查看全段配对检验</summary><div id="pairs"></div>
+<p>同一期分别计算两个方案是否中奖，抵消共同命中的影响。T6 比 V9.4 少中 22 期，13 个时间段中 4 段领先、4 段持平、5 段落后。以段为单位翻转差值符号，枚举 8,192 种符号组合。双侧概率依赖段间独立与差值对称假设，未校正多组方案探索。</p></details>
+<details><summary>匹配方法与防止使用未来信息</summary>
+<p>先把每档中奖注数加 0.5，按每百万注折算并取自然对数。只用目标期之前已知的六档向量，以过去 360 个历史起点估计各列均值和方差。按标准化欧氏距离取 60 个近邻，每个历史起点的特征只用其前一期，得分用该起点的开奖。平局按研究计划的固定顺序决定。</p>
+<p>每套五注按当期最高常规奖计分，未中为 0，六等奖到一等奖依次为 7 至 12。每次选定整套五注才核奖，不合并候选。研究回放原始区间为 2008147 至 2026144。旧模型和数据曾多次用于探索，最后 360 期仅作近期复核。第 2026145 期已开奖，只用于全国统计，不追补候选成绩。</p></details>
+</section>
+<section id="tiers"><h2>全国中奖数据与开奖分布</h2>
+<p>3,542 期按四年分组，末段截至第 2026145 期。销售额除以 2 折算注数。全国奖级数据受选号偏好、同号多倍和销量影响，不能直接说明摇奖过程有调整。</p>
+<div id="units" class="seg"><button data-unit="rates" aria-pressed="true">每百万注</button><button data-unit="counts" aria-pressed="false">全国中奖注数</button></div>
+<div id="market"></div>
+<details><summary>奖级密度能否更早预测？</summary><div id="errors"></div><p>同一对数密度下，比较近 90 期均值与截至上期的全部历史均值，对随后一期作预测。使用第 361 期起的 3,182 次预测，正改善表示均方误差下降。这个检验预测的是全国中奖密度。</p></details>
+<h3>红球和蓝球是否出现突变？</h3>
+<div id="scans"></div>
+<p>对每个切点比较前后各 60、180 或 360 期，计算各号码出现次数差的平方和除以单侧窗口长度。每次将整期开奖打乱，再扫描全部窗口和切点，共 1,999 次。按红球、蓝球两项进行 Bonferroni 校正。未发现超过常用 5% 显著性阈值的变化证据。这项检验无法排除所有形式的非平稳性。</p>
+<div id="forecast"></div>
+<p>以均匀模型的对数得分为 0，负值表示预测更差。四种窗口都没有超越均匀模型。红球按近期入选与未入选次数做平滑，六红组合权重是六个入选赔率之积，按六阶基本对称多项式归一。蓝球按类别频率平滑。先验强度均相当于 60 期均匀开奖。</p>
+<details><summary>单列福运奖与规则变化</summary><div id="extra"></div>
+<p>第 2026014 至 2026075 期共 62 期，按只中三红且未中蓝每注 5 元复算。第 2026076 期起暂停。福运奖和其他临时派奖不计入上方常规奖回放和策略评分。</p></details>
+</section>
+<section id="freeze"><h2>第 2026146 期 · D50 独立留档</h2>
+<p id="state" role="status">正在核对实验留档与正式五注…</p>
+<div id="frozen"></div>
+<p>本次仅为一期独立观察。前五注与同期正式留档相同，新增的模拟组合不进入正式成绩。开奖后按工作台同步的记录核验。</p>
+</section>
+<section id="sources"><h2>数据与复算</h2><div class="anchors"><a href="time-ledger.csv" download>下载逐期奖级 CSV</a><a href="time-plan.json">研究计划</a><a href="https://github.com/sinper47/ssq-lab/blob/main/lab/time-study.cjs">回放代码</a><a href="https://github.com/sinper47/ssq-lab/blob/main/lab/time-verify.py">Python 复核</a><a href="paper.html">原研究论文</a><a href="paper.html#comments">参与讨论</a></div>
+<p>全国注数来自<a href="https://github.com/terry2010/china-lottery-caipiao-data">六档奖级历史库</a>，销量、一等奖和二等奖注数与<a href="https://github.com/GuofengZ/lotto-trend/blob/main/data/ssq.json">原走势库</a>逐期交叉校对。未使用存在少量分歧的早期奖池值。期号是连接键。CSV 每组 L 后的数字按注依次表示奖级，0 为未中常规奖。</p>
+<p><a href="https://www.zhcw.com/c/2026-01-29/557266.shtml">游戏规则</a> · <a href="https://www.shantou.gov.cn/mzj/flcp/fcyw/content/post_2524673.html">特别规定</a> · <a href="https://www.zhcw.com/h5/c/2026-07-03/922877.shtml">福运奖暂停</a> · <a href="https://www.gxcaipiao.com.cn/notice/detail/ssq/2026145.html">最近一期数据公告</a></p>
+</section>
+</main>
+</body>
+</html>
