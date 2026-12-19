@@ -40,5 +40,7 @@ const csv='\ufeff期号,J3五注,J3逐注奖级,J3常规奖金元,R1常规奖金
 }).join('\n')+'\n'
 save('joint.csv',csv)
 save('joint-lock.json',JSON.stringify(fixed,null,2)+'\n')
-save('joint-results.js','const STUDY_J3='+JSON.stringify({summary,universe,conditions,csv:hash(csv),target})+'\n')
+const report={summary,universe,conditions,csv:hash(csv),target}
+if(process.argv.includes('--write'))save('joint-results.js','const STUDY_J3='+JSON.stringify(report)+'\n')
+else console.log('J3 max peer rounding difference',require('./joint-check.cjs')(read('joint-results.js').toString(),report))
 console.log('Verified',rows.length,'live-equivalent forecasts and 4 exhaustive checks')

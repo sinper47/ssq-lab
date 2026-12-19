@@ -4,6 +4,22 @@ const assert = require('node:assert/strict')
 const { audit } = require('./verify.cjs')
 const db = require('./cloud.json')
 
+test('only peer rounding may differ across runtimes, never the archive or results', () => {
+  const compare = require('./lab/joint-check.cjs')
+  const archive = require('node:fs').readFileSync(__dirname+'/lab/joint-results.js','utf8')
+  const report = JSON.parse(archive.split('=')[1])
+  const values = report.summary.all.candidate
+  assert.equal(compare(archive, report), 0)
+  values.peer += Number.EPSILON
+  assert.equal(compare(archive, report), Number.EPSILON)
+  assert.throws(() => compare(archive+' ', report))
+  values.gross++
+  assert.throws(() => compare(archive, report))
+  values.gross--
+  values.peer += 1e-10
+  assert.throws(() => compare(archive, report))
+})
+
 test('offline audit uses the recorded clock, keeps data intact and excludes the pending draw', async () => {
   const copy = structuredClone(db)
   const s = await audit(copy)
