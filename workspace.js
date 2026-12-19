@@ -181,7 +181,7 @@ function table(list){
 }
 function home(){
  return '<div class="dashboard">'+locked()+'<div class="rail">'+latest()+'<section class="panel chart" id="chart">'+chart()+'</section></div></div>'+
- '<div class="end">'+link('lab/frontier.html','5 至 50 注 · 回本上界和高奖覆盖 '+icon('next',16))+'</div>'+
+ '<div class="end">'+link('lab/frontier.html#profit','五注与 50 注 · 净收益跟踪和高奖覆盖 '+icon('next',16))+'</div>'+
  '<section class="panel recent"><div class="spread"><h2>近期开奖</h2>'+link('#history','全部记录'+icon('next',16))+'</div>'+
  (rows.length?table(rows.slice(0,5)):empty('正在加载开奖数据…'))+'</section>'
 }

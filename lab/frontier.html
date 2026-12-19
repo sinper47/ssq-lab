@@ -10,6 +10,9 @@
 <script>try{if(localStorage.getItem('ssq-theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
 <script defer src="budget-math.js?v=16.3"></script>
 <script defer src="frontier-results.js?v=16.3"></script>
+<script defer src="../records.js?v=16.3"></script>
+<script defer src="profit-policy.js?v=16.3"></script>
+<script defer src="profit-results.js?v=16.3"></script>
 <script defer src="frontier.js?v=16.3"></script>
 </head>
 <body>
@@ -22,7 +25,7 @@
 <p class="eyebrow">单期概率　/　常规奖　/　税前模拟</p>
 <h1>5 至 50 注，能每期回本吗？</h1>
 <p>这个范围内没有能保证回本的注数。五注最多能保证返还 0 元，50 注最多能保证返还 15 元。每注 2 元。</p>
-<nav class="anchors"><a href="#cover">回本与盈利</a><a href="#high">高奖概率</a><a href="#replay">历史验证</a><a href="#long">平均回本</a><a href="#why">推导与假设</a></nav>
+<nav class="anchors"><a href="#profit">净收益跟踪</a><a href="#cover">回本与盈利</a><a href="#high">高奖概率</a><a href="#replay">历史验证</a><a href="#long">平均回本</a><a href="#why">推导与假设</a></nav>
 </div>
 <noscript>请启用 JavaScript 读取模拟数据。</noscript>
 <section id="cover">
@@ -37,6 +40,24 @@
 <details><summary>查看配蓝方式与各自的回本率上界</summary>
 <div id="profiles"></div>
 <p>例如 2 + 2 + 1 表示五注使用三种蓝球，各配 2、2、1 注。上界适用于保证至少返还该金额的任何同额票组。回本和盈利门槛相同时，两种方法会重合。</p>
+</details>
+</section>
+<section id="profit">
+<div class="head"><h2>净收益优先 · 独立模拟</h2>
+<div class="seg" id="profitSize" role="group" aria-label="净收益实验每期预算"><button>5 注</button><button>50 注</button></div></div>
+<p>主指标是全部观察期的累计税前净收益。只有扣除过去 180 期最高单期奖金后，剩余奖金仍超过全部票面，主规则才参与下一期模拟。没有参与的期次收支为零，不算回本或盈利。</p>
+<div id="forward" class="hint" role="status">正在核验预先封存的 180 期模拟票组…</div>
+<div id="forwardStats"></div>
+<h3>历史回放 · 2,160 期</h3>
+<p class="fine">2012097 至 2026144。先用 180 期积累记录，之后每期仅查询前 180 期的结果。未计入正式成绩。</p>
+<div id="pastStats"></div>
+<p class="hint" id="conclusion"></p>
+<details><summary>查看回本、奖级和评估规则</summary>
+<div id="pastTiers"></div>
+<p>固定配注始终使用回本优先组合。滚动切换使用过去 180 期累计净额最高者。正收益才参与额外要求累计净额大于零。压力测试对每组扣除最大一期奖金，保留全部票面，取剩余净额最高的正值组。同分沿用预先固定的顺序，不加倍、不追投。</p>
+<p>最大回撤为累计净额从先前最高点到随后低点的最大降幅，起点为零。未参与的净额是零，不能证明策略有盈利能力。五注和 50 注分开复核。180 期结束前不根据结果换规则。</p>
+<p>新样本从 2026146 期开始，候选票组已按未来开奖顺序预先生成。每次打开页面按最新核验数据复算，缺期或浮动奖金不全时停止展示成绩。</p>
+<a href="profit-lock.json" download>下载模拟留档</a>　<a href="https://github.com/sinper47/ssq-lab/blob/main/lab/profit-policy.js">查看固定规则</a>
 </details>
 </section>
 <section id="high">
@@ -65,7 +86,7 @@
 <p>固定一个开奖号码蓝球，若有 k 注中蓝，先计每注 5 元。离回本还差 d 个 5 元时，先把至少五红及四红中蓝的结果计入。剩余只有三红中蓝能补一个单位，四红不中蓝能补两个单位。按缺口封顶后，把可补单位数除以 d，得到额外回本结果数上界。再用动态规划求 16 个蓝球在总注数约束下的最大上界。</p>
 <p>五注取五组互不相交的六红。其余档位使用模 31 的循环差集和反向差集，同蓝两注至多共一红，异蓝两注至多共两红。各注四等奖及以上的中奖结果不重叠，单注覆盖 7,873 种，组合覆盖可直接相加。</p>
 </details>
-<nav class="anchors"><a href="#cover">回到比较 ↑</a><a href="https://github.com/sinper47/ssq-lab/blob/main/lab/frontier.md">研究报告</a><a href="budget.html">V16.2 实验</a></nav>
+<nav class="anchors"><a href="#profit">净收益跟踪</a><a href="#cover">回到比较 ↑</a><a href="https://github.com/sinper47/ssq-lab/blob/main/lab/frontier.md">研究报告</a><a href="budget.html">V16.2 实验</a></nav>
 </section>
 </main>
 </body>

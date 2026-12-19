@@ -42,3 +42,15 @@ tbody th{background:var(--paper);color:var(--text)}
  #highTable td,#highTable th{font-size:12px;padding:8px 4px}
  #highTable thead th{white-space:normal}
 }
+#profit tbody tr:last-child>*{background:var(--soft);font-weight:650}
+#profit .seg button{white-space:nowrap}
+#profit .scroll{margin-bottom:12px}
+#profit table td,#profit table th{padding:8px}
+@media(max-width:600px){
+ #profit table td,#profit table th{font-size:12px;padding:8px 5px}
+ #profit .head{gap:8px}
+ #profit .seg{flex:1;min-width:125px}
+}
+@media(max-width:450px){
+ #pastStats table td,#pastStats table th,#forwardStats table td,#forwardStats table th{padding:8px 3px;font-size:11px}
+}

@@ -6,6 +6,8 @@
 
 ## V16.3 · 回本与高等级奖覆盖
 
+[净收益独立跟踪](https://sinper47.github.io/ssq-lab/lab/frontier.html#profit) 从第 2026146 期起按预先固定的规则模拟 180 期，分列零投入、固定、滚动切换、正收益和压力测试。
+
 [五注比较](https://sinper47.github.io/ssq-lab/lab/frontier.html?n=5) · [50 注比较](https://sinper47.github.io/ssq-lab/lab/frontier.html?n=50) · [研究报告和推导](lab/frontier.md)
 
 5 至 50 注没有能每期保本的注数。新实验逐档比较最低返还、回本率上界与高奖覆盖，192 行模拟全部累计亏损。正式方案仍为 V9.4 五注。

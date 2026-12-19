@@ -21,7 +21,54 @@ function profile(counts) {
   }
   return runs.map(({count,copies})=>copies<3?Array(copies).fill(count).join(' + '):count+' × '+copies).join(' + ')
 }
+let live=null
+let budget=5
+const policies={zero:'零投入',cover:'固定配注',leader:'滚动切换',positive:'正收益才参与',stress:'压力测试'}
+function totals(stats) {
+  return table(['策略','参与期','票面','奖金','净额','最大回撤'],Object.entries(policies).map(([id,name])=>{
+    const r=stats[id]
+    return [name,fmt(r.active),fmt(r.cost),fmt(r.gross),bill(r.net),fmt(r.drawdown)]
+  }),'净收益对照')
+}
+function tierRows(stats) {
+  return table(['策略','中奖期','回本期','回本率','盈利期','至少五红','一等','二等','三等及以上','四等及以上'],
+    Object.entries(policies).map(([id,name])=>{
+      const r=stats[id]
+      return [name,r.hit,r.paid,r.active?(100*r.paid/r.active).toFixed(2)+'%':'—',r.profit,r.five,r.first,r.second,r.top3,r.top4]
+    }))
+}
+function renderProfit(n) {
+  budget=n
+  for(const button of $('profitSize').children)button.setAttribute('aria-pressed',parseInt(button.textContent,10)===n)
+  const r=ProfitHistory.results[n]
+  $('pastStats').innerHTML=totals(r)
+  $('pastTiers').innerHTML=tierRows(r)
+  $('conclusion').textContent='每期 '+n+' 注的滚动切换比固定配注多亏 '+money(r.cover.net-r.leader.net)+
+    '。主规则和正收益筛选均未参与，无法据此评估参与后的盈利能力。'
+  if(!live)return
+  const follow=live.results[n], count=live.codes.length
+  $('forward').textContent='模拟留档已核验 · '+count+' / 180 期已结算。'+(count?'核至 '+live.codes.at(-1)+' 期。':'第 2026146 期尚未开奖。')+
+    (count===180?'本轮已结束。':'下一期压力测试结果为'+(follow.next.stress?'模拟 '+labels[follow.next.stress]:'不参与，模拟投入 0 元')+'。')
+  $('forwardStats').innerHTML=count?totals(follow.stats)+'<details><summary>独立奖级与逐期决策</summary>'+tierRows(follow.stats)+
+    table(['期号','压力测试','当期净额','滚动切换','当期净额'],follow.trace.map(({picks,rewards},i)=>[
+      live.codes[i],labels[picks.stress]||'不参与',bill(picks.stress?rewards.stress-2*n:0),labels[picks.leader],bill(rewards.leader-2*n)
+    ]))+'</details>':''
+}
+$('profitSize').onclick=e=>{if(e.target.tagName==='BUTTON')renderProfit(parseInt(e.target.textContent,10))}
+async function track() {
+  const [archive,db]=await Promise.all(['profit-lock.json','../cloud.json'].map(async url=>{
+    const r=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(20000)})
+    if(!r.ok)throw Error()
+    return r.text()
+  }))
+  const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(archive))
+  const hex=Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('')
+  if(hex!==ProfitHistory.hash)throw Error()
+  live=ProfitPolicy.follow(JSON.parse(archive),JSON.parse(db),SSQ)
+  renderProfit(budget)
+}
 function render(n) {
+  if(n===5||n===50)renderProfit(n)
   const {variants,bound}=Frontier.rows[n-5]
   const lines=Object.entries(variants), high=variants.even
   const top=Math.max(...lines.map(([,r])=>r.paid))
@@ -84,5 +131,7 @@ $('csv').onclick=()=>{
   setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
 const initial=Number(new URLSearchParams(location.search).get('n'))
+renderProfit(5)
+track().catch(()=>{$('forward').textContent='独立留档或开奖资料尚未核实，暂停显示前瞻成绩。'})
 render(Number.isInteger(initial)&&initial>=5&&initial<=50?initial:5)
 })()
