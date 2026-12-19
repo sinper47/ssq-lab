@@ -1,0 +1,40 @@
+# 在另一台设备继续双色球研究
+
+[最新工作台](https://sinper47.github.io/ssq-lab/) · [V16.0 实验](https://sinper47.github.io/ssq-lab/lab/time.html) · [云端验证](https://github.com/sinper47/ssq-lab/actions/workflows/verify.yml) · [开奖同步](https://github.com/sinper47/ssq-lab/actions/workflows/research.yml)
+
+## 在手机或 Codex 中继续
+
+选择 Cloud 下的默认环境，在新任务中粘贴这段话。已有专用环境时也可直接选择它。[Codex 云环境说明](https://learn.chatgpt.com/docs/environments/cloud-environments)
+
+~~~text
+打开 GitHub 仓库 sinper47/ssq-lab 的最新 main 分支，阅读 AGENTS.md 和 CONTINUE.md，运行 node verify.cjs --status。
+先核对最新期号和 D50 独立实验的开奖状态。若尚未开奖，保留原留档，不追补结果。
+沿用每期正式五注，在相同票面下研究中奖率、回本率和一二等奖覆盖。把扩展注数实验单独统计。
+有代码改动时运行 node verify.cjs，给出同期开奖对照、验证结果及分支或合并请求链接。
+~~~
+
+## 在电脑终端继续
+
+使用 Node.js 22 或 24、Python 3.9 以上与 Git。第一次在新目录运行以下命令。依赖全部来自标准库。
+
+~~~sh
+git clone https://github.com/sinper47/ssq-lab.git
+cd ssq-lab
+node verify.cjs --status
+node verify.cjs
+~~~
+
+已有副本先用 `git status -sb` 查看分支与未提交改动。在干净的 main 分支运行 `git pull --ff-only origin main`。要接着做尚未合并的实验，直接打开保存改动的远程分支。换设备前将需要保留的改动提交并推送到该分支。
+
+只有浏览器时可打开 [GitHub Codespaces 的项目入口](https://codespaces.new/sinper47/ssq-lab?quickstart=1)，选择恢复或创建环境。使用前查看账户额度。预览工作台可在仓库根目录运行 `python3 -m http.server 8080 --bind 127.0.0.1`。
+
+## 从哪里继续
+
+2026 年 12 月 19 日的 [V16.0 可复现快照](https://github.com/sinper47/ssq-lab/tree/a500333bda82de66dc35f02ef2bdeab676c49eed) 收录 3,542 期，核至 2026145 期。后续开奖以最新 main 中的 `cloud.json` 和核验输出为准。
+
+- **优先核对第 2026146 期。** [D50 的一期独立留档](lab/width-lock.json) 包含 V9.4 同期正式五注和 45 注扩展模拟。到[独立留档区](https://sinper47.github.io/ssq-lab/lab/time.html#freeze)看逐注奖级与奖金。已开奖时分别记录各档票面、实际常规奖金和差额。单期观察不能代表长期表现。
+- **五注研究继续做等预算比较。** 13 段合计 2,340 期，V9.4 命中 789 期，J3 命中 822 期，六档动态选择 T6 命中 767 期。未据此更换正式方案。后续以新一期开奖前留档检验，旧回放已反复使用。[研究计划](lab/time-plan.json) · [逐期奖级](lab/time-ledger.csv) · [J3 与 R1 正式跟踪](https://sinper47.github.io/ssq-lab/#research)
+- **注数实验单列。** D50 覆盖所有蓝球，2,340 期均有常规奖，46 期回本。一、二等奖的理论覆盖随不同六红组合数增加，每元覆盖没有提升。请区分中奖、回本、严格盈利与各奖级，保留不同样本期和成本。
+- **复算入口。** `node verify.cjs` 会调用 [时间分段研究](lab/time-study.cjs)、[独立复核](lab/time-verify.py) 和 [覆盖枚举](lab/width.cjs)。已有自动任务更新开奖，复算时无需运行写入数据的同步脚本。
+
+仓库只包含公开研究材料。个人浏览记录、待审核评论和后台凭据留在各自服务内。切换终端不需要复制这些资料。

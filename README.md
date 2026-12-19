@@ -2,6 +2,8 @@
 
 [工作台](https://sinper47.github.io/ssq-lab/#pick) · [开奖记录](https://sinper47.github.io/ssq-lab/#history) · [号码核验](https://sinper47.github.io/ssq-lab/#check) · [研究中心](https://sinper47.github.io/ssq-lab/#research)
 
+**换设备继续研究**　[手机、Codex 与终端接续说明](CONTINUE.md) · [打开 GitHub Codespaces](https://codespaces.new/sinper47/ssq-lab?quickstart=1)
+
 ## V16.0 · 分期研究与 50 注实验
 
 [交互报告](https://sinper47.github.io/ssq-lab/lab/time.html) · [研究计划](lab/time-plan.json) · [逐期奖级与奖金](lab/time-ledger.csv) · [独立模拟留档](lab/width-lock.json)
