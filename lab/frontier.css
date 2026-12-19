@@ -1,0 +1,56 @@
+:root{--be:#e8b342;--win:#128574;--lossbar:#c2cfe2}
+:root[data-theme=dark]{--be:#f4cb75;--win:#5bd2ba;--lossbar:#4b5b78}
+.seg{margin:0}
+.control,.bar,.key,.key span,.track{display:flex;align-items:center;gap:14px}
+.control{background:var(--tint);margin:18px 0;padding:12px 18px;border-radius:12px;font-weight:600}
+.control input{accent-color:var(--blue);flex:1;min-width:0;cursor:pointer;margin:0;height:32px}
+.control label{width:auto;color:var(--text)}
+#current,#compare td b{color:var(--blue)}
+.metric{padding:14px}
+.metric:first-child{background:var(--tint)}
+.metric:nth-child(2),.badge{background:var(--soft);color:var(--blue)}
+.badge{border-radius:8px;padding:5px 12px;font-weight:600}
+.hint{font-size:15px;font-weight:500;color:var(--text);border-left:3px solid var(--blue);padding-left:12px}
+.fine,.key{font-size:13px;color:var(--fade)}
+.key{justify-content:flex-end;margin-bottom:8px}
+.key span{gap:6px}
+.key span:before{content:"";height:10px;width:10px;border-radius:3px}
+.track{flex:1;gap:0;overflow:hidden;border-radius:6px}
+.track i{height:13px}
+.track i:first-child,.key span:first-child:before{background:var(--lossbar)}
+.track i:nth-child(2),.key span:nth-child(2):before{background:var(--be)}
+.track i:last-child,.key span:last-child:before{background:var(--win)}
+.bar{margin-bottom:10px;font-size:14px}
+.bar span{min-width:85px}
+.bar small{text-align:right;min-width:210px}
+tbody th{background:var(--paper);color:var(--text)}
+#why .anchors{margin-top:16px}
+@media(max-width:650px){
+ .control{padding:9px;gap:10px;font-size:13px}
+ .control label{font-size:13px}
+ .metrics{grid-template-columns:1fr 1fr}
+ #quick{width:100%}
+ #compare td,#compare th{padding:9px 4px;font-size:12px}
+ .metric{padding:11px}.metric b{font-size:20px}
+ .metric span{font-size:12px}
+ .metric small{font-size:11px}
+ .bar{display:grid;grid-template-columns:auto 1fr;gap:3px;font-size:13px}
+ .track{grid-column:1/-1;grid-row:2}.track i{height:10px}
+ .bar small{min-width:0;font-size:12px}
+ .key{justify-content:flex-start}
+ .hint{font-size:14px}
+ #highTable td,#highTable th{font-size:12px;padding:8px 4px}
+ #highTable thead th{white-space:normal}
+}
+#profit tbody tr:last-child>*{background:var(--soft);font-weight:650}
+#profit .seg button{white-space:nowrap}
+#profit .scroll{margin-bottom:12px}
+#profit table td,#profit table th{padding:8px}
+@media(max-width:600px){
+ #profit table td,#profit table th{font-size:12px;padding:8px 5px}
+ #profit .head{gap:8px}
+ #profit .seg{flex:1;min-width:125px}
+}
+@media(max-width:450px){
+ #pastStats table td,#pastStats table th,#forwardStats table td,#forwardStats table th{padding:8px 3px;font-size:11px}
+}
