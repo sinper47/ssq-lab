@@ -22,6 +22,8 @@ const BudgetMath = (() => {
       const cost=2*size*n, gross=total('gross'), net=gross-cost
       const positive=blocks.filter(b=>b.rows[id].gross>2*size*b.n).length
       return {id,size,n,hit:total('hit'),paid:total('paid'),profit:total('profit'),
+        blueHit:total('blueHit')/(16*n),bluePaid:total('bluePaid')/(16*n),
+        blueProfit:total('blueProfit')/(16*n),blueNet:total('blueGross')/16-cost,
         five:total('five'),bonus:total('bonus'),cost,gross,net,roi:net/cost,
         periods:series('periods'),prizes:series('prizes'),positive}
     })

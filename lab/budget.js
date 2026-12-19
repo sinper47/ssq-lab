@@ -5,12 +5,14 @@ const fmt=x=>x.toLocaleString('zh-CN'), pct=(x,d=2)=>(100*x).toFixed(d)+'%'
 const signed=x=>(x>0?'+':'')+fmt(x)
 const money=x=>'<strong class="'+(x<0?'loss':x>0?'gain':'')+'">'+signed(x)+'</strong>'
 const option=(v,t)=>'<option value="'+v+'">'+t+'</option>'
-const labels={D:'分散覆盖',H:'动态配蓝',R:'轮换配蓝',P:'动态双蓝',Q:'轮换双蓝',W:'分段切换'}
+const labels={D:'分散覆盖',H:'动态配蓝',R:'轮换配蓝',P:'动态双蓝',Q:'轮换双蓝',W:'分段切换',F:'动态折中',G:'轮换折中'}
 const special={J3:'整组预测',T6:'六档动态'}
 const tiers=['一等','二等','三等','四等','五等','六等']
 const title=id=>id+' · '+(special[id]||labels[id[0]])
 const metrics={
   roi:['净收益率',r=>r.roi],net:['净收益',r=>r.net],profit:['盈利期占比',r=>r.profit/r.n],
+  blueHit:['16 蓝中奖率',r=>r.blueHit],bluePaid:['16 蓝回本率',r=>r.bluePaid],
+  blueProfit:['16 蓝盈利期占比',r=>r.blueProfit],blueROI:['16 蓝净收益率',r=>r.blueNet/r.cost],
   paid:['回本率',r=>r.paid/r.n],hit:['中奖率',r=>r.hit/r.n],five:['至少五红率',r=>r.five/r.n],
   ...Object.fromEntries(tiers.map((t,i)=>['tier'+i,[t+'奖率',r=>r.periods[i]/r.n]]))
 }
@@ -27,7 +29,7 @@ let size=50, range=blocks, rows, pair, byTicket=false, perBlock=false, expanded=
 $('size').innerHTML=Array.from({length:46},(_,i)=>option(i+5,(i+5)+' 注')).join('')
 $('range').innerHTML=option('all','全部 2,340 期')+option('recent','最后 360 期')+
  blocks.map((b,i)=>option(i,'第 '+(i+1)+' 段 · '+b.start+' – '+b.end)).join('')
-$('group').innerHTML=option('same','同额对比')+option('all','全部 278 项')+
+$('group').innerHTML=option('same','同额对比')+option('all','全部 370 项')+
  Object.keys(labels).map(k=>option(k,k+' · '+labels[k]+' · 5 至 50 注')).join('')
 $('measure').innerHTML=Object.entries(metrics).map(([k,[name]])=>option(k,name)).join('')
 $('sort').innerHTML=Object.entries(metrics).map(([k,[name]])=>option(k,name+' ↓')).join('')
@@ -82,6 +84,36 @@ function comparison() {
       ([t,k])=>[t,pct(x[k],7),pct(x[k+'Ever'],4)]),'独立均匀模型')
 }
 
+function sensitivity() {
+  const [a,b]=pair
+  const yuan=x=>x.toLocaleString('zh-CN',{maximumFractionDigits:2,minimumFractionDigits:2})
+  $('bluePair').innerHTML=pair.map((r,i)=>'<div><h3 class="'+(i?'b':'a')+'">'+title(r.id)+'</h3>'+
+    table(['指标','历史开奖','16 蓝平均'],[
+      ['中奖率',pct(r.hit/r.n),pct(r.blueHit)],
+      ['回本率',pct(r.paid/r.n),pct(r.bluePaid)],
+      ['盈利期占比',pct(r.profit/r.n),pct(r.blueProfit)],
+      ['净额 / 元',fmt(r.net),yuan(r.blueNet)]
+    ],r.id+' 蓝球敏感性')+'</div>').join('')
+  const gap=Math.abs(a.blueNet-b.blueNet)
+  $('blueSummary').textContent=fmt(a.n)+' 期中，两组历史净额相差 '+fmt(Math.abs(a.net-b.net))+
+    ' 元。16 蓝平均后'+(gap?'相差 '+yuan(gap)+' 元。':'净额相同。')+
+    '同样的六红逐注配遍蓝球，每注都恰好中蓝一次。配蓝方式仍会影响单期盈亏分布。'
+}
+
+function uniform(wide) {
+  const data=wide?BlueExact.fifty:BlueExact.five
+  const cols=['any','paid','profit','deepLoss']
+  const best=cols.map(k=>Math.max(...data.map(t=>t[k])))
+  $('exactIntro').textContent=wide?
+    '四组均用相同的 50 组六红。H50 和 D50 都覆盖 16 蓝，H50 盈利概率更高。P50 盈利概率最高，但仍有超过八成的可能亏掉至少一半票款。':
+    '五注共有七种蓝球数量分配。3+2 指两种蓝球各配 3 注和 2 注。固定红球顺序后，五蓝分散中奖率最高，2+2+1 回本率最高，3+2 盈利概率最高。'
+  $('risk').innerHTML=table([wide?'方案':'蓝球分配','中奖','回本','盈利','亏损至少一半'],
+    data.map(r=>[r.label,...cols.map((k,i)=>{
+      const v=pct(r[k]/M.outcomes)
+      return i<3&&r[k]===best[i]?'<b>'+v+'</b>':v
+    })]),'独立均匀开奖枚举')
+}
+
 function matrix() {
   const sizes=[5,10,16,25,50]
   const key=$('measure').value
@@ -120,9 +152,11 @@ function ranking() {
 
 function download() {
   const head=['开始期','结束期','样本期','方案','每期注数','票面','税前常规奖金','净收益','净收益率','中奖期','中奖率','回本期','回本率','盈利期','盈利期占比','同注至少五红期','福运奖注(另列)',
+    '16蓝平均中奖率','16蓝平均回本率','16蓝平均盈利期占比','16蓝平均净额','16蓝平均净收益率',
     ...tiers.flatMap(t=>[t+'期',t+'期占比',t+'注',t+'注占比'])]
   const lines=rows.map(r=>[range[0].start,range.at(-1).end,r.n,r.id,r.size,r.cost,r.gross,r.net,pct(r.roi,5),
     r.hit,pct(r.hit/r.n,5),r.paid,pct(r.paid/r.n,5),r.profit,pct(r.profit/r.n,5),r.five,r.bonus,
+    pct(r.blueHit,5),pct(r.bluePaid,5),pct(r.blueProfit,5),r.blueNet,pct(r.blueNet/r.cost,5),
     ...tiers.flatMap((_,j)=>[r.periods[j],pct(r.periods[j]/r.n,5),r.prizes[j],pct(r.prizes[j]/(r.size*r.n),5)])])
   const csv='\ufeff'+[head,...lines].map(line=>line.join(',')).join('\r\n')
   const a=document.createElement('a')
@@ -185,6 +219,7 @@ function expected() {
 function render() {
   pair=['left','right'].map(side=>rows.find(r=>r.id===$(side).value))
   comparison()
+  sensitivity()
   matrix()
   ranking()
   trend()
@@ -205,6 +240,8 @@ for (const [a,b] of [['right','left'],['left','right']]) {
     render()
   }
 }
+toggle('exactSize',uniform)
+uniform(false)
 toggle('unit',i=>{byTicket=!!i;comparison()})
 toggle('mode',i=>{perBlock=!!i;trend()})
 $('sort').onchange=$('group').onchange=()=>{expanded=false;ranking()}

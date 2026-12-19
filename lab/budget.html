@@ -5,24 +5,25 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>5 至 50 注收益对比 · 双色球研究台</title>
 <link rel="icon" href="../mark.svg">
-<link rel="stylesheet" href="time.css?v=16.1">
-<link rel="stylesheet" href="budget.css?v=16.1">
+<link rel="stylesheet" href="time.css?v=16.2">
+<link rel="stylesheet" href="budget.css?v=16.2">
 <script>try{if(localStorage.getItem('ssq-theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
-<script defer src="budget-results.js?v=16.1"></script>
-<script defer src="budget-math.js?v=16.1"></script>
-<script defer src="budget.js?v=16.1"></script>
+<script defer src="budget-results.js?v=16.2"></script>
+<script defer src="budget-math.js?v=16.2"></script>
+<script defer src="blue-exact.js?v=16.2"></script>
+<script defer src="budget.js?v=16.2"></script>
 </head>
 <body>
 <header><div class="wrap top">
-<a class="brand" href="../#pick"><img src="../mark.svg" alt="" width="32" height="32">双色球研究台 <b>V16.1</b></a>
+<a class="brand" href="../#pick"><img src="../mark.svg" alt="" width="32" height="32">双色球研究台 <b>V16.2</b></a>
 <nav><a href="../#compare">研究中心</a><a href="time.html#freeze">开奖前留档</a><a href="#method">实验方法</a></nav>
 </div></header>
 <main class="wrap">
 <div class="intro">
 <div><p class="eyebrow">历史回放　/　2011070 — 2026144</p>
 <h1>5 至 50 注收益对比</h1>
-<p>回放 2,340 期，<strong>278 个组合累计净额均为负</strong>。</p></div>
-<nav class="anchors"><a href="#widths">跨注数对比</a><a href="#ranking">方案排名</a><a href="#trend">分段走势</a><a href="#expect">盈亏平衡点</a></nav>
+<p>回放 2,340 期，<strong>370 个组合累计净额均为负</strong>。</p></div>
+<nav class="anchors"><a href="#sensitivity">16 蓝复核</a><a href="#uniform">全量枚举</a><a href="#widths">跨注数对比</a><a href="#ranking">方案排名</a><a href="#trend">分段走势</a><a href="#expect">盈亏平衡点</a></nav>
 </div>
 <noscript>请启用 JavaScript 读取本地回放数据。</noscript>
 <section id="compare">
@@ -56,6 +57,19 @@
 <div id="difference" role="status"></div>
 <details><summary>一、二等奖理论概率与五红命中</summary><div id="odds"></div>
 <p>每期六红组合互异。假设独立均匀开奖，单期共 17,721,088 种结果。每注分别覆盖 1 种一等奖和 15 种二等奖，按注数等比例增加。五红未中蓝为四等奖。</p></details>
+</section>
+<section id="sensitivity">
+<div class="head"><h2>换个蓝球，差距还在吗？</h2><a href="#compare">切换方案 ↑</a></div>
+<p>固定每期已选的票和开出的六红，将 01 至 16 逐个当作当期蓝球，等权计算。后续选票沿用原历史。这项复核只检验当期蓝球的影响。</p>
+<div class="twins" id="bluePair"></div>
+<p id="blueSummary" class="fine"></p>
+</section>
+<section id="uniform">
+<div class="head"><h2>独立开奖下的单期风险</h2>
+<div class="seg" id="exactSize" role="group" aria-label="选择枚举注数"><button aria-pressed="true">5 注</button><button aria-pressed="false">50 注</button></div></div>
+<p id="exactIntro"></p>
+<div id="risk"></div>
+<p class="fine">取回放首期 2011070 的固定票组，每行遍历全部 17,721,088 种等可能开奖。假设一、二等奖单注奖金均高于当期票面。亏损至少一半指奖金不超过票面的一半。此表独立于上方筛选。</p>
 </section>
 <section id="widths">
 <div class="head"><h2>常用注数对比</h2><select id="measure" aria-label="选择跨注数指标"></select></div>
@@ -94,12 +108,13 @@
 </section>
 <section id="method">
 <h2>如何解读这些结果</h2>
-<p>每注 2 元。2,724 期中先预热 384 期，再用相同的 2,340 期比较 46 档注数 × 6 种方法，以及仅参加五注比较的 J3 和 T6。正式五注仍用 V9.4。所有模拟都只用目标期之前的信息。历史数据已经反复探索，排名不能当作未来收益预测。</p>
+<p>每注 2 元。2,724 期中先预热 384 期，再用相同的 2,340 期比较 46 档注数 × 8 种方法，以及仅参加五注比较的 J3 和 T6。正式五注仍用 V9.4。所有模拟都只用目标期之前的信息。历史数据已经反复探索，排名不能当作未来收益预测。</p>
 <p>全段亏损最少的 <a href="?a=D5&amp;b=W5">W5</a> 仍亏 8,815 元。它有 3 段盈利，恰好都中了三等奖，3 注共贡献 9,000 元。与 D5 相比，W5 多收了 6,145 元。两边都扣掉三等奖后，差距只剩 145 元。盈利期最多的 <a href="?a=D49&amp;b=P49">P49</a> 在 336 期有盈余，但合计亏了 172,745 元。</p>
 <dl>
 <dt>D · 分散覆盖</dt><dd>前五注为 V9.4，扩展沿用 D50 的固定顺序。前 16 注各用不同蓝球，之后均衡轮换。</dd>
 <dt>H / R · 先覆盖再集中</dt><dd>H 按前 180 期频次从高到低排蓝球，同频小号优先。R 从 01 开始每期循环前移一位。先依序配满 16 蓝，接着给首蓝 20 注，再给次蓝 14 注，截取对应注数。</dd>
 <dt>P / Q · 双蓝集中</dt><dd>P 用 H 的顺序，Q 用 R 的顺序。以六等奖 5 元计算，严格超过票面至少需要 ⌊票面 ÷ 5⌋ + 1 注。按此数量先分给第一蓝，再分给第二蓝，余注依序分散。五注只能分成 3 注和 2 注。每档独立分配。</dd>
+<dt>F / G · 保留部分覆盖</dt><dd>F 采用 H 的频次排序，G 用 R 的轮换次序。对每期 n 注，取 min(n,16) 的四分之三向下取整，先给这些蓝球各配一注，再优先补给首蓝至刚好能靠六等奖盈利，其余给次蓝。五注为 3+1+1，50 注为 21+19 加 10 个单注。</dd>
 <dt>W · 分段切换</dt><dd>各注数首段用 D。每 180 期从 D、H、R、P、Q 中选上一段同注数常规奖金最高者，平局按上述顺序，下一整段不再更换。切换回放区间不会重新训练。</dd>
 <dt>J3 / T6 · 五注对照</dt><dd>J3 采用整组红球和 B1 蓝球，T6 依据此前六档全国中奖密度选择方案。详见<a href="time.html#period">分期研究</a>。</dd>
 </dl>

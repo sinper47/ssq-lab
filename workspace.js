@@ -181,7 +181,7 @@ function table(list){
 }
 function home(){
  return '<div class="dashboard">'+locked()+'<div class="rail">'+latest()+'<section class="panel chart" id="chart">'+chart()+'</section></div></div>'+
- '<div class="end">'+link('lab/budget.html','5 至 50 注 · 各奖级中奖率与净收益对比 '+icon('next',16))+'</div>'+
+ '<div class="end">'+link('lab/budget.html','5 至 50 注 · 中奖率、净收益与风险对比 '+icon('next',16))+'</div>'+
  '<section class="panel recent"><div class="spread"><h2>近期开奖</h2>'+link('#history','全部记录'+icon('next',16))+'</div>'+
  (rows.length?table(rows.slice(0,5)):empty('正在加载开奖数据…'))+'</section>'
 }
@@ -435,7 +435,7 @@ function versions(){
 }
 function archive(){
  const items=[
-  ['lab/budget.html','注数与净收益对比','V16.1','按期或按注比较六个奖级，查看 278 项历史收支和分段走势'],
+  ['lab/budget.html','注数与净收益对比','V16.2','比较 370 项历史收支、16 蓝复核与独立均匀开奖下的亏损风险'],
   ['lab/time.html','分期研究与 50 注实验','V16.0','六个奖级、13 个时间段、5 至 50 注的奖金与回本对照'],
   ['lab/paper.html','固定五注下的双色球覆盖与预测检验','论文','组合计数、算法推导、逐期复核和读者评论'],
   ['lab/report.html','相似案例与号码置换','V14','市场数据、错位对照与自动切换规则'],

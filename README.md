@@ -4,6 +4,12 @@
 
 **换设备继续研究**　[手机、Codex 与终端接续说明](CONTINUE.md) · [打开 GitHub Codespaces](https://codespaces.new/sinper47/ssq-lab?quickstart=1)
 
+## V16.2 · 蓝球复核与单期风险
+
+[线上交互对比](https://sinper47.github.io/ssq-lab/lab/budget.html) · [实验说明](lab/blue-check.md) · [五注与 50 注枚举](https://sinper47.github.io/ssq-lab/lab/budget.html#uniform)
+
+在原有 278 项之外新增 F、G 两种配蓝方式。2,340 期中，370 项均累计亏损。固定当期票组和历史六红、等权代入所有蓝球后，W5 和 D5 的净额均为 −16,927.81 元。配蓝方式能改变同一期的盈亏分布。另对 11 个固定组合逐一枚举全部 17,721,088 种独立均匀开奖。正式五注、D50 留档和评估规则不变。
+
 ## V16.1 · 注数与收益对比
 
 [打开对比页](lab/budget.html) · [实验设计与结论](lab/budget.md) · [上一轮配蓝实验](lab/blue-budget.md)

@@ -1,4 +1,4 @@
-"""Run the V16.0 independent check, then verify all V16.1 strategy/size pairs."""
+"""Run the V16.0 independent check, then verify all V16.2 strategy/size pairs."""
 import json
 import runpy
 from collections import Counter
@@ -20,7 +20,13 @@ def add(row, code, reds, blues):
     pay = prices[code]
     awards = [0] * 7
     extra = 0
+    blue_delta = [0] * 16
+    floor = 0
     for matches, blue in zip(reds, blues):
+        low = pay[(0, 0, 0, 0, 5, 4, 2)[matches]]
+        high = pay[(6, 6, 6, 5, 4, 3, 1)[matches]]
+        floor += low
+        blue_delta[blue - 1] += high - low
         if blue == winner:
             tier = (6, 6, 6, 5, 4, 3, 1)[matches]
         else:
@@ -35,6 +41,12 @@ def add(row, code, reds, blues):
             gross += awards[level] * pay[level]
             row['prizes'][level - 1] += awards[level]
             row['periods'][level - 1] += 1
+    stake = 2 * len(blues)
+    assert floor + blue_delta[winner - 1] == gross
+    row['blueGross'] += 16 * floor + sum(blue_delta)
+    row['blueHit'] += 16 if floor else 16 - blue_delta.count(0)
+    row['bluePaid'] += sum(x >= stake - floor for x in blue_delta)
+    row['blueProfit'] += sum(x > stake - floor for x in blue_delta)
     row['gross'] += gross
     row['hit'] += gross > 0
     row['paid'] += gross >= 2 * len(blues)
@@ -44,14 +56,14 @@ def add(row, code, reds, blues):
 
 def blank():
     return dict(gross=0, hit=0, paid=0, profit=0, five=0, bonus=0,
-                periods=[0] * 6, prizes=[0] * 6)
+                periods=[0] * 6, prizes=[0] * 6, blueGross=0, blueHit=0, bluePaid=0, blueProfit=0)
 
 
 prior = None
 history = [draws[line[0]][1] for line in focus[:384]]
 for index, block in enumerate(blocks):
     offset = 180 * index
-    rows = {k + str(n): blank() for k in methods for n in sizes}
+    rows = {k + str(n): blank() for k in methods + 'FG' for n in sizes}
     rows.update(J3=blank(), T6=blank())
     picks = {str(n): 'D' if prior is None else max(
         methods, key=lambda k: prior[k + str(n)]['gross']) for n in sizes}
@@ -71,12 +83,17 @@ for index, block in enumerate(blocks):
         spread = [b for _, b in full]
         for n in sizes:
             add(rows['D' + str(n)], code, matches, spread[:n])
-            for order, cover, split in [(hot, 'H', 'P'), (rotation, 'R', 'Q')]:
+            for order, cover, split, reserve in [(hot, 'H', 'P', 'F'), (rotation, 'R', 'Q', 'G')]:
                 seq = order + [order[0]] * 20 + [order[1]] * 14
                 add(rows[cover + str(n)], code, matches, seq[:n])
                 need = next(x for x in range(n + 1) if 5 * x > 2 * n)
                 seq = [order[0]] * need + [order[1]] * need + order[2:]
                 add(rows[split + str(n)], code, matches, seq[:n])
+                distinct = min(12, 3 * n // 4)
+                seq = order[:distinct]
+                for _ in range(n - distinct):
+                    seq.append(order[int(seq.count(order[0]) >= need)])
+                add(rows[reserve + str(n)], code, matches, sorted(seq, key=order.index))
         arm = old['arms'].index(old['ledger'][i][3])
         f, u, jj, c, p = (file[j] for file in old['basefiles'])
         t6 = (f[1], f[2], f[3], f[5], u[1], jj[1], c[2], p[7])[arm]
@@ -86,8 +103,8 @@ for index, block in enumerate(blocks):
         history.append(blue)
     for n, key in picks.items():
         rows['W' + n] = rows[key + n]
-    assert len(block['rows']) == len(rows) == 278
+    assert len(block['rows']) == len(rows) == 370
     for name, result in rows.items():
         assert block['rows'][name] == result, (index, name, result)
     prior = rows
-print('PASS | 278 portfolios, 13 blocks, previous-block selection, periods and ticket counts')
+print('PASS | 370 portfolios, 16 blue outcomes, 13 blocks, previous-block selection, periods and ticket counts')

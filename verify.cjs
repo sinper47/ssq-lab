@@ -54,6 +54,7 @@ async function main(args) {
   // The Python budget verifier first runs lab/time-verify.py.
   run('python3', '-I', 'lab/budget-verify.py')
   run(process.execPath, 'lab/budget-study.cjs')
+  run(process.execPath, 'lab/blue-exact.cjs')
   console.log('留档、核奖、各版测试与历史复算通过。')
 }
 if (require.main === module) main(process.argv.slice(2)).catch(error => {
