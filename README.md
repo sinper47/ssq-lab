@@ -4,6 +4,12 @@
 
 **换设备继续研究**　[手机、Codex 与终端接续说明](CONTINUE.md) · [打开 GitHub Codespaces](https://codespaces.new/sinper47/ssq-lab?quickstart=1)
 
+## V16.1 · 注数与收益对比
+
+[打开对比页](lab/budget.html) · [实验设计与结论](lab/budget.md) · [上一轮配蓝实验](lab/blue-budget.md)
+
+同一批 2,340 期逐档比较 5 至 50 注的六种策略，加上两套五注对照。278 项历史回放全部累计亏损。可按期或按注查看各奖级、比较分段净收益并下载当前区间汇总。正式五注、D50 和 180 期换版规则保持不变。
+
 ## V16.0 · 分期研究与 50 注实验
 
 [交互报告](https://sinper47.github.io/ssq-lab/lab/time.html) · [研究计划](lab/time-plan.json) · [逐期奖级与奖金](lab/time-ledger.csv) · [独立模拟留档](lab/width-lock.json)

@@ -47,11 +47,13 @@ async function main(args) {
   console.log('最近一期', a ? [(a.labels.join('、') || '未中常规奖'), '模拟奖金', a.amount ?? '待核实', '票面', a.stake].join(' ') : '无开奖前留档')
   console.log('下期', s.next ?? '—', s.status, s.tickets, '注 · J3 和 R1 已配对', s.paired, '期')
   if (args[0] === '--status') return
-  run(process.execPath, '--test', ...fs.readdirSync(__dirname).filter(f => f.endsWith('.test.cjs')).sort())
+  run(process.execPath, '--test', ...fs.readdirSync(__dirname).filter(f => f.endsWith('.test.cjs')).sort(), 'lab/blue-budget.test.cjs')
   for (const file of ['v12/test', 'v13/test', 'lab/test', 'lab/joint-build']) run(process.execPath, file+'.cjs')
   for (const arm of ['focus', 'upgrade', 'joint']) run('python3', '-I', 'lab/'+arm+'-verify.py')
   run(process.execPath, 'lab/time-study.cjs')
-  run('python3', '-I', 'lab/time-verify.py')
+  // The Python budget verifier first runs lab/time-verify.py.
+  run('python3', '-I', 'lab/budget-verify.py')
+  run(process.execPath, 'lab/budget-study.cjs')
   console.log('留档、核奖、各版测试与历史复算通过。')
 }
 if (require.main === module) main(process.argv.slice(2)).catch(error => {

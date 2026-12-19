@@ -28,6 +28,10 @@ node verify.cjs
 
 只有浏览器时可打开 [GitHub Codespaces 的项目入口](https://codespaces.new/sinper47/ssq-lab?quickstart=1)，选择恢复或创建环境。使用前查看账户额度。预览工作台可在仓库根目录运行 `python3 -m http.server 8080 --bind 127.0.0.1`。
 
+## V16.1 分支进度
+
+[注数与收益对比](lab/budget.html) 和 [复核说明](lab/budget.md) 覆盖全部 46 档注数。W5 按上一个 180 期区间的同额奖金选方案，历史净额 −8,815 元，六种配蓝策略和两个五注对照均未实现全程盈利。下一次研究建议把新样本与该批旧回放严格分开，继续核对原有正式留档。不要按本次排名更换五注。
+
 ## 从哪里继续
 
 2026 年 12 月 19 日的 [V16.0 可复现快照](https://github.com/sinper47/ssq-lab/tree/a500333bda82de66dc35f02ef2bdeab676c49eed) 收录 3,542 期，核至 2026145 期。后续开奖以最新 main 中的 `cloud.json` 和核验输出为准。
