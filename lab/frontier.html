@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>回本与高奖覆盖 · 双色球研究台</title>
+<link rel="icon" href="../mark.svg">
+<link rel="stylesheet" href="time.css?v=16.3">
+<link rel="stylesheet" href="frontier.css?v=16.3">
+<script>try{if(localStorage.getItem('ssq-theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
+<script defer src="budget-math.js?v=16.3"></script>
+<script defer src="frontier-results.js?v=16.3"></script>
+<script defer src="frontier.js?v=16.3"></script>
+</head>
+<body>
+<header><div class="wrap top">
+<a class="brand" href="../#pick"><img src="../mark.svg" alt="" width="32" height="32">双色球研究台 <b>V16.3</b></a>
+<nav><a href="budget.html">收益对比</a><a href="../#research">正式跟踪</a><a href="time.html#freeze">独立留档</a></nav>
+</div></header>
+<main class="wrap">
+<div class="intro">
+<p class="eyebrow">单期概率　/　常规奖　/　税前模拟</p>
+<h1>5 至 50 注，能每期回本吗？</h1>
+<p>这个范围内没有能保证回本的注数。五注最多能保证返还 0 元，50 注最多能保证返还 15 元。每注 2 元。</p>
+<nav class="anchors"><a href="#cover">回本与盈利</a><a href="#high">高奖概率</a><a href="#replay">历史验证</a><a href="#long">平均回本</a><a href="#why">推导与假设</a></nav>
+</div>
+<noscript>请启用 JavaScript 读取模拟数据。</noscript>
+<section id="cover">
+<div class="head"><h2>同额比较</h2><div id="quick" class="seg" role="group" aria-label="常用注数"><button>5</button><button>10</button><button>16</button><button>25</button><button>50</button></div></div>
+<div class="control"><label for="size">每期 <b id="current"></b> 注</label><input type="range" min="5" max="50" step="1" value="5" id="size"><span id="cost"></span></div>
+<div id="headline" class="metrics" aria-live="polite"></div>
+<p class="hint" id="finding"></p>
+<div id="compare"></div>
+<p class="fine">最低返还是最不利开奖下的常规奖金。回本包含持平，盈利要求奖金严格超过票面。色条依次表示亏损、持平、盈利三种结果的概率。</p>
+<div class="key"><span>亏损</span><span>持平</span><span>盈利</span></div>
+<div id="bars"></div>
+<details><summary>查看配蓝方式与各自的回本率上界</summary>
+<div id="profiles"></div>
+<p>例如 2 + 2 + 1 表示五注使用三种蓝球，各配 2、2、1 注。上界适用于保证至少返还该金额的任何同额票组。回本和盈利门槛相同时，两种方法会重合。</p>
+</details>
+</section>
+<section id="high">
+<div class="head"><h2>高等级奖的覆盖</h2><span class="badge" id="highSize"></span></div>
+<p id="gain"></p><div id="highTable"></div>
+<p class="fine">每行独立统计，累计奖级含更高奖。每注六红互异时，一等奖和二等奖覆盖已到上限。新设计还限制红球重叠，让任何开奖结果都至多有一注中四等奖及以上。</p>
+</section>
+<section id="replay">
+<div class="head"><h2>2,340 期历史回放</h2><button id="csv">下载 46 档 CSV ↓</button></div>
+<p id="history"></p><div id="actual"></div>
+<details><summary>核对一至六等奖、同注至少五红</summary><div id="tiers"></div></details>
+<p class="fine">2011070 至 2026144，固定规则按期号置换号码。每期每个方案独立统计。临时派奖和福运奖不计入。新方案没有开奖前成绩，正式 V9.4 五注与 D50 留档保持原样。</p>
+</section>
+<section id="long">
+<h2>长期平均回本需要多高的奖金？</h2>
+<p>按独立均匀开奖计算，若每注中一等、二等奖时的平均奖金分别为 A、B，每注期望回本需要 <strong>A + 15 × B ≥ 26,824,226 元</strong>。当两档条件均值对各注相同时，加注只改变期望收支的总额。</p>
+<p id="scenario" class="hint"></p>
+<p>把以往各期两档的开奖后单注金额当作固定情景代入，2,322 期完整记录中最高为 24,911,200 元，仍低于回本线。另 18 期缺一等奖金额，未代入。实际浮动奖金受奖池、同中注数影响，情景计算不预测下一期。</p>
+<a href="budget.html#expect">自定义奖金情景 →</a>
+</section>
+<section id="why">
+<h2>为什么加注仍不能保本？</h2>
+<p>所有票中，至少有一种蓝球分到的注数不超过总注数除以 16 后向下取整。若开出这个蓝球，总能找到一组六红，使中蓝的注只得 5 元，其余注全部落空。将各蓝球的注数尽可能均分，便能达到这个最低返还上限。</p>
+<details><summary>回本上界和高奖覆盖如何计算</summary>
+<p>假定独立均匀开奖，浮动奖均高于 100 元。对每种票组枚举 1,107,568 组六红与 16 蓝的全部组合。回本上界另行计算，适用于所有同注数的票组，可高于实际可达值。</p>
+<p>固定一个开奖号码蓝球，若有 k 注中蓝，先计每注 5 元。离回本还差 d 个 5 元时，先把至少五红及四红中蓝的结果计入。剩余只有三红中蓝能补一个单位，四红不中蓝能补两个单位。按缺口封顶后，把可补单位数除以 d，得到额外回本结果数上界。再用动态规划求 16 个蓝球在总注数约束下的最大上界。</p>
+<p>五注取五组互不相交的六红。其余档位使用模 31 的循环差集和反向差集，同蓝两注至多共一红，异蓝两注至多共两红。各注四等奖及以上的中奖结果不重叠，单注覆盖 7,873 种，组合覆盖可直接相加。</p>
+</details>
+<nav class="anchors"><a href="#cover">回到比较 ↑</a><a href="https://github.com/sinper47/ssq-lab/blob/main/lab/frontier.md">研究报告</a><a href="budget.html">V16.2 实验</a></nav>
+</section>
+</main>
+</body>
+</html>

@@ -28,7 +28,11 @@ node verify.cjs
 
 只有浏览器时可打开 [GitHub Codespaces 的项目入口](https://codespaces.new/sinper47/ssq-lab?quickstart=1)，选择恢复或创建环境。使用前查看账户额度。预览工作台可在仓库根目录运行 `python3 -m http.server 8080 --bind 127.0.0.1`。
 
-## V16.2 · 当前研究
+## V16.3 · 当前研究
+
+先看[回本与高奖覆盖](https://sinper47.github.io/ssq-lab/lab/frontier.html)和[推导说明](lab/frontier.md)。五注单期回本率的上限为 14.974227%，已达到。50 注达到 13.440969%，上界约 16.21%，仍有改进空间。新构造同时达到四等及以上覆盖上限，不能保证每期回本。后续优先收紧 50 注上界，并保留相同高奖覆盖和最低返还约束。不得覆盖原有留档。
+
+## V16.2 · 蓝球复核
 
 [收益对比](https://sinper47.github.io/ssq-lab/lab/budget.html) 与 [复核说明](lab/blue-check.md) 记录了全部 370 项收支、固定红球的逐蓝敏感性检验，以及 11 组固定票的独立均匀全量枚举。W5 和 D5 的历史净额差在 16 蓝等权后归零。原 278 项保持逐段一致。下一轮优先检验新增样本与六红覆盖，避免再次按旧回放排名选优。不要改写已锁定的票组。
 

@@ -181,7 +181,7 @@ function table(list){
 }
 function home(){
  return '<div class="dashboard">'+locked()+'<div class="rail">'+latest()+'<section class="panel chart" id="chart">'+chart()+'</section></div></div>'+
- '<div class="end">'+link('lab/budget.html','5 至 50 注 · 中奖率、净收益与风险对比 '+icon('next',16))+'</div>'+
+ '<div class="end">'+link('lab/frontier.html','5 至 50 注 · 回本上界和高奖覆盖 '+icon('next',16))+'</div>'+
  '<section class="panel recent"><div class="spread"><h2>近期开奖</h2>'+link('#history','全部记录'+icon('next',16))+'</div>'+
  (rows.length?table(rows.slice(0,5)):empty('正在加载开奖数据…'))+'</section>'
 }
@@ -435,6 +435,7 @@ function versions(){
 }
 function archive(){
  const items=[
+  ['lab/frontier.html','回本上界和高奖覆盖','V16.3','逐档比较最低返还、回本和四等奖及以上覆盖'],
   ['lab/budget.html','注数与净收益对比','V16.2','比较 370 项历史收支、16 蓝复核与独立均匀开奖下的亏损风险'],
   ['lab/time.html','分期研究与 50 注实验','V16.0','六个奖级、13 个时间段、5 至 50 注的奖金与回本对照'],
   ['lab/paper.html','固定五注下的双色球覆盖与预测检验','论文','组合计数、算法推导、逐期复核和读者评论'],
@@ -451,7 +452,7 @@ function archive(){
 }
 function research(){
  return '<div class="page-title"><h1>研究中心</h1><a href="lab/paper.html" class="secondary">论文与评论</a></div><nav class="tabs" aria-label="研究内容">'+tabs.map(([v,t])=>'<a href="#'+v+'" '+(v===route?'aria-current="page"':'')+'>'+t+'</a>').join('')+'</nav>'+
- '<div class="end wrap">'+link('lab/budget.html','5 至 50 注收益对比 '+icon('next',16))+link('lab/time.html','分期验证与 50 注实验 '+icon('next',16))+'</div>'+
+ '<div class="end wrap">'+link('lab/frontier.html','回本和高奖覆盖 '+icon('next',16))+link('lab/budget.html','5 至 50 注收益对比 '+icon('next',16))+link('lab/time.html','分期验证与 50 注实验 '+icon('next',16))+'</div>'+
  ({research:ongoing,compare:comparison,archive})[route]()
 }
 function syncInfo(){
