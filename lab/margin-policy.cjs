@@ -99,8 +99,10 @@ function rolling(){
   assert.equal(history.length,0)
   for(const row of rows){
    assert.ok(prev<row[0])
-   crowd.observe(row);history.push(prices(row));prev=row[0]
+   crowd.observe(row);prev=row[0]
   }
+  // The payment control needs only 180 draws. Two early draws have no second-prize unit.
+  history.push(...rows.slice(-180).map(prices))
  }
  function predict(code,play=false){
   assert.ok(!pending&&prev&&code>prev)
