@@ -128,3 +128,5 @@ if(require.main===module){
  console.log('V16.12 · 五注分拆、50 注分蓝、回本分布、2340 期历史逐注核奖与派奖缺口核对通过')
 }
 module.exports={build,signs,promotion,settle}
+module.exports.replay=replay
+module.exports.risk=risk

@@ -72,6 +72,9 @@ async function main(args) {
   run('python3', '-I', 'lab/tie-verify.py')
   run(process.execPath, 'lab/share-study.cjs')
   run('python3', '-I', 'lab/share-verify.py')
+  run(process.execPath, 'lab/repack-study.cjs')
+  run(process.execPath, 'lab/repack-audit.cjs')
+  run('python3', '-I', 'lab/repack-verify.py')
   console.log('留档、核奖、各版测试与历史复算通过。')
 }
 if (require.main === module) main(process.argv.slice(2)).catch(error => {

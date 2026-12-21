@@ -28,6 +28,14 @@ node verify.cjs
 
 只有浏览器时可打开 [GitHub Codespaces 的项目入口](https://codespaces.new/sinper47/ssq-lab?quickstart=1)，选择恢复或创建环境。使用前查看账户额度。预览工作台可在仓库根目录运行 `python3 -m http.server 8080 --bind 127.0.0.1`。
 
+## V16.12 · 固定红球的分蓝检验（研究分支）
+
+[研究报告](lab/repack.md) · [两轮规则](lab/repack-plan.md) · [回放统计](lab/repack-results.json) · [亏损限制](lab/repack-tail.json)
+
+保持线上 V16.11、正式 V9.4 与第 2026147 期原档。五注 2+2+1 已达常规回本上限。50 注对 240,857 个首蓝组进行穷举，在亏 90 元和亏至少 85 元概率都不升的条件下，严格盈利概率由 6.850454% 提至 6.851842%。固定单价期望不变，历史固定奖反而少 3,045 元，未达升级要求。
+
+运行 `node lab/repack-study.cjs`、`node lab/repack-audit.cjs`、`python3 -I lab/repack-verify.py`。继续核对原方案事前样本、单票资格和实际加奖，别用回放补预测。第 2026147 期封存估值下，50 注全合格情景每注中六等奖需额外至少 16 元才达到模拟税后平均回本，所用活动情景仅额外 5 元。
+
 ## V16.11 · 首页与第 2026147 期
 
 [首页五注](https://sinper47.github.io/ssq-lab/?v=16.11#pick) · [绩优策略与 50 注](https://sinper47.github.io/ssq-lab/?v=16.11#performance) · [第 2026147 期研究原档](lab/value-forward.json)
