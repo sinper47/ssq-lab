@@ -4,6 +4,10 @@
 
 **换设备继续研究**　[手机、Codex 与终端接续说明](CONTINUE.md) · [打开 GitHub Codespaces](https://codespaces.new/sinper47/ssq-lab?quickstart=1)
 
+## V16.7 · 动态融合与累计回本
+
+[线上两档对照](https://sinper47.github.io/ssq-lab/#fusion) · [方法与结论](lab/fusion.md) · [逐期明细](lab/fusion-history.csv)。动态五注与 50 注的单期回本期数均增加，13 个历史区间均未实现累计盈利。保留 V9.4 正式五注。
+
 ## V16.6 · 五注稳定性
 
 [换号与收益](https://sinper47.github.io/ssq-lab/#steady) · [公开方法、推导及同期比较](lab/stable.md) · [预先固定的规则](lab/stable-plan.md)。首页新增跨期对照，保持 V9.4 正式五注。限换组减少换号，但历史累计净额少 3,110 元。从 2026147 期起独立观察 180 期。

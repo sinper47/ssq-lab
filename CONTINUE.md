@@ -28,6 +28,12 @@ node verify.cjs
 
 只有浏览器时可打开 [GitHub Codespaces 的项目入口](https://codespaces.new/sinper47/ssq-lab?quickstart=1)，选择恢复或创建环境。使用前查看账户额度。预览工作台可在仓库根目录运行 `python3 -m http.server 8080 --bind 127.0.0.1`。
 
+## V16.7 · 动态融合与累计回本
+
+[线上两档对照](https://sinper47.github.io/ssq-lab/#fusion) · [方法与结论](lab/fusion.md) · [逐期明细](lab/fusion-history.csv)。动态五注与 50 注的单期回本期数均增加，13 个历史区间均未实现累计盈利。保留 V9.4 正式五注。
+
+独立观察从第 2026147 期开始，共 180 期。保留 lab/fusion-lock.json 中的原始状态，不追补预测。运行 `node lab/fusion-study.cjs`、`python3 -I lab/fusion-verify.py` 核对 2,340 期明细与 12 种票型。报告时区分单期回本、全段累计回本和实际已结算期数。
+
 ## V16.6 · 五注稳定性
 
 [换号与收益](https://sinper47.github.io/ssq-lab/#steady) · [公开方法、推导及同期比较](lab/stable.md) · [预先固定的规则](lab/stable-plan.md)。首页新增跨期对照，保持 V9.4 正式五注。限换组减少换号，但历史累计净额少 3,110 元。从 2026147 期起独立观察 180 期。
