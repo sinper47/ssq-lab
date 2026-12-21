@@ -23,7 +23,7 @@ const paths={
 }
 const icon=(name,size=18)=>'<svg width="'+size+'" height="'+size+'" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[name]+'"/></svg>'
 const nav=[['pick','工作台','home'],['history','开奖记录','history'],['check','号码核验','check'],['research','研究中心','research']]
-const tabs=[['research','正式跟踪'],['compare','历史对比'],['archive','工具与档案']]
+const tabs=[['research','正式跟踪'],['review94','V9.4 复盘'],['compare','历史对比'],['archive','工具与档案']]
 const escapeHTML=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const comma=n=>n.toLocaleString('zh-CN'),pct=(a,n)=>n?(a*100/n).toFixed(2)+'%':'—'
 const btn=(action,text,cls='link',attr='')=>'<button type="button" class="'+cls+'" data-do="'+action+'" '+attr+'>'+text+'</button>'
@@ -181,7 +181,7 @@ function table(list){
 }
 function home(){
  return '<div class="dashboard">'+locked()+'<div class="rail">'+latest()+'<section class="panel chart" id="chart">'+chart()+'</section></div></div>'+
- '<div class="end wrap">'+link('lab/frontier.html#conditional','分奖估计与盈亏 '+icon('next',16))+link('lab/frontier.html#profit','五注与 50 注净收益跟踪 '+icon('next',16))+'</div>'+
+ '<div class="end wrap">'+link('#review94','V9.4 定版复盘 '+icon('next',16))+link('lab/frontier.html#conditional','分奖估计与盈亏 '+icon('next',16))+link('lab/frontier.html#profit','五注与 50 注净收益跟踪 '+icon('next',16))+'</div>'+
  '<section class="panel recent"><div class="spread"><h2>近期开奖</h2>'+link('#history','全部记录'+icon('next',16))+'</div>'+
  (rows.length?table(rows.slice(0,5)):empty('正在加载开奖数据…'))+'</section>'
 }
@@ -314,6 +314,47 @@ function pairedReport(){
  return '<details id="paired-status"><summary>J3 与 R1 同期核验 · '+f.n+' 期</summary><p>从第 '+f.start+' 期起，每个方案每期五注。'+text+'</p>'+
   (f.n?'<div class="scroll"><table>'+headRow(['方案','命中期','同注至少五红','一等奖','二等奖','达到票面期数','常规奖金'])+'<tbody>'+rows+'</tbody></table></div>':'')+
   '<p class="hint">'+(f.through?'截至第 '+f.through+' 期。':'')+'只计双方均已提前留档的开奖。云端每天检查四次，按固定的 180 期节点复核换版。</p></details>'
+}
+function reviewPage94(){
+ if(!state)return '<section class="panel">'+empty(busy?'正在读取 V9.4 留档…':'暂时无法核验正式留档。')+'</section>'
+ const {lock,report}=V94Study
+ let data
+ try{data=review94(db,state,SSQ,V94Red,lock)}
+ catch{return '<section class="panel">'+empty('V9.4 逐注复核未通过，已暂停显示成绩。')+'</section>'}
+ const {settled,pairs}=data
+ const table=(header,body)=>'<div class="scroll"><table>'+headRow(header)+'<tbody>'+
+  body.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+ const first=settled.slice(0,3),sum94=SSQ.balance(first.map(t=>t.wins))
+ const overview=first.map(({code,legacy,peak,blue,wins})=>[
+  btn('detail-'+code,code),legacy?'早期':'正式',peak+' 红',blue?'中蓝':'未中蓝',wins.labels.join('、')||'未中',payout(wins)])
+ const summary=[report.all.a,report.all.b].map((t,i)=>[i?'30 红':'V9.4',t.hit,t.paid,t.profit,t.five,t.first,t.second,comma(t.gross),comma(t.net)])
+ const compare=['base','alt'].map((k,i)=>{
+  const a=pairs.map(t=>t[k]),m=SSQ.balance(a)
+  const count=f=>a.filter(f).length
+  return [i?'30 红':'V9.4',count(t=>t.won),m.pending?'待核实':count(t=>t.net>=0),m.pending?'待核实':count(t=>t.net>0),
+   count(t=>t.five),count(t=>t.counts[1]),count(t=>t.counts[2]),money(m.stake),payout(m),money(m.net)]
+ })
+ return '<section class="panel review94"><div class="spread"><h2>V9.4 · 首三期复盘</h2>'+badge('开奖前留档','green')+'</div>'+
+  bill(sum94,'原始五注 · '+first.length+' 期奖金')+
+  table(['期号','记录','单注最多','蓝球','奖级','奖金'],overview)+
+  '<p class="hint">点期号查看逐注结果。2026144 是早期记录，正式评估从 2026145 开始。两项统计有重叠，不能相加。</p>'+
+  '<p>第 2026146 期五注最多命中两红。D50 扩展的第 8、24、40 注均命中蓝球 14，各得六等奖 5 元，同期合计 15 元。</p>'+
+  '<div class="shortcuts">'+link('lab/time.html#freeze','D50 逐注结算','secondary')+link('#research','正式成绩','secondary')+'</div></section>'+
+  '<section class="panel review94"><div class="spread wrap"><h2>定版校验与 30 红实验</h2>'+badge('独立模拟')+'</div>'+
+  '<p>正式 V9.4 从原有 22 组候选重算五注，核对年度选择对应的原组、配蓝及红球交叉。新实验保留五个蓝球，只替换重复的红球，覆盖 30 个不同红球。</p>'+
+  '<h3>第 2026147 期 · 全部 17,721,088 种开奖</h3>'+
+  table(['方案','不同红球','回本率','严格盈利率','一等 / 二等覆盖数'],[report.before,report.after].map((t,i)=>
+   [i?'30 红':'V9.4',i?30:26,(100*t.paid/17721088).toFixed(4)+'%',(100*t.profit/17721088).toFixed(4)+'%',t.first+' / '+t.second]))+
+  '<p class="hint">多覆盖 800 种恰好持平的结果。严格盈利和一、二等奖的概率没有提高。已锁定的正式五注保持原样。</p>'+
+  '<h3>从第 '+lock.start+' 期起 · 已结算 '+pairs.length+' / '+lock.limit+' 期</h3>'+
+  (pairs.length?table(['方案','中奖期','回本期','盈利期','至少五红','一等','二等','票面','奖金','净额'],compare):'<p>首期模拟已封存，尚无已结算样本。</p>')+
+  '<p class="hint">后续按预先公布的规则从同期 V9.4 留档派生，独立观察，不参与自动换版。</p></section>'+
+  '<section class="panel review94"><h2>历史回放 · 2,724 期</h2>'+
+  '<p>同额比较，均为每期五注、总票面 27,240 元。30 红比原版多亏 3,050 元，保留原版。</p>'+
+  table(['方案','中奖期','回本期','盈利期','至少五红','一等','二等','奖金','净额'],summary)+
+  '<p class="hint">2008147 至 2026144，末期与早期留档重叠，不重复计入正式成绩。'+rules+'</p>'+
+  '<div class="shortcuts">'+link('lab/v94-history.csv','逐期 CSV','secondary')+link('lab/v94-lock.json','首期模拟留档','secondary')+
+  link('https://github.com/sinper47/ssq-lab/blob/main/lab/v94.md','算法与复核','secondary')+'</div></section>'
 }
 function ongoing(){
  if(!state)return '<section class="panel">'+empty((busy?'正在读取正式留档…':'正式记录暂时无法核验。')+btn('sync','重新同步'))+'</section>'
@@ -453,8 +494,8 @@ function archive(){
 }
 function research(){
  return '<div class="page-title"><h1>研究中心</h1><a href="lab/paper.html" class="secondary">论文与评论</a></div><nav class="tabs" aria-label="研究内容">'+tabs.map(([v,t])=>'<a href="#'+v+'" '+(v===route?'aria-current="page"':'')+'>'+t+'</a>').join('')+'</nav>'+
- '<div class="end wrap">'+link('lab/frontier.html#conditional','分奖估计与盈亏 '+icon('next',16))+link('lab/frontier.html','回本和高奖覆盖 '+icon('next',16))+link('lab/budget.html','5 至 50 注收益对比 '+icon('next',16))+link('lab/time.html','分期验证与 50 注实验 '+icon('next',16))+'</div>'+
- ({research:ongoing,compare:comparison,archive})[route]()
+ (route==='review94'?'':'<div class="end wrap">'+link('lab/frontier.html#conditional','分奖估计与盈亏 '+icon('next',16))+link('lab/frontier.html','回本和高奖覆盖 '+icon('next',16))+link('lab/budget.html','5 至 50 注收益对比 '+icon('next',16))+link('lab/time.html','分期验证与 50 注实验 '+icon('next',16))+'</div>')+
+ ({research:ongoing,review94:reviewPage94,compare:comparison,archive})[route]()
 }
 function syncInfo(){
  $('sync').disabled=busy

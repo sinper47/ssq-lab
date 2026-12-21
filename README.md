@@ -4,6 +4,10 @@
 
 **换设备继续研究**　[手机、Codex 与终端接续说明](CONTINUE.md) · [打开 GitHub Codespaces](https://codespaces.new/sinper47/ssq-lab?quickstart=1)
 
+## V16.5 · V9.4 定版复盘
+
+[首三期逐注复核](https://sinper47.github.io/ssq-lab/#review94) · [算法与验证](lab/v94.md) · [历史明细](lab/v94-history.csv)。正式五注增加独立重算校验，保持已有留档。30 红从 2026147 期起单列 180 期，与正式成绩分开统计。
+
 ## V16.4 · 分奖估计与盈亏
 
 [线上结果](https://sinper47.github.io/ssq-lab/lab/frontier.html#conditional) · [研究说明](lab/conditional.md) · [逐期 CSV](lab/conditional.csv)。只作历史模拟，保留正式 V9.4 和原有独立跟踪。

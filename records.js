@@ -90,6 +90,37 @@ const SSQ=(()=>{
   const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text))
   return Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')
  }
+ // Reconstruct the published V9.4 finalization from the selected raw portfolio
+ // and all 22 vote panels, without trusting the supplied group 0 or its summary.
+ function finalize94({groups,chosen}){
+  check(groups.length===28&&Number.isInteger(chosen)&&chosen>=0&&chosen<22)
+  const panels=groups.slice(2,24).map(unpack)
+  check(groups[24]===groups[2+chosen])
+  const votes=Array(34).fill(0)
+  for(const panel of panels){
+   check(new Set(panel.map(t=>t.blue)).size===5)
+   for(const t of panel)for(const x of t.red)votes[x]++
+  }
+  const q=panels[chosen]
+  for(;;){
+   // Count each conflicting pair once, for both ends of every shared red.
+   const conflicts=q.map(()=>Array(34).fill(0))
+   for(let i=0;i<5;i++)for(let j=0;j<i;j++){
+    const common=q[i].red.filter(x=>q[j].red.includes(x))
+    if(common.length>=2)for(const x of common){conflicts[i][x]++;conflicts[j][x]++}
+   }
+   const options=[]
+   conflicts.forEach((row,i)=>row.forEach((n,x)=>{if(n)options.push({n,x,i})}))
+   if(!options.length)break
+   const {x,i}=options.sort((a,b)=>b.n-a.n||votes[a.x]-votes[b.x]||a.i-b.i||a.x-b.x)[0]
+   const used=new Set(q.flatMap(t=>t.red))
+   const y=votes.map((_,v)=>v).filter(v=>v&&!used.has(v)).sort((a,b)=>votes[b]-votes[a]||a-b)[0]
+   q[i].red=q[i].red.map(v=>v===x?y:v).sort((a,b)=>a-b)
+  }
+  const packed=q.map(t=>t.red.concat(t.blue).map(pad).join('')).join('')
+  check(packed===groups[0])
+  return packed
+ }
  async function verifyHash({hash,...record}){check(hash===await sha(JSON.stringify(record)))}
  const cutoff=date=>Date.parse(date+'T19:55:00+08:00')
  async function verify(db,c1,c2){
@@ -101,6 +132,7 @@ const SSQ=(()=>{
   check(r.next?r.next===f.pending&&r.status==='已锁定':r.status!=='已锁定')
   const original=new Map(db.frozen.locks.map(x=>[x.target,x]))
   check(original.size===db.frozen.locks.length)
+  for(const base of original.values())finalize94(base)
   const roster=r.extras?models.concat(extras):models.slice()
   if(r.upgrades){
    check(r.extras&&r.upgrades.length===r.locks.length-1&&r.upgrades.length>0)
@@ -222,6 +254,6 @@ const SSQ=(()=>{
   return {start:r.joint[0].target,through:periods.at(-1)?.code||null,n,both,
    onlyJ3:j.hit-both,onlyR1:k.hit-both,neither:n-j.hit-k.hit+both,sides}
  }
- return {verify,paired,models,extras,prizes,unit,settlement,balance,prices,award,matches,index,portfolios,merge,score,valid,unpack,parse,plain,pad}
+ return {verify,finalize94,paired,models,extras,prizes,unit,settlement,balance,prices,award,matches,index,portfolios,merge,score,valid,unpack,parse,plain,pad}
 })()
 if(typeof module!=='undefined')module.exports=SSQ
