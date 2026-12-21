@@ -124,11 +124,13 @@ function summary(rows){
     wins:[0,1].map(k=>blocks.filter(b=>b[2][k]<b[1][k]).length),
     portfolios:[0,1,2,3].map(j=>total(rows,j))}
 }
+function csv(rows){
+  return ['\ufeff'+'期号,公告二等元,整体均值,分组均值,条件估计,五注基线常规,五注候选常规,50注基线常规,50注候选常规,五注基线福运,五注候选福运,50注基线福运,50注候选福运,五注基线乐观单注净值,五注候选乐观单注净值,50注基线乐观单注净值,50注候选乐观单注净值',
+    ...rows.map(t=>[t.code,t.b,...t.forecast,...t.awards.map(a=>a.gross),...t.awards.map(a=>a.bonus*5),...t.screen].join(','))
+  ].join('\n')
+}
 if(require.main===module){
   const rows=replay(require('./joint-data.cjs').data)
-  if(process.argv.includes('--csv')){
-    console.log('期号,公告二等元,整体均值,分组均值,条件估计,五注基线常规,五注候选常规,50注基线常规,50注候选常规,五注基线福运,五注候选福运,50注基线福运,50注候选福运,五注基线乐观单注净值,五注候选乐观单注净值,50注基线乐观单注净值,50注候选乐观单注净值')
-    for(const t of rows)console.log([t.code,t.b,...t.forecast,...t.awards.map(a=>a.gross),...t.awards.map(a=>a.bonus*5),...t.screen].join(','))
-  } else console.log(JSON.stringify(summary(rows)))
+  console.log(process.argv.includes('--csv')?csv(rows):JSON.stringify(summary(rows)))
 }
-module.exports={fit,pick,replay,summary}
+module.exports={fit,pick,replay,summary,csv}

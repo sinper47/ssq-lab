@@ -26,6 +26,9 @@ test('same blue assignments and red intersections preserve prize coverage',()=>{
 test('reproduce prior study controls, verify all awards and exclude look-ahead',()=>{
   const rows=replay(data), s=summary(rows)
   assert.deepEqual([rows[0].code,rows.at(-1).code,s.n,rows.filter(x=>x.active).length],['2013123','2026144',1980,62])
+  const read=file=>require('node:fs').readFileSync(__dirname+'/lab/'+file,'utf8')
+  assert.equal(read('conditional.csv'),require('./lab/conditional.cjs').csv(rows)+'\n')
+  assert.equal(read('conditional-results.js'),'const ConditionalResults='+JSON.stringify(s)+'\n')
   assert.deepEqual(s.all,[[86422,113256],[76370,102509],[72540,97584]])
   assert.deepEqual(s.wins,[11,10])
   assert.ok(s.portfolios.every(t=>t.positive===0&&t.peak<0))

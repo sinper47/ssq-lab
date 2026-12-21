@@ -130,6 +130,14 @@ $('csv').onclick=()=>{
   a.click()
   setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
+const report=ConditionalResults
+const armNames=['5 注固定','5 注候选','50 注固定','50 注候选']
+$('conditionalNet').innerHTML=table(['方案','票面','常规奖金','福运奖','净额'],
+  report.portfolios.map((r,i)=>[armNames[i],fmt(r.cost),fmt(r.gross),fmt(r.bonus),bill(r.net)]))
+$('conditionalError').innerHTML=table(['区间','整体均值','原分组','新估计'],
+  [['全段','all'],['最近 360 期','recent'],['特别 62 期','special']].map(([name,k])=>[name,...report[k].map(v=>fmt(v[0]))]))
+$('conditionalTiers').innerHTML=table(['方案','中奖','回本','至少五红','一等','二等'],
+  report.portfolios.map((r,i)=>[armNames[i],r.hit,r.paid,r.five,r.first,r.second]))
 const initial=Number(new URLSearchParams(location.search).get('n'))
 renderProfit(5)
 track().catch(()=>{$('forward').textContent='独立留档或开奖资料尚未核实，暂停显示前瞻成绩。'})

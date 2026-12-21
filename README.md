@@ -4,6 +4,10 @@
 
 **换设备继续研究**　[手机、Codex 与终端接续说明](CONTINUE.md) · [打开 GitHub Codespaces](https://codespaces.new/sinper47/ssq-lab?quickstart=1)
 
+## V16.4 · 分奖估计与盈亏
+
+[线上结果](https://sinper47.github.io/ssq-lab/lab/frontier.html#conditional) · [研究说明](lab/conditional.md) · [逐期 CSV](lab/conditional.csv)。只作历史模拟，保留正式 V9.4 和原有独立跟踪。
+
 ## V16.3 · 回本与高等级奖覆盖
 
 [净收益独立跟踪](https://sinper47.github.io/ssq-lab/lab/frontier.html#profit) 从第 2026146 期起按预先固定的规则模拟 180 期，分列零投入、固定、滚动切换、正收益和压力测试。

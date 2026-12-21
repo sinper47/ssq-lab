@@ -28,7 +28,11 @@ node verify.cjs
 
 只有浏览器时可打开 [GitHub Codespaces 的项目入口](https://codespaces.new/sinper47/ssq-lab?quickstart=1)，选择恢复或创建环境。使用前查看账户额度。预览工作台可在仓库根目录运行 `python3 -m http.server 8080 --bind 127.0.0.1`。
 
-## V16.3 · 当前研究
+## V16.4 · 当前研究
+
+[分奖估计与盈亏](https://sinper47.github.io/ssq-lab/lab/frontier.html#conditional)展示 1,980 期的历史比较和逐期数据。见 [方法](lab/conditional.md)。候选未接入正式方案。核至 2026146 期时，正式五注未中，D50 中 3 注六等奖共 15 元。2026147 锁定后已核对各组原摘要。后续以核验命令为准。
+
+## V16.3 · 独立模拟
 
 先核对 lab/profit-lock.json 的 180 期独立模拟，按 lab/profit-policy.js 固定规则与零投入对照，不能把零参与称作盈利。前瞻首期 2026146，主指标为累计税前净额。
 
