@@ -140,4 +140,4 @@ if(require.main===module){
  }
  console.log('V16.13 · 分奖抽样、五组估值、两段决策及 2340 期两档逐注核奖通过')
 }
-module.exports={rows,overlap,pairMass,settle,build}
+module.exports={rows,overlap,pairMass,settle,build,comparison,periodStats}
