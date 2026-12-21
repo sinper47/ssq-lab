@@ -23,7 +23,7 @@ const paths={
 }
 const icon=(name,size=18)=>'<svg width="'+size+'" height="'+size+'" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[name]+'"/></svg>'
 const nav=[['pick','工作台','home'],['history','开奖记录','history'],['check','号码核验','check'],['research','研究中心','research']]
-const tabs=[['research','正式跟踪'],['review94','V9.4 复盘'],['compare','历史对比'],['archive','工具与档案']]
+const tabs=[['research','正式跟踪'],['steady','稳定性'],['review94','V9.4 复盘'],['compare','历史对比'],['archive','工具与档案']]
 const escapeHTML=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const comma=n=>n.toLocaleString('zh-CN'),pct=(a,n)=>n?(a*100/n).toFixed(2)+'%':'—'
 const btn=(action,text,cls='link',attr='')=>'<button type="button" class="'+cls+'" data-do="'+action+'" '+attr+'>'+text+'</button>'
@@ -40,6 +40,7 @@ const parity=d=>{const k=d.red.filter(x=>x%2).length;return k+'∶'+(6-k)}
 const odds=d=>[sum(d),span(d),parity(d)]
 const meta=(code,date)=>'第 '+code+' 期　'+shortDate(date)+' '+day(date)
 let route='pick',db=null,state=null,cloudRows=[],recent=[],earlier=[],rows=[],busy=false,err='',saved=false
+let compareLast=false,stabilityWindow='all'
 let see='sum',days=10,period='all',page=0,query='',year='',historyErr=false,readyPast=false,checkedOnly=false
 let awards=new WeakMap(),archivePrices=new Map(),priceStatus='loading'
 const price=d=>archivePrices.get(d.code)||db?.frozen?.prices?.[d.code]
@@ -92,21 +93,27 @@ function theme(){
  $('theme').innerHTML=icon(dark?'sun':'moon',19)
  $('theme').title=title;$('theme').setAttribute('aria-label',title)
 }
-function balls(q,cls='',draw){
+function balls(q,cls='',draw,prior){
  return '<div class="balls '+cls+'">'+q.red.concat(q.blue).map((n,i)=>{
   const blue=i===6,dim=draw&&!(blue?draw.blue===n:draw.red.includes(n))
-  return (blue?'<span class="plus">+</span>':'')+'<span class="ball '+(blue?'blue':'')+(dim?' dim':'')+'">'+pad(n)+'</span>'
+  const changed=prior&&!(blue?prior.blues.has(n):prior.red.includes(n))
+  return (blue?'<span class="plus">+</span>':'')+'<span class="ball '+(blue?'blue':'')+(dim?' dim':'')+(changed?' changed':'')+'"'+(changed?' title="与上期相比新增"':'')+'>'+pad(n)+'</span>'
  }).join('')+'</div>'
 }
 const empty=msg=>'<div class="empty">'+msg+'</div>'
 function locked(){
  const x=state?.current
  if(!x)return '<section class="panel pending"><h1>本期五注</h1>'+empty((!db&&busy?'正在读取开奖前留档…':!state?'暂时无法核验正式留档。':state.r.status+'，暂无可展示的正式五注。')+'<br>'+btn('sync','重新同步 '+icon('sync',15)))+'</section>'
+ let matched=null
+ try{matched=continuity(x)}catch{ /* optional comparison never hides a verified formal set */ }
  const snapshot=saved||isOld(db.tracking.summary.checkedAt)
  const expired=Date.now()>=Date.parse(x.expected+'T21:00:00+08:00')
  return '<section class="panel pick"><div class="spread pick-head"><div><div class="flex"><h1>'+(snapshot?'留档五注':'本期五注')+'</h1>'+badge(icon('lock',13)+(expired?'待核奖':'已锁定'),'green')+'</div><p class="issue">第 <b>'+x.target+'</b> 期 <i></i> '+shortDate(x.expected)+' '+day(x.expected)+(expired?' 等待开奖同步':' 预计开奖')+'</p></div>'+
- btn('copy-all',icon('copy',17)+'复制五注','primary')+'</div><ol class="tickets">'+
- x.tickets.map((q,i)=>'<li><span class="idx">'+pad(i+1)+'</span>'+balls(q)+tool('copy-'+i,'copy','复制第 '+(i+1)+' 注')+'</li>').join('')+
+ btn('copy-all',icon('copy',17)+'复制五注','primary')+'</div>'+
+ (matched?'<div class="matchbar spread wrap"><span>'+(compareLast?'外圈标出新增号码':'相比上期 · 换 '+matched.red+' 红 / '+matched.blue+' 蓝')+'</span>'+
+  btn('comparelast',compareLast?'关闭对照':'对照上期','link','aria-pressed="'+compareLast+'"')+'</div>':'')+
+ '<ol class="tickets">'+
+ x.tickets.map((q,i)=>'<li><span class="idx">'+pad(i+1)+'</span>'+balls(q,'',null,compareLast&&matched?{red:matched.previous[i],blues:matched.blues}:null)+tool('copy-'+i,'copy','复制第 '+(i+1)+' 注')+'</li>').join('')+
  '</ol><div class="spread seal"><span>'+icon('shield',17)+'<span>正式方案 · '+textTime(x.time)+' 锁定</span></span>'+btn('seal','留档详情'+icon('next',15))+'</div></section>'
 }
 function summary(tickets,d){
@@ -181,7 +188,7 @@ function table(list){
 }
 function home(){
  return '<div class="dashboard">'+locked()+'<div class="rail">'+latest()+'<section class="panel chart" id="chart">'+chart()+'</section></div></div>'+
- '<div class="end wrap">'+link('#review94','V9.4 定版复盘 '+icon('next',16))+link('lab/frontier.html#conditional','分奖估计与盈亏 '+icon('next',16))+link('lab/frontier.html#profit','五注与 50 注净收益跟踪 '+icon('next',16))+'</div>'+
+ '<div class="end wrap">'+link('#steady','换号与收益 '+icon('next',16))+link('#review94','V9.4 定版复盘 '+icon('next',16))+link('lab/frontier.html#conditional','分奖估计与盈亏 '+icon('next',16))+link('lab/frontier.html#profit','五注与 50 注净收益跟踪 '+icon('next',16))+'</div>'+
  '<section class="panel recent"><div class="spread"><h2>近期开奖</h2>'+link('#history','全部记录'+icon('next',16))+'</div>'+
  (rows.length?table(rows.slice(0,5)):empty('正在加载开奖数据…'))+'</section>'
 }
@@ -314,6 +321,56 @@ function pairedReport(){
  return '<details id="paired-status"><summary>J3 与 R1 同期核验 · '+f.n+' 期</summary><p>从第 '+f.start+' 期起，每个方案每期五注。'+text+'</p>'+
   (f.n?'<div class="scroll"><table>'+headRow(['方案','命中期','同注至少五红','一等奖','二等奖','达到票面期数','常规奖金'])+'<tbody>'+rows+'</tbody></table></div>':'')+
   '<p class="hint">'+(f.through?'截至第 '+f.through+' 期。':'')+'只计双方均已提前留档的开奖。云端每天检查四次，按固定的 180 期节点复核换版。</p></details>'
+}
+function continuity(x){
+ const prior=state?.checked.get(x.source)?.tickets
+ if(!prior)return null
+ const a=StableFive.align(prior,x.tickets)
+ const previous=a.order.reduce((map,j,i)=>{map[j]=prior[i].red;return map},[])
+ return {...a,previous,blues:new Set(prior.map(t=>t.blue))}
+}
+function stabilityPage(){
+ const {lock,all,recent,paired,coverage}=StableResults
+ const names={base:'V9.4',stable:'限换五注',spread:'30 红',multiply:'频率乘遗漏',blend:'频率加遗漏'}
+ const rows=stabilityWindow==='all'?all:recent
+ const range=rows.base.n
+ const table=(h,body)=>'<div class="scroll"><table>'+headRow(h)+'<tbody>'+body.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+ const show=f=>Object.entries(names).map(([k,name])=>[name,...f(rows[k])])
+ const selector='<div class="seg" role="group" aria-label="回放区间">'+[['all','全部 2,724 期'],['recent','末 360 期']].map(([key,label])=>btn('range166-'+key,label,'','aria-pressed="'+(stabilityWindow===key)+'"')).join('')+'</div>'
+ const doc='https://github.com/sinper47/ssq-lab/blob/main/lab/stable.md'
+ let forward=empty(busy?'正在读取留档…':'暂无可核验的前瞻记录。')
+ if(state)try{
+  const {pairs,pending}=stableTrack(db,state,SSQ,StableFive,V94Red,lock)
+  const summary=['base','stable'].map(k=>{
+   const list=pairs.map(p=>p[k]),bill=SSQ.balance(list),count=f=>list.filter(f).length
+   return [names[k],count(v=>v.won),bill.pending?'待核实':count(v=>v.net>=0),bill.pending?'待核实':count(v=>v.net>0),
+    count(v=>v.five),count(v=>v.counts[1]),count(v=>v.counts[2]),money(bill.stake),payout(bill),money(bill.net)]
+  })
+  forward='<p>从第 '+lock.start+' 期起，已结算 '+pairs.length+' / '+lock.limit+' 期。每期只对比两组各五注的成绩，单列观察，不自动换版。</p>'+
+   (pairs.length?table(['方案','中奖期','回本期','盈利期','至少五红','一等','二等','票面','奖金','净额'],summary):'<p class="hint">尚无已结算样本，历史回放不计入这 180 期。</p>')+
+   (pending?'<details class="stable-pending"><summary>第 '+pending.code+' 期模拟五注 · 换 '+pending.movement.red+' 红、'+pending.movement.blue+' 蓝</summary>'+
+   '<p class="hint">独立模拟，正式五注见工作台。</p>'+pending.stable.map(t=>balls(t)).join('')+'</details>':'')+
+   (pairs.length?'<details><summary>逐期税前奖金</summary>'+table(['期号','V9.4','限换五注','换红','换蓝'],pairs.slice().reverse().map(t=>[t.code,payout(t.base),payout(t.stable),t.red,t.blue]))+'</details>':'')
+ }catch{forward=empty('独立留档核验未通过，已暂停展示候选成绩。')}
+ const b=rows.base,s=rows.stable
+ return '<section class="panel review94 steady"><div class="spread wrap"><h2>换号与收益</h2>'+selector+'</div>'+
+  '<p>截至第 2026144 期的历史回放 · 每组每期 10 元。限换方案每注最多换 1 红，五注合计最多换 1 蓝。</p>'+
+  '<div class="stable-cards">'+[
+    ['平均每期换红',b.red.toFixed(2)+' → '+s.red.toFixed(2),'五注先配对，再比较'],
+    ['回本期数',b.paid+' → '+s.paid,'含刚好收回 10 元'],
+    ['累计净额差',money(s.net-b.net),'限换五注减去 V9.4']
+   ].map(([label,value,note])=>'<div><span>'+label+'</span><strong>'+value+'</strong><span>'+note+'</span></div>').join('')+'</div>'+
+  '<p>从 V9.4 到限换五注，换号减少，累计亏损扩大。保留正式 V9.4。</p>'+
+  '<h3>号码变动和连续亏损</h3><span class="swipe-note">左右滑动表格查看完整数据</span>'+table(['方案','平均换红','95% 换红上限','平均换蓝','最长连亏','最差 60 期净额','60 期净额标准差'],show(t=>[t.red.toFixed(2),t.p95,t.blue.toFixed(2),t.longest+' 期',money(t.worst),t.sd.toFixed(2)+' 元']))+
+  '<p class="hint">红球按最少替换配对，蓝球按集合计，共比较 '+comma(b.changes)+' 次。95% 上限为样本分位数。60 期净额按末期对齐、互不重叠的完整区间计算。少中一次大奖也会降低波动。</p>'+
+  '<h3>'+comma(range)+' 期 · 每组票面 '+money(b.cost)+'</h3>'+
+  table(['方案','中奖率','回本率','盈利期','至少五红','一等','二等','三等','奖金','净额'],show(t=>[pct(t.hit,t.n),pct(t.paid,t.n),t.profit,t.five,t.first,t.second,t.third,money(t.gross),money(t.net)]))+
+  '<p class="hint">'+(range===2724?'第 2012040 期奖金相差 2,990 元。去掉同期后，限换组仍少 120 元。':'末 360 期已用于历史研究，与全段重叠。')+rules+'</p></section>'+
+  '<section class="panel review94 steady"><div class="spread wrap"><h2>180 期独立跟踪</h2>'+badge('开奖前固定规则')+'</div>'+forward+'</section>'+
+  '<section class="panel review94 steady"><h2>能稳定什么</h2><p>限换组固定 30 个不同红球和 5 个不同蓝球。独立均匀开奖下，每期理论中奖率 '+pct(coverage.hit,17721088)+'，回本率 '+pct(coverage.paid,17721088)+'，严格盈利率 '+pct(coverage.profit,17721088)+'。一等奖覆盖 5 种结果，二等奖覆盖 75 种，最低奖金 0 元。</p>'+
+  '<p>最后 13 个 180 期区间，限换组仅 '+paired.plus+' 段净额较高。分块重抽样的每期净额差 95% 区间为 '+paired.interval.map(x=>x.toFixed(2)).join(' 至 ')+' 元，包含零。重复使用过的历史数据只能用于探索。</p>'+
+  '<p class="hint">两个公开方法只采用频率、遗漏打分，统一改成五注分散组合。源码、推导和适用范围见研究说明。</p>'+
+  '<div class="shortcuts">'+link(doc,'研究说明与来源','secondary')+link('lab/stable-history.csv','逐期 CSV','secondary')+link('lab/stable-lock.json','首期模拟留档','secondary')+'</div></section>'
 }
 function reviewPage94(){
  if(!state)return '<section class="panel">'+empty(busy?'正在读取 V9.4 留档…':'暂时无法核验正式留档。')+'</section>'
@@ -494,8 +551,8 @@ function archive(){
 }
 function research(){
  return '<div class="page-title"><h1>研究中心</h1><a href="lab/paper.html" class="secondary">论文与评论</a></div><nav class="tabs" aria-label="研究内容">'+tabs.map(([v,t])=>'<a href="#'+v+'" '+(v===route?'aria-current="page"':'')+'>'+t+'</a>').join('')+'</nav>'+
- (route==='review94'?'':'<div class="end wrap">'+link('lab/frontier.html#conditional','分奖估计与盈亏 '+icon('next',16))+link('lab/frontier.html','回本和高奖覆盖 '+icon('next',16))+link('lab/budget.html','5 至 50 注收益对比 '+icon('next',16))+link('lab/time.html','分期验证与 50 注实验 '+icon('next',16))+'</div>')+
- ({research:ongoing,review94:reviewPage94,compare:comparison,archive})[route]()
+ (['review94','steady'].includes(route)?'':'<div class="end wrap">'+link('lab/frontier.html#conditional','分奖估计与盈亏 '+icon('next',16))+link('lab/frontier.html','回本和高奖覆盖 '+icon('next',16))+link('lab/budget.html','5 至 50 注收益对比 '+icon('next',16))+link('lab/time.html','分期验证与 50 注实验 '+icon('next',16))+'</div>')+
+ ({research:ongoing,steady:stabilityPage,review94:reviewPage94,compare:comparison,archive})[route]()
 }
 function syncInfo(){
  $('sync').disabled=busy
@@ -570,6 +627,10 @@ document.addEventListener('click',e=>{
  if(!item)return
  const [key,arg]=item.dataset.do.split('-')
  switch(key){
+ case 'comparelast':
+  compareLast=!compareLast;render();document.querySelector('[data-do="comparelast"]')?.focus({preventScroll:true});return
+ case 'range166':
+  if(arg==='all'||arg==='recent'){stabilityWindow=arg;render();document.querySelector('[data-do="range166-'+arg+'"]')?.focus({preventScroll:true})}return
  case 'sync':return sync(true)
  case 'retry':if(historyErr)loadHistory();return sync(true)
  case 'theme':

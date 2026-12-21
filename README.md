@@ -4,6 +4,10 @@
 
 **换设备继续研究**　[手机、Codex 与终端接续说明](CONTINUE.md) · [打开 GitHub Codespaces](https://codespaces.new/sinper47/ssq-lab?quickstart=1)
 
+## V16.6 · 五注稳定性
+
+[换号与收益](https://sinper47.github.io/ssq-lab/#steady) · [公开方法、推导及同期比较](lab/stable.md) · [预先固定的规则](lab/stable-plan.md)。首页新增跨期对照，保持 V9.4 正式五注。限换组减少换号，但历史累计净额少 3,110 元。从 2026147 期起独立观察 180 期。
+
 ## V16.5 · V9.4 定版复盘
 
 [首三期逐注复核](https://sinper47.github.io/ssq-lab/#review94) · [算法与验证](lab/v94.md) · [历史明细](lab/v94-history.csv)。正式五注增加独立重算校验，保持已有留档。30 红从 2026147 期起单列 180 期，与正式成绩分开统计。
