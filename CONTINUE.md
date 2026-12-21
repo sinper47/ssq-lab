@@ -28,6 +28,12 @@ node verify.cjs
 
 只有浏览器时可打开 [GitHub Codespaces 的项目入口](https://codespaces.new/sinper47/ssq-lab?quickstart=1)，选择恢复或创建环境。使用前查看账户额度。预览工作台可在仓库根目录运行 `python3 -m http.server 8080 --bind 127.0.0.1`。
 
+## V16.6 · 五注稳定性
+
+[换号与收益](https://sinper47.github.io/ssq-lab/#steady) · [公开方法、推导及同期比较](lab/stable.md) · [预先固定的规则](lab/stable-plan.md)。首页新增跨期对照，保持 V9.4 正式五注。限换组减少换号，但历史累计净额少 3,110 元。从 2026147 期起独立观察 180 期。
+
+先核对 lab/stable-lock.json，保持首期、规则和签名五注原样。运行 `node lab/stable-study.cjs` 和 `python3 -I lab/stable-verify.py`。对比时同时报告每期更换数量和同额净额。
+
 ## V16.5 · V9.4 定版复盘
 
 [首三期逐注复核](https://sinper47.github.io/ssq-lab/#review94) · [算法与验证](lab/v94.md) · [历史明细](lab/v94-history.csv)。正式五注增加独立重算校验，保持已有留档。30 红从 2026147 期起单列 180 期，与正式成绩分开统计。
