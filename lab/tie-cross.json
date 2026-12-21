@@ -1,0 +1,132 @@
+{
+  "5": {
+    "base": {
+      "paths": 10000,
+      "positive": 249,
+      "afterTax": 249,
+      "withoutMax": 5,
+      "fixedPositive": 0,
+      "first": 4,
+      "second": 250,
+      "net": {
+        "lo": -18335,
+        "median": -17565,
+        "hi": -14150,
+        "mean": -12488.466
+      },
+      "fixed": {
+        "lo": -18340,
+        "median": -17580,
+        "hi": -14465,
+        "mean": -17183.6275
+      }
+    },
+    "test": {
+      "paths": 10000,
+      "positive": 263,
+      "afterTax": 263,
+      "withoutMax": 8,
+      "fixedPositive": 0,
+      "first": 2,
+      "second": 269,
+      "net": {
+        "lo": -18230,
+        "median": -17425,
+        "hi": -13970,
+        "mean": -12895.5168
+      },
+      "fixed": {
+        "lo": -18235,
+        "median": -17445,
+        "hi": -14325,
+        "mean": -17053.356
+      }
+    },
+    "dynamic": {
+      "paths": 10000,
+      "positive": 265,
+      "afterTax": 265,
+      "withoutMax": 8,
+      "fixedPositive": 0,
+      "first": 4,
+      "second": 269,
+      "net": {
+        "lo": -18285,
+        "median": -17500,
+        "hi": -14070,
+        "mean": -11600.6836
+      },
+      "fixed": {
+        "lo": -18290,
+        "median": -17520,
+        "hi": -14400,
+        "mean": -17124.002
+      }
+    }
+  },
+  "50": {
+    "base": {
+      "paths": 10000,
+      "positive": 528,
+      "afterTax": 411,
+      "withoutMax": 10,
+      "fixedPositive": 0,
+      "first": 68,
+      "second": 919,
+      "net": {
+        "lo": -179775,
+        "median": -174825,
+        "hi": 9560,
+        "mean": -106635.4254
+      },
+      "fixed": {
+        "lo": -179845,
+        "median": -175275,
+        "hi": -168475,
+        "mean": -174871.29
+      }
+    },
+    "test": {
+      "paths": 10000,
+      "positive": 540,
+      "afterTax": 426,
+      "withoutMax": 13,
+      "fixedPositive": 0,
+      "first": 70,
+      "second": 941,
+      "net": {
+        "lo": -179995,
+        "median": -175105,
+        "hi": 17170,
+        "mean": -106346.1542
+      },
+      "fixed": {
+        "lo": -180095,
+        "median": -175565,
+        "hi": -168745,
+        "mean": -175167.196
+      }
+    },
+    "dynamic": {
+      "paths": 10000,
+      "positive": 527,
+      "afterTax": 411,
+      "withoutMax": 10,
+      "fixedPositive": 0,
+      "first": 68,
+      "second": 916,
+      "net": {
+        "lo": -179780,
+        "median": -174840,
+        "hi": 9550,
+        "mean": -106695.7792
+      },
+      "fixed": {
+        "lo": -179855,
+        "median": -175287.5,
+        "hi": -168485,
+        "mean": -174885.4915
+      }
+    }
+  }
+}

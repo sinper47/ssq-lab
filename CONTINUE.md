@@ -28,6 +28,12 @@ node verify.cjs
 
 只有浏览器时可打开 [GitHub Codespaces 的项目入口](https://codespaces.new/sinper47/ssq-lab?quickstart=1)，选择恢复或创建环境。使用前查看账户额度。预览工作台可在仓库根目录运行 `python3 -m http.server 8080 --bind 127.0.0.1`。
 
+## V16.10 · 同分排序与盈利稳定性
+
+[评估报告](lab/tie.md) · [冻结方案](lab/tie-plan.md) · [逐期决策](lab/tie-history.csv) · [独立追踪工具](lab/tie-track.cjs)
+
+50 注新结构对红球同分排序敏感，未达到稳定盈利要求。两档动态规则均未胜出，保留原正式五注。运行 `node lab/tie-track.cjs` 复核以第 2026147 期为首期的纸面观察。仅当有新的待开奖期且未过截止时间时，使用 `node lab/tie-track.cjs --seal` 单独新增一份记录并在开奖前提交。不得补录。该命令不改变线上数据，不自动执行。
+
 ## V16.9 · 条件收益、动态参与与新票型
 
 [研究结果及压力测试](lab/value.md) · [冻结约定](lab/value-plan.md) · [首期独立记录](lab/value-forward.json) · [V16.8 复盘](lab/net-review.md)
