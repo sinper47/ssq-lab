@@ -42,6 +42,6 @@ function attach(T,extras,index,main,expected,pending,draw,now){
   const v=draw.red.concat(draw.blue)
   T.observe(draw.red,P.score(arms[1],v).hit-P.score(arms[0],v).hit)
  }
- return groups
+ return groups.slice() // R1 and J3 append to the working copy only, never to signed.groups.
 }
 module.exports={names,prepare,attach}

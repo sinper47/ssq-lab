@@ -52,6 +52,7 @@ test('hypothetical next issue settles real six-red classes only in their own tra
  const lock=db.frozen.locks.at(-1),t=S.unpack(db.release13.joint[0].group)[0]
  for(const blue of [t.blue,t.blue%16+1]){
   const d=structuredClone(db),draw={code:lock.target,date:lock.expected,red:t.red,blue}
+  delete d.frozen.prices[draw.code] // This synthetic draw tests a missing prize, even after real settlement.
   d.draws.push(draw);Object.assign(d.tracking.summary,{through:draw.code,pending:null})
   d.tracking.series.push(require('./monitor.cjs').matchRow(draw,lock))
   d.release13=await A.refresh(d,new Map(),new Date('2026-12-20T15:00Z'))
@@ -83,4 +84,26 @@ test('J3 must beat the original gates plus B1, R1, gross and five-red safeguards
   const x=structuredClone(series);f(x)
   assert.equal(A.select(x,'V9.4',2).to,'V9.4')
  }
+})
+test('2026147 can be locked and verified again without appending R1/J3 to signed B1/S1',async()=>{
+ const db=structuredClone(require('./cloud.json'))
+ const r=db.release13
+ db.draws=db.draws.filter(t=>t.code<='2026146')
+ db.frozen.locks=db.frozen.locks.filter(t=>t.target<='2026147')
+ db.tracking.series=db.tracking.series.filter(t=>t.code<='2026146')
+ Object.assign(db.tracking.summary,{through:'2026146',pending:'2026147'})
+ const {time,market,target}=r.locks[2]
+ assert.equal(target,'2026147')
+ const expected=r.extras[2]
+ assert.equal(expected.hash,'d0966a64a9ddf1a57d7ace9390a5b6cd34b5c00aea0c2850d8fa35e16f3b4967')
+ const [sales,pool,p1c,p2c]=market
+ const {code,red,blue,date}=db.draws.at(-1)
+ db.release13={locks:r.locks.slice(0,2),extras:r.extras.slice(0,2),upgrades:r.upgrades.slice(0,1),joint:r.joint.slice(0,1)}
+ db.release13=await A.refresh(db,new Map([[code,{date,reds:red,blues:[blue],sales,pool,p1c,p2c}]]),new Date(time))
+ assert.equal(db.release13.extras[2].groups.length,2)
+ assert.deepEqual(db.release13.extras[2],expected)
+ const s=await S.verify(db,...ids)
+ assert.equal(s.current.target,target)
+ assert.equal(S.paired(db,s).n,1)
+ assert.deepEqual(await A.refresh(db,new Map(),new Date(time)),db.release13)
 })
