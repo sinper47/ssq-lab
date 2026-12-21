@@ -23,7 +23,7 @@ const paths={
 }
 const icon=(name,size=18)=>'<svg width="'+size+'" height="'+size+'" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[name]+'"/></svg>'
 const nav=[['pick','工作台','home'],['history','开奖记录','history'],['check','号码核验','check'],['research','研究中心','research']]
-const tabs=[['research','正式跟踪'],['steady','稳定性'],['review94','V9.4 复盘'],['compare','历史对比'],['archive','工具与档案']]
+const tabs=[['research','正式跟踪'],['fusion','融合与风险'],['steady','稳定性'],['review94','V9.4 复盘'],['compare','历史对比'],['archive','工具与档案']]
 const escapeHTML=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const comma=n=>n.toLocaleString('zh-CN'),pct=(a,n)=>n?(a*100/n).toFixed(2)+'%':'—'
 const btn=(action,text,cls='link',attr='')=>'<button type="button" class="'+cls+'" data-do="'+action+'" '+attr+'>'+text+'</button>'
@@ -188,7 +188,7 @@ function table(list){
 }
 function home(){
  return '<div class="dashboard">'+locked()+'<div class="rail">'+latest()+'<section class="panel chart" id="chart">'+chart()+'</section></div></div>'+
- '<div class="end wrap">'+link('#steady','换号与收益 '+icon('next',16))+link('#review94','V9.4 定版复盘 '+icon('next',16))+link('lab/frontier.html#conditional','分奖估计与盈亏 '+icon('next',16))+link('lab/frontier.html#profit','五注与 50 注净收益跟踪 '+icon('next',16))+'</div>'+
+ '<div class="end wrap">'+link('#fusion','动态融合与累计回本 '+icon('next',16))+link('#steady','换号与收益 '+icon('next',16))+link('#review94','V9.4 定版复盘 '+icon('next',16))+link('lab/frontier.html#conditional','分奖估计与盈亏 '+icon('next',16))+link('lab/frontier.html#profit','五注与 50 注净收益跟踪 '+icon('next',16))+'</div>'+
  '<section class="panel recent"><div class="spread"><h2>近期开奖</h2>'+link('#history','全部记录'+icon('next',16))+'</div>'+
  (rows.length?table(rows.slice(0,5)):empty('正在加载开奖数据…'))+'</section>'
 }
@@ -551,8 +551,8 @@ function archive(){
 }
 function research(){
  return '<div class="page-title"><h1>研究中心</h1><a href="lab/paper.html" class="secondary">论文与评论</a></div><nav class="tabs" aria-label="研究内容">'+tabs.map(([v,t])=>'<a href="#'+v+'" '+(v===route?'aria-current="page"':'')+'>'+t+'</a>').join('')+'</nav>'+
- (['review94','steady'].includes(route)?'':'<div class="end wrap">'+link('lab/frontier.html#conditional','分奖估计与盈亏 '+icon('next',16))+link('lab/frontier.html','回本和高奖覆盖 '+icon('next',16))+link('lab/budget.html','5 至 50 注收益对比 '+icon('next',16))+link('lab/time.html','分期验证与 50 注实验 '+icon('next',16))+'</div>')+
- ({research:ongoing,steady:stabilityPage,review94:reviewPage94,compare:comparison,archive})[route]()
+ (['review94','steady','fusion'].includes(route)?'':'<div class="end wrap">'+link('lab/frontier.html#conditional','分奖估计与盈亏 '+icon('next',16))+link('lab/frontier.html','回本和高奖覆盖 '+icon('next',16))+link('lab/budget.html','5 至 50 注收益对比 '+icon('next',16))+link('lab/time.html','分期验证与 50 注实验 '+icon('next',16))+'</div>')+
+ ({research:ongoing,fusion:()=>fusionPage({db,state,busy,btn,comma,pct,badge,headRow,empty,link,money,rules,balls,payout}),steady:stabilityPage,review94:reviewPage94,compare:comparison,archive})[route]()
 }
 function syncInfo(){
  $('sync').disabled=busy
@@ -627,6 +627,7 @@ document.addEventListener('click',e=>{
  if(!item)return
  const [key,arg]=item.dataset.do.split('-')
  switch(key){
+ case 'budget167':case 'period167':return selectFusion(key,arg,render)
  case 'comparelast':
   compareLast=!compareLast;render();document.querySelector('[data-do="comparelast"]')?.focus({preventScroll:true});return
  case 'range166':
