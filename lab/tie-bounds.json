@@ -1,0 +1,60 @@
+{
+  "5": {
+    "base": {
+      "fixedLow": 2995,
+      "fixedHigh": 18652,
+      "fixedTail": 5.193297276644574e-07,
+      "positiveLow": 0.02400369447863936,
+      "positiveHigh": 0.02420369447863936,
+      "noMaxHigh": 0.00015347229282123943
+    },
+    "test": {
+      "fixedLow": 3089,
+      "fixedHigh": 18845,
+      "fixedTail": 6.553265263551682e-07,
+      "positiveLow": 0.025989567636413347,
+      "positiveHigh": 0.026189567636413346,
+      "noMaxHigh": 0.0002033846242388058
+    },
+    "dynamic": {
+      "fixedLow": 3039,
+      "fixedHigh": 18738,
+      "fixedTail": 5.746969082008617e-07,
+      "positiveLow": 0.02618867868407847,
+      "positiveHigh": 0.02638867868407847,
+      "noMaxHigh": 0.0002084871053600472
+    },
+    "oracleNet": -10908.86689326882,
+    "oracle10m": -10908.86689326882,
+    "oracleFixed": -16843.78898240945
+  },
+  "50": {
+    "base": {
+      "fixedLow": 37469,
+      "fixedHigh": 121920,
+      "fixedTail": 3.352002665092221e-41,
+      "positiveLow": 0.045059233874396906,
+      "positiveHigh": 0.07771036373212083,
+      "noMaxHigh": 0.004462495957775592
+    },
+    "test": {
+      "fixedLow": 37249,
+      "fixedHigh": 120906,
+      "fixedTail": 6.547087544002563e-42,
+      "positiveLow": 0.047911200465879475,
+      "positiveHigh": 0.0776869395614971,
+      "noMaxHigh": 0.004962731905447201
+    },
+    "dynamic": {
+      "fixedLow": 37460,
+      "fixedHigh": 121877,
+      "fixedTail": 3.0983753712587037e-41,
+      "positiveLow": 0.04499563718023579,
+      "positiveHigh": 0.07756236396233887,
+      "noMaxHigh": 0.004445235200193506
+    },
+    "oracleNet": -93895.62349674618,
+    "oracle10m": -93344.47711226647,
+    "oracleFixed": -173649.56450496422
+  }
+}

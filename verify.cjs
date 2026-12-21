@@ -63,6 +63,15 @@ async function main(args) {
   run('python3', '-I', 'lab/stable-verify.py')
   run(process.execPath, 'lab/fusion-study.cjs')
   run('python3', '-I', 'lab/fusion-verify.py')
+  run(process.execPath, 'lab/net-review.cjs')
+  run('python3', '-I', 'lab/net-verify.py')
+  run(process.execPath, 'lab/value-study.cjs')
+  run(process.execPath, 'lab/value-prefix.cjs')
+  run('python3', '-I', 'lab/value-verify.py')
+  run(process.execPath, 'lab/tie-study.cjs')
+  run('python3', '-I', 'lab/tie-verify.py')
+  run(process.execPath, 'lab/share-study.cjs')
+  run('python3', '-I', 'lab/share-verify.py')
   console.log('留档、核奖、各版测试与历史复算通过。')
 }
 if (require.main === module) main(process.argv.slice(2)).catch(error => {

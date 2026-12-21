@@ -28,6 +28,24 @@ node verify.cjs
 
 只有浏览器时可打开 [GitHub Codespaces 的项目入口](https://codespaces.new/sinper47/ssq-lab?quickstart=1)，选择恢复或创建环境。使用前查看账户额度。预览工作台可在仓库根目录运行 `python3 -m http.server 8080 --bind 127.0.0.1`。
 
+## V16.11 · 红球共识、分奖估值与择期
+
+[研究结论](lab/share.md) · [预案](lab/share-plan.md) · [分组数据](lab/share-strata.csv) · [全部指标](lab/share-results.json)
+
+红球票组去重、分奖校正和两种择期规则均未达到升级要求。低需求组合开出时，二等单价在 13 段中均高于高需求组，仍不足以支持盈利结论。保留原条件估值基准与正式 V9.4。第 2026147 期原始五注和独立记录未修改。继续跟踪时使用下方 V16.10 的纸面工具。后续优先核实新增派奖的时间、资格和分摊，按绝对盈亏平衡缺口做验证。
+
+## V16.10 · 同分排序与盈利稳定性
+
+[评估报告](lab/tie.md) · [冻结方案](lab/tie-plan.md) · [逐期决策](lab/tie-history.csv) · [独立追踪工具](lab/tie-track.cjs)
+
+50 注新结构对红球同分排序敏感，未达到稳定盈利要求。两档动态规则均未胜出，保留原正式五注。运行 `node lab/tie-track.cjs` 复核以第 2026147 期为首期的纸面观察。仅当有新的待开奖期且未过截止时间时，使用 `node lab/tie-track.cjs --seal` 单独新增一份记录并在开奖前提交。不得补录。该命令不改变线上数据，不自动执行。
+
+## V16.9 · 条件收益、动态参与与新票型
+
+[研究结果及压力测试](lab/value.md) · [冻结约定](lab/value-plan.md) · [首期独立记录](lab/value-forward.json) · [V16.8 复盘](lab/net-review.md)
+
+50 注分散两个红号的历史回放因两次二等奖录得正净额，只有 2/13 段盈利，无法通过转正门槛。严格择期无有效样本。保留正式 V9.4 和五注原结构，50 注仅做免费观察。第 2026147 期已有原型和实验票，运行 `node lab/value-forward.cjs` 核对，勿重写。后续期次需另行在截止前留档，不得补入已开奖期。满 180 份合规事前记录再复核。
+
 ## V16.7 · 动态融合与累计回本
 
 [线上两档对照](https://sinper47.github.io/ssq-lab/#fusion) · [方法与结论](lab/fusion.md) · [逐期明细](lab/fusion-history.csv)。动态五注与 50 注的单期回本期数均增加，13 个历史区间均未实现累计盈利。保留 V9.4 正式五注。
