@@ -28,9 +28,11 @@ node verify.cjs
 
 只有浏览器时可打开 [GitHub Codespaces 的项目入口](https://codespaces.new/sinper47/ssq-lab?quickstart=1)，选择恢复或创建环境。使用前查看账户额度。预览工作台可在仓库根目录运行 `python3 -m http.server 8080 --bind 127.0.0.1`。
 
-## V16.9 · 下一步研究计划
+## V16.9 · 条件收益、动态参与与新票型
 
-按用户选定的 1、2、5 三项执行[条件收益、动态参与和新票型研究计划](lab/plan-169.md)。先做开奖前信息和盈亏平衡缺口表，沿用 [V16.8 复盘](lab/net-review.md) 与[下期模拟留档](lab/net-forward.json)。目前仅完成规划，后续单独冻结实现与验证，正式五注保持不变。
+[研究结果及压力测试](lab/value.md) · [冻结约定](lab/value-plan.md) · [首期独立记录](lab/value-forward.json) · [V16.8 复盘](lab/net-review.md)
+
+50 注分散两个红号的历史回放因两次二等奖录得正净额，只有 2/13 段盈利，无法通过转正门槛。严格择期无有效样本。保留正式 V9.4 和五注原结构，50 注仅做免费观察。第 2026147 期已有原型和实验票，运行 `node lab/value-forward.cjs` 核对，勿重写。后续期次需另行在截止前留档，不得补入已开奖期。满 180 份合规事前记录再复核。
 
 ## V16.7 · 动态融合与累计回本
 
