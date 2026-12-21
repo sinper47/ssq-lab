@@ -28,6 +28,14 @@ node verify.cjs
 
 只有浏览器时可打开 [GitHub Codespaces 的项目入口](https://codespaces.new/sinper47/ssq-lab?quickstart=1)，选择恢复或创建环境。使用前查看账户额度。预览工作台可在仓库根目录运行 `python3 -m http.server 8080 --bind 127.0.0.1`。
 
+## V16.13 · 分奖和净额（研究分支）
+
+[复盘和结论](lab/margin.md) · [冻结规则](lab/margin-plan.md) · [分奖观察](lab/margin-forward.json) · [64 次复跑](lab/margin-robust.json)
+
+主检验的低需求组估计每注比均匀抽样少亏 0.0583 元，模拟税后仍亏 1.0236 元。整组八选一保留 D 全部高奖覆盖，64 次追加回放固定净额均未转正。保留线上 D 和正式 V9.4，不改第 2026147 期任何号码。
+
+在研究分支同步最新 main 的已核验开奖档案后，运行 `node lab/margin-forward.cjs` 查看从 2026147 起的 180 期分奖增量。仅做市场观察，不生成票，缺期不跳过。不要再次执行封存命令。运行 `node verify.cjs` 复核历史算法和两轮检验，另用 `node lab/margin-robust.cjs` 全量复核额外的 64 组随机起点。
+
 ## V16.12 · 固定红球的分蓝检验（研究分支）
 
 [研究报告](lab/repack.md) · [两轮规则](lab/repack-plan.md) · [回放统计](lab/repack-results.json) · [亏损限制](lab/repack-tail.json)

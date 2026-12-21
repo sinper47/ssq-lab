@@ -1,0 +1,16 @@
+{
+  "first": "2026147",
+  "limit": 180,
+  "time": "2026-12-21T14:00:17.549Z",
+  "parent": "fd4b48c8b7c5d571826d8f09580c7d7cc899274a6a564e46cbc0e22c89415b8d",
+  "source": "2026146",
+  "stake": 0,
+  "inputs": "553570a694479c65775631fd920aed0f1471a40fffa5bcb6dff181a94493a623",
+  "files": {
+    "joint-model.cjs": "3da0ca7518e85568b21426fa251ec896728130e68bd5c0458d6389d0ccb2194d",
+    "margin-policy.cjs": "b2c6bc6f7fbfe4636ff21a0c2d5204997e297b37be6ef76325fa887fa10ee688",
+    "margin-forward.cjs": "bb0a4c5f4c5168636e7efe88901c36b64cdf4a883d6c558c0e3b32144dc81f22",
+    "margin-plan.md": "72eadbea9d8237611e106600bb58a0e58253be409caa24297f1a668edc35b650",
+    "margin-study.cjs": "115ca287b43baeb04388edc56a447dfa47aa2f037882e7ae05ecd9be55eef101"
+  }
+}
