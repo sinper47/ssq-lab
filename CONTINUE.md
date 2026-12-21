@@ -28,7 +28,13 @@ node verify.cjs
 
 只有浏览器时可打开 [GitHub Codespaces 的项目入口](https://codespaces.new/sinper47/ssq-lab?quickstart=1)，选择恢复或创建环境。使用前查看账户额度。预览工作台可在仓库根目录运行 `python3 -m http.server 8080 --bind 127.0.0.1`。
 
-## V16.4 · 当前研究
+## V16.5 · V9.4 定版复盘
+
+[首三期逐注复核](https://sinper47.github.io/ssq-lab/#review94) · [算法与验证](lab/v94.md) · [历史明细](lab/v94-history.csv)。正式五注增加独立重算校验，保持已有留档。30 红从 2026147 期起单列 180 期，与正式成绩分开统计。
+
+运行 `node --test v94.test.cjs` 和 `node lab/v94-study.cjs` 复核首四份留档、规则摘要和 2,724 期回放。按 lab/v94-lock.json 跟踪，保留原始首期和规则。
+
+## V16.4 · 分奖估计与盈亏
 
 [分奖估计与盈亏](https://sinper47.github.io/ssq-lab/lab/frontier.html#conditional)展示 1,980 期的历史比较和逐期数据。见 [方法](lab/conditional.md)。候选未接入正式方案。核至 2026146 期时，正式五注未中，D50 中 3 注六等奖共 15 元。2026147 锁定后已核对各组原摘要。后续以核验命令为准。
 

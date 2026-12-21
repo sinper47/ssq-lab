@@ -52,7 +52,8 @@ function update(source,now){
  }
 }
 async function run(){
- const {follow}=require('./monitor.cjs')
+ const {follow,predict}=require('./monitor.cjs')
+ const {finalize94}=require('./records.js')
  const year=+rows.at(-1).code.slice(0,4)
  const load=async url=>{
   const res=await fetch(url,{signal:AbortSignal.timeout(26000)})
@@ -97,7 +98,12 @@ async function run(){
  }
  // All overlaps must agree, including the previous archive. update() rejects gaps.
  update(a,now)
- const tracking=follow(db,rows,new Date(),{feeds,meta,live:true})
+ const tracking=follow(db,rows,new Date(),{feeds,meta,live:true},history=>{
+  const draft=predict(history)
+  // Rebuild and compare before the original archive is signed.
+  const main=finalize94(draft)
+  return {...draft,groups:[main,...draft.groups.slice(1)]}
+ })
  const release13=await require('./lab/release.cjs').safe({...db,tracking},meta,new Date())
  console.log('SSQ-A1',release13.status,release13.active,release13.next)
  // The signed draw ledger remains authoritative if publishing a derived report fails.
