@@ -28,6 +28,10 @@ node verify.cjs
 
 只有浏览器时可打开 [GitHub Codespaces 的项目入口](https://codespaces.new/sinper47/ssq-lab?quickstart=1)，选择恢复或创建环境。使用前查看账户额度。预览工作台可在仓库根目录运行 `python3 -m http.server 8080 --bind 127.0.0.1`。
 
+## V16.9 · 下一步研究计划
+
+按用户选定的 1、2、5 三项执行[条件收益、动态参与和新票型研究计划](lab/plan-169.md)。先做开奖前信息和盈亏平衡缺口表，沿用 [V16.8 复盘](lab/net-review.md) 与[下期模拟留档](lab/net-forward.json)。目前仅完成规划，后续单独冻结实现与验证，正式五注保持不变。
+
 ## V16.7 · 动态融合与累计回本
 
 [线上两档对照](https://sinper47.github.io/ssq-lab/#fusion) · [方法与结论](lab/fusion.md) · [逐期明细](lab/fusion-history.csv)。动态五注与 50 注的单期回本期数均增加，13 个历史区间均未实现累计盈利。保留 V9.4 正式五注。
