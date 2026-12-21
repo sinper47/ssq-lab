@@ -107,13 +107,18 @@ async function run(){
  const release13=await require('./lab/release.cjs').safe({...db,tracking},meta,new Date())
  console.log('SSQ-A1',release13.status,release13.active,release13.next)
  // The signed draw ledger remains authoritative if publishing a derived report fails.
- let forward=null
+ let forward=null,performance=db.performance??[]
  if(release13.joint){
   const S=require('./records.js'),snapshot={...db,tracking,release13}
   try{
    const locks=['study.js','c2.js'].map(file=>JSON.parse(fs.readFileSync('lab/'+file,'utf8').split('=')[1]).lock)
    forward=S.paired(snapshot,await S.verify(snapshot,...locks))
    console.log('J3 / R1',forward)
+   try{
+    performance=require('./lab/performance-publish.cjs').update(snapshot,new Date().toISOString())
+   }catch(error){
+    console.warn('::warning::绩优研究留档未更新，保留原档。',error.message)
+   }
    if(process.env.GITHUB_STEP_SUMMARY){
     const f=forward
     const table=f.sides.map(t=>[t.name,t.hit,t.five,t.first,t.second,t.amount??'待核实'].join(' | ')).join('\n')
@@ -131,7 +136,7 @@ async function run(){
  const {draws,entries,frozen}=db
  console.log('Sync',tracking.summary,'S8.1',report)
  const json=JSON.stringify
- fs.writeFileSync('cloud.json','{\n"stability":'+json(report)+',\n"tracking":{\n'+Object.entries(tracking).map(([k,v])=>json(k)+':'+json(v)).join(',\n')+'\n},\n"draws":'+json(draws)+',\n"frozen":'+json(frozen)+',\n"entries":'+json(entries)+',\n"forward":'+json(forward)+',\n"release13":'+json(release13)+'\n}\n')
+ fs.writeFileSync('cloud.json','{\n"stability":'+json(report)+',\n"tracking":{\n'+Object.entries(tracking).map(([k,v])=>json(k)+':'+json(v)).join(',\n')+'\n},\n"draws":'+json(draws)+',\n"frozen":'+json(frozen)+',\n"entries":'+json(entries)+',\n"forward":'+json(forward)+',\n"release13":'+json(release13)+(performance.length?',\n"performance":'+json(performance):'')+'\n}\n')
 }
 if(require.main===module)Promise.resolve().then(run).catch(e=>{console.error(e);process.exitCode=1})
 const names=['均匀基准','长期贝叶斯','窗口20','窗口60','窗口120','窗口240','指数15','指数60','指数120','遗漏假设','条件转移','冷号60','固定融合','动态融合','动态融合+收缩','在线择优'];

@@ -23,7 +23,7 @@ const paths={
 }
 const icon=(name,size=18)=>'<svg width="'+size+'" height="'+size+'" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[name]+'"/></svg>'
 const nav=[['pick','工作台','home'],['history','开奖记录','history'],['check','号码核验','check'],['research','研究中心','research']]
-const tabs=[['research','正式跟踪'],['fusion','融合与风险'],['steady','稳定性'],['review94','V9.4 复盘'],['compare','历史对比'],['archive','工具与档案']]
+const tabs=[['research','正式跟踪'],['performance','绩优策略'],['fusion','融合与风险'],['steady','稳定性'],['review94','V9.4 复盘'],['compare','历史对比'],['archive','工具与档案']]
 const escapeHTML=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const comma=n=>n.toLocaleString('zh-CN'),pct=(a,n)=>n?(a*100/n).toFixed(2)+'%':'—'
 const btn=(action,text,cls='link',attr='')=>'<button type="button" class="'+cls+'" data-do="'+action+'" '+attr+'>'+text+'</button>'
@@ -101,20 +101,95 @@ function balls(q,cls='',draw,prior){
  }).join('')+'</div>'
 }
 const empty=msg=>'<div class="empty">'+msg+'</div>'
+let performanceTrack=null,useD=true,perfBudget=5
+const currentD=()=>performanceTrack?.pending
+const firstPick=()=>useD&&currentD()?currentD().tickets[5]:state?.current?.tickets
+const switcher=(key,values,selected,label)=>'<div class="seg" role="group" aria-label="'+label+'">'+
+ values.map(([v,t])=>btn(key+'-'+v,t,'','aria-pressed="'+(v===selected)+'"')).join('')+'</div>'
+function modeBar(){
+ if(!currentD())return ''
+ return '<div class="strategy-mode spread">'+switcher('portfolio',[['d','绩优研究 D'],['live','正式 '+state.r.active]],useD?'d':'live','五注方案')+
+ link('#performance','策略对比'+icon('next',14))+'</div>'
+}
+function dReceipt(){
+ const d=currentD()
+ if(!d)return
+ modal('第 '+d.target+' 期 · 绩优研究 D','<dl>'+[
+  ['策略','五组等权 · 五注 2 + 2 + 1'],['依据','本轮四组五注中固定奖净额第一'],['使用数据','截至 '+d.source+' 期'],
+  ['研究留档',bj(d.time)+'（北京）'],['预计开奖',d.expected+' '+day(d.expected)],['核验','已逐注复算，与原档一致']
+ ].map(([k,v])=>'<dt>'+k+'</dt><dd>'+v+'</dd>').join('')+'</dl>'+
+ '<p class="hint">仅作纸面比较。固定奖仍未回本，正式 '+state.r.active+' 的号码与成绩独立保留。</p>'+
+ '<div class="end wrap">'+link('#performance','查看完整对比')+btn('dfile-5',icon('save',16)+'下载研究五注','primary')+'</div>')
+}
+function dFile(n){
+ const d=currentD()
+ if(d&&[5,50].includes(n))save('SSQ-D-'+d.target+'-'+n+'.json',JSON.stringify({
+  strategy:'D',mode:'独立纸面研究',target:d.target,source:d.source,time:d.time,expected:d.expected,
+  count:n,tickets:d.tickets[n],parent:d.record.parent
+ },null,2),'application/json')
+}
+function performancePage(){
+ if(typeof PerformanceData==='undefined')return empty('研究资料未载入，请刷新页面。')
+ const n=perfBudget,ref=n===5?'V9.4':'D50',v=PerformanceData.arms[n],{prob,shuffle}=v
+ const names={reference:ref,D:'D 等权',U:'U 去重',S:'S 分奖'}
+ const selected=v.rows.find(x=>x.id==='D'),num=x=>(x>0?'+':'')+comma(x)
+ const board=performanceTrack,live=board?.pending
+ const title=n===5?'五注 · 两对一单蓝':'50 注 · 分散两红'
+ const table=(cols,rows)=>'<div class="scroll"><table>'+headRow(cols)+'<tbody>'+rows.map(([id,...cells])=>
+  '<tr'+(id==='D'?' class="current"':'')+'><td>'+id.replace(/^D$/,names.D)+'</td>'+cells.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+ const metrics=items=>'<div class="perf-metrics">'+items.map(([k,x])=>'<div><span>'+k+'</span><strong>'+x+'</strong></div>').join('')+'</div>'
+ const rowName=t=>t.id==='D'?'D':names[t.id]
+ const selector=switcher('perfsize',[[5,'五注'],[50,'50 注']],n,'模拟注数')
+ let forecast=empty(busy?'正在核验研究留档…':'研究留档未通过核验，暂停展示号码。')
+ if(board){
+  forecast=live?'<div class="spread wrap"><h3>第 '+live.target+' 期 · '+title+'</h3>'+badge(icon('lock',13)+'已核验','green')+'</div>'+
+   '<p>截至 '+live.source+' 期，'+bj(live.time)+' 研究留档 · 模拟票面 '+n*2+' 元</p>'+
+   '<ol class="perf-list'+(n===50?' long':'')+'">'+live.tickets[n].map((t,i)=>'<li><span>'+pad(i+1)+'</span>'+balls(t,'mini')+'</li>').join('')+'</ol>'+
+   '<div class="spread wrap perf-actions"><span>独立观察，不计入正式成绩</span>'+btn('dfile-'+n,icon('save',15)+'下载 '+n+' 注','secondary')+'</div>':
+   '<p>当前没有待开奖的 D 留档。未封存的期次不补录。</p>'
+  const a=board.settled,amount=SSQ.balance(a.map(x=>x.results[n]))
+  forecast+='<div class="perf-follow"><div class="spread wrap"><h3>事前跟踪 · 已结算 '+a.length+' / 180 期</h3>'+
+   '<span>漏期 '+board.missing.length+' · 奖金待核 '+board.unpriced.length+'</span></div>'+
+   (a.length?bill(amount,'累计常规奖金')+'<details><summary>逐期核奖</summary>'+a.slice().reverse().map(x=>
+    '<details><summary>第 '+x.target+' 期 · '+(x.results[n].labels.join('、')||'未中')+' · '+money(x.results[n].amount)+'</summary>'+results(x.tickets[n],x.draw)+'</details>').join('')+'</details>':
+    '<p>尚无已结算样本。下方历史回放单独统计。</p>')+
+   (board.unpriced.length?'<p>奖金待核期号 '+board.unpriced.join('、')+'</p>':'')+'</div>'
+ }
+ const base='https://github.com/sinper47/ssq-lab/blob/main/lab/'
+ return '<section class="panel perf"><div class="spread wrap"><div class="flex"><h2>绩优策略 D</h2>'+badge('纸面研究')+'</div>'+selector+'</div>'+
+  '<p>五组模型等权排序。同预算下按剔除一、二等奖后的净额排名，D 在 V16.11 四组中居首，仍有亏损。</p>'+
+  metrics([['单期理论回本率',pct(prob.paid,17721088)],['单期理论盈利率',pct(prob.profit,17721088)],['单期四等及以上',pct(prob.top4,17721088)]])+
+  '<p>按常规奖计算，17,721,088 种等可能的开奖结果中，本组覆盖一等奖 '+prob.first+' 种、二等奖 '+prob.second+' 种。相同注数下，调整排序不能增加互异六红组合的覆盖数。</p>'+
+  forecast+'</section>'+
+  '<section class="panel perf"><div class="spread wrap"><h2>同预算回放 · 2,340 期</h2><span>2011070 至 2026144</span></div>'+
+  '<p>每期 '+n+' 注，累计票面 '+money(selected.cost)+'。固定奖净额含三至六等奖和福运奖，扣除全部票款。金额单位为元。</p>'+
+  table(['方案','固定奖净额','全奖净额','模拟税后','盈利段数'],v.rows.map(t=>[rowName(t),num(t.fixedNet),num(t.net),num(t.after),t.won+' / 13']))+
+  '<div class="perf-caution">'+(n===50?'D 的历史盈利来自两次二等奖。扣除这两笔奖金后净额为 '+num(selected.fixedNet)+' 元。V16.9 另测的等权原型固定奖净额为 '+num(v.originalNet)+' 元，比本组少亏 '+comma(v.originalNet-selected.fixedNet)+' 元。':'五注四组的累计净额均为负。')+
+  '同分重排 '+comma(shuffle.paths)+' 轮，D 有 '+shuffle.positive+' 轮盈利。每轮去掉最高一期返还后仅 '+shuffle.withoutMax+' 轮盈利。重排频率不能当作未来胜率。</div>'+
+  '<h3>常规奖表现 · 按期统计</h3>'+
+  table(['方案','中奖','回本','盈利','至少五红','一等','二等'],v.rows.map(t=>[rowName(t),t.hit,t.paid,t.profit,t.five,t.first,t.second]))+
+  '<p>回本含持平，盈利须超过票款。理论概率假设开奖独立均匀。U 合并重复红球组，S 在同分组合中优先选择估计分奖较高的一组。</p>'+
+  '<details><summary>为何保留等权方案</summary><p>2,340 期中有 '+comma(PerformanceData.unique[2])+' 期仅有两组不同红球。U 的完整六红得分只有 '+PerformanceData.redWins+' 段超过均匀基准。新分奖模型只在 '+PerformanceData.shareWins+' 段降低误差。两种择期模拟都亏损。</p>'+
+  '<p>低需求组开出时的二等奖均额为 '+money(Math.round(PerformanceData.bins.low.b))+'，高需求组为 '+money(Math.round(PerformanceData.bins.high.b))+'。金额差异不能证明中奖机会增加。</p></details>'+
+  '<div class="shortcuts">'+[['net-review','V16.8 净额'],['value','V16.9 票型'],['tie','V16.10 稳定性'],['share','V16.11 分奖']].map(([file,title])=>link(base+file+'.md',title,'secondary')).join('')+
+  link('lab/share-decisions.csv','逐期 CSV','secondary')+'</div></section>'
+}
 function locked(){
  const x=state?.current
  if(!x)return '<section class="panel pending"><h1>本期五注</h1>'+empty((!db&&busy?'正在读取开奖前留档…':!state?'暂时无法核验正式留档。':state.r.status+'，暂无可展示的正式五注。')+'<br>'+btn('sync','重新同步 '+icon('sync',15)))+'</section>'
  let matched=null
- try{matched=continuity(x)}catch{ /* optional comparison never hides a verified formal set */ }
+ const d=useD&&currentD(),tickets=d?d.tickets[5]:x.tickets
+ try{if(!d)matched=continuity(x)}catch{ /* optional comparison never hides a verified formal set */ }
  const snapshot=saved||isOld(db.tracking.summary.checkedAt)
  const expired=Date.now()>=Date.parse(x.expected+'T21:00:00+08:00')
- return '<section class="panel pick"><div class="spread pick-head"><div><div class="flex"><h1>'+(snapshot?'留档五注':'本期五注')+'</h1>'+badge(icon('lock',13)+(expired?'待核奖':'已锁定'),'green')+'</div><p class="issue">第 <b>'+x.target+'</b> 期 <i></i> '+shortDate(x.expected)+' '+day(x.expected)+(expired?' 等待开奖同步':' 预计开奖')+'</p></div>'+
+ return '<section class="panel pick">'+modeBar()+'<div class="spread pick-head"><div><div class="flex"><h1>'+(d?(snapshot?'研究快照':'绩优五注'):(snapshot?'正式快照':'正式五注'))+'</h1>'+badge(icon('lock',13)+(expired?'待核奖':'已锁定'),'green')+'</div><p class="issue">第 <b>'+x.target+'</b> 期 <i></i> '+shortDate(x.expected)+' '+day(x.expected)+(expired?' 等待开奖同步':' 预计开奖')+'</p></div>'+
  btn('copy-all',icon('copy',17)+'复制五注','primary')+'</div>'+
+ (d?'<div class="matchbar spread wrap"><span>等权 D · 纸面观察</span><span>固定奖居首，仍亏损</span></div>':'')+
  (matched?'<div class="matchbar spread wrap"><span>'+(compareLast?'外圈标出新增号码':'相比上期 · 换 '+matched.red+' 红 / '+matched.blue+' 蓝')+'</span>'+
   btn('comparelast',compareLast?'关闭对照':'对照上期','link','aria-pressed="'+compareLast+'"')+'</div>':'')+
  '<ol class="tickets">'+
- x.tickets.map((q,i)=>'<li><span class="idx">'+pad(i+1)+'</span>'+balls(q,'',null,compareLast&&matched?{red:matched.previous[i],blues:matched.blues}:null)+tool('copy-'+i,'copy','复制第 '+(i+1)+' 注')+'</li>').join('')+
- '</ol><div class="spread seal"><span>'+icon('shield',17)+'<span>正式方案 · '+textTime(x.time)+' 锁定</span></span>'+btn('seal','留档详情'+icon('next',15))+'</div></section>'
+ tickets.map((q,i)=>'<li><span class="idx">'+pad(i+1)+'</span>'+balls(q,'',null,compareLast&&matched?{red:matched.previous[i],blues:matched.blues}:null)+tool('copy-'+i,'copy','复制第 '+(i+1)+' 注')+'</li>').join('')+
+ '</ol><div class="spread seal"><span>'+icon('shield',17)+'<span>'+(d?'研究方案 · '+textTime(d.time):'正式方案 · '+textTime(x.time))+' 锁定</span></span>'+btn(d?'dreceipt':'seal','留档详情'+icon('next',15))+'</div></section>'
 }
 function summary(tickets,d){
  const wins=tickets.map(q=>score(q,d)).filter(x=>x.level).sort((a,b)=>a.level-b.level)
@@ -124,7 +199,7 @@ function latest(){
  const d=rows[0]
  if(!d||!db&&busy)return '<section class="panel result"><h2>最新开奖</h2>'+empty('等待开奖数据')+'</section>'
  const pre=state?.checked.get(d.code)
- const note=pre?awardText(d)+' · '+payout(awardFor(d)):pendingLabel()
+ const note=pre?'正式 · '+awardText(d)+' · '+payout(awardFor(d)):pendingLabel()
  return '<section class="panel result"><h2>'+(db&&!saved?'最新开奖':'历史开奖')+'</h2><p>'+meta(d.code,d.date)+'</p>'+balls(d,'white')+
  '<div class="spread result-foot"><span>'+icon('trophy',17)+note+'</span>'+btn('detail-'+d.code,(pre?'查看复盘':'开奖详情')+icon('next',15))+'</div></section>'
 }
@@ -188,7 +263,7 @@ function table(list){
 }
 function home(){
  return '<div class="dashboard">'+locked()+'<div class="rail">'+latest()+'<section class="panel chart" id="chart">'+chart()+'</section></div></div>'+
- '<div class="end wrap">'+link('#fusion','动态融合与累计回本 '+icon('next',16))+link('#steady','换号与收益 '+icon('next',16))+link('#review94','V9.4 定版复盘 '+icon('next',16))+link('lab/frontier.html#conditional','分奖估计与盈亏 '+icon('next',16))+link('lab/frontier.html#profit','五注与 50 注净收益跟踪 '+icon('next',16))+'</div>'+
+ '<div class="end wrap">'+link('#performance','绩优策略与 50 注 '+icon('next',16))+link('#fusion','动态融合与累计回本 '+icon('next',16))+link('#steady','换号与收益 '+icon('next',16))+link('#review94','V9.4 定版复盘 '+icon('next',16))+link('lab/frontier.html#conditional','分奖估计与盈亏 '+icon('next',16))+link('lab/frontier.html#profit','五注与 50 注净收益跟踪 '+icon('next',16))+'</div>'+
  '<section class="panel recent"><div class="spread"><h2>近期开奖</h2>'+link('#history','全部记录'+icon('next',16))+'</div>'+
  (rows.length?table(rows.slice(0,5)):empty('正在加载开奖数据…'))+'</section>'
 }
@@ -551,8 +626,8 @@ function archive(){
 }
 function research(){
  return '<div class="page-title"><h1>研究中心</h1><a href="lab/paper.html" class="secondary">论文与评论</a></div><nav class="tabs" aria-label="研究内容">'+tabs.map(([v,t])=>'<a href="#'+v+'" '+(v===route?'aria-current="page"':'')+'>'+t+'</a>').join('')+'</nav>'+
- (['review94','steady','fusion'].includes(route)?'':'<div class="end wrap">'+link('lab/frontier.html#conditional','分奖估计与盈亏 '+icon('next',16))+link('lab/frontier.html','回本和高奖覆盖 '+icon('next',16))+link('lab/budget.html','5 至 50 注收益对比 '+icon('next',16))+link('lab/time.html','分期验证与 50 注实验 '+icon('next',16))+'</div>')+
- ({research:ongoing,fusion:()=>fusionPage({db,state,busy,btn,comma,pct,badge,headRow,empty,link,money,rules,balls,payout}),steady:stabilityPage,review94:reviewPage94,compare:comparison,archive})[route]()
+ (['review94','steady','fusion','performance'].includes(route)?'':'<div class="end wrap">'+link('lab/frontier.html#conditional','分奖估计与盈亏 '+icon('next',16))+link('lab/frontier.html','回本和高奖覆盖 '+icon('next',16))+link('lab/budget.html','5 至 50 注收益对比 '+icon('next',16))+link('lab/time.html','分期验证与 50 注实验 '+icon('next',16))+'</div>')+
+ ({research:ongoing,performance:performancePage,fusion:()=>fusionPage({db,state,busy,btn,comma,pct,badge,headRow,empty,link,money,rules,balls,payout}),steady:stabilityPage,review94:reviewPage94,compare:comparison,archive})[route]()
 }
 function syncInfo(){
  $('sync').disabled=busy
@@ -611,7 +686,7 @@ function save(file,body,type){
  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
 async function copy(i){
- const q=state?.current?.tickets
+ const q=firstPick()
  if(!q)return
  const text=plain(i==='all'?q:[q[+i]])
  try{await navigator.clipboard.writeText(text);toast(i==='all'?'已复制全部五注':'已复制第 '+(+i+1)+' 注')}
@@ -627,6 +702,12 @@ document.addEventListener('click',e=>{
  if(!item)return
  const [key,arg]=item.dataset.do.split('-')
  switch(key){
+ case 'portfolio':
+  useD=arg==='d';compareLast=false;render();document.querySelector('[data-do="portfolio-'+arg+'"]')?.focus({preventScroll:true});return
+ case 'perfsize':
+  if([5,50].includes(+arg)){perfBudget=+arg;render();document.querySelector('[data-do="perfsize-'+arg+'"]')?.focus({preventScroll:true})}return
+ case 'dfile':return dFile(+arg)
+ case 'dreceipt':return dReceipt()
  case 'budget167':case 'period167':return selectFusion(key,arg,render)
  case 'comparelast':
   compareLast=!compareLast;render();document.querySelector('[data-do="comparelast"]')?.focus({preventScroll:true});return
@@ -711,6 +792,9 @@ async function apply(newDB,local=false){
  if(!list.length||!Number.isFinite(Date.parse(newDB.tracking?.summary?.checkedAt)))throw Error()
  let next=null
  try{next=await SSQ.verify(newDB,LAB14.lock,C2.lock)}catch{}
+ let board=null
+ if(next)try{board=await PerformanceBoard.verify(newDB,next,SSQ,Fusion,PerformanceData)}catch{}
+ performanceTrack=board
  rows=SSQ.merge(recent.length?earlier:[],recent,list)
  cloudRows=list;state=next;db=newDB;saved=local;awards=new WeakMap()
  err=next?'':'正式留档尚未通过核验，暂不展示五注。'

@@ -74,15 +74,28 @@ function summary(data,records){
  return {start:records[0].target,limit:180,locked:records.length,settled,pending,missing,unpriced,actualStake:0,
   state:settled===180?'到达纸面复核节点':'仅观察常规奖',results}
 }
-async function main(){
- const args=process.argv.slice(2)
- assert.ok(!args.length||args.length===1&&args[0]==='--seal')
- await require('../verify.cjs').audit(db)
+function load(data){
+ const prior=data.performance??[]
+ assert.ok(Array.isArray(prior))
  const files=fs.existsSync(dir)?fs.readdirSync(dir).filter(f=>f.endsWith('.json')).sort().map(name=>{
   const row=JSON.parse(fs.readFileSync(dir+'/'+name,'utf8'))
   assert.equal(name,row.target+'.json')
   return row
  }):[]
+ const byCode=new Map(prior.map(t=>[t.target,t]))
+ assert.equal(byCode.size,prior.length)
+ assert.ok(prior.every((t,i)=>!i||t.target>prior[i-1].target))
+ for(const row of files){
+  if(byCode.has(row.target))assert.deepEqual(byCode.get(row.target),row)
+  else byCode.set(row.target,row)
+ }
+ return [...byCode.values()].sort((a,b)=>a.target.localeCompare(b.target))
+}
+async function main(){
+ const args=process.argv.slice(2)
+ assert.ok(!args.length||args.length===1&&args[0]==='--seal')
+ await require('../verify.cjs').audit(db)
+ const files=load(db)
  const records=check(db,first.read(),files)
  if(args.length){
   const next=append(db,records,new Date().toISOString())
@@ -93,4 +106,4 @@ async function main(){
  console.log(JSON.stringify(summary(db,records),null,2))
 }
 if(require.main===module)main().catch(e=>{console.error(e.message);process.exitCode=1})
-module.exports={check,append,summary}
+module.exports={check,append,summary,load}

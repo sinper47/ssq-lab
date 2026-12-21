@@ -28,6 +28,14 @@ node verify.cjs
 
 只有浏览器时可打开 [GitHub Codespaces 的项目入口](https://codespaces.new/sinper47/ssq-lab?quickstart=1)，选择恢复或创建环境。使用前查看账户额度。预览工作台可在仓库根目录运行 `python3 -m http.server 8080 --bind 127.0.0.1`。
 
+## V16.11 · 首页与第 2026147 期
+
+[首页五注](https://sinper47.github.io/ssq-lab/?v=16.11#pick) · [绩优策略与 50 注](https://sinper47.github.io/ssq-lab/?v=16.11#performance) · [第 2026147 期研究原档](lab/value-forward.json)
+
+首页默认显示独立研究 D，可切换正式 V9.4。采用 V16.11 同注数四组中扣除一、二等奖后净额最高的方案。五注用原型，50 注用分散两红的实验票。两档固定奖都未回本，50 注全奖历史盈利依赖两次二等奖。V16.9 另测的 50 注原型固定奖净额更高。研究展示不构成正式换版，按原规则满 180 期再评估。
+
+运行 `node lab/performance-publish.cjs` 只读核对页面数据，运行 `node lab/tie-track.cjs` 核对事前留档。首期沿用原档，从下一期起 `sync.cjs` 在正式留档核验后，自动将新的研究记录追加到 `cloud.json` 的 `performance` 字段。仅限开奖日北京时间 19:55 前，不补录，不覆盖。当前期独立留档缺失或核验失败时，首页只显示核验通过的正式五注。
+
 ## V16.11 · 红球共识、分奖估值与择期
 
 [研究结论](lab/share.md) · [预案](lab/share-plan.md) · [分组数据](lab/share-strata.csv) · [全部指标](lab/share-results.json)
@@ -38,7 +46,7 @@ node verify.cjs
 
 [评估报告](lab/tie.md) · [冻结方案](lab/tie-plan.md) · [逐期决策](lab/tie-history.csv) · [独立追踪工具](lab/tie-track.cjs)
 
-50 注新结构对红球同分排序敏感，未达到稳定盈利要求。两档动态规则均未胜出，保留原正式五注。运行 `node lab/tie-track.cjs` 复核以第 2026147 期为首期的纸面观察。仅当有新的待开奖期且未过截止时间时，使用 `node lab/tie-track.cjs --seal` 单独新增一份记录并在开奖前提交。不得补录。该命令不改变线上数据，不自动执行。
+50 注新结构对红球同分排序敏感，未达到稳定盈利要求。两档动态规则均未胜出，保留原正式五注。运行 `node lab/tie-track.cjs` 复核以第 2026147 期为首期的纸面观察。V16.11 已接入自动留档，无需另行执行 `--seal`。
 
 ## V16.9 · 条件收益、动态参与与新票型
 
