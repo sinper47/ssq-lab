@@ -28,6 +28,12 @@ node verify.cjs
 
 只有浏览器时可打开 [GitHub Codespaces 的项目入口](https://codespaces.new/sinper47/ssq-lab?quickstart=1)，选择恢复或创建环境。使用前查看账户额度。预览工作台可在仓库根目录运行 `python3 -m http.server 8080 --bind 127.0.0.1`。
 
+## V16.11 · 红球共识、分奖估值与择期
+
+[研究结论](lab/share.md) · [预案](lab/share-plan.md) · [分组数据](lab/share-strata.csv) · [全部指标](lab/share-results.json)
+
+红球票组去重、分奖校正和两种择期规则均未达到升级要求。低需求组合开出时，二等单价在 13 段中均高于高需求组，仍不足以支持盈利结论。保留原条件估值基准与正式 V9.4。第 2026147 期原始五注和独立记录未修改。继续跟踪时使用下方 V16.10 的纸面工具。后续优先核实新增派奖的时间、资格和分摊，按绝对盈亏平衡缺口做验证。
+
 ## V16.10 · 同分排序与盈利稳定性
 
 [评估报告](lab/tie.md) · [冻结方案](lab/tie-plan.md) · [逐期决策](lab/tie-history.csv) · [独立追踪工具](lab/tie-track.cjs)
