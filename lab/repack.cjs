@@ -88,7 +88,7 @@ function assign(q,groups,keep){
 }
 // A tie can occur only on the heavy blue, with no four-red ticket and
 // no three-red ticket in its group. Count the two sets of three-red hits.
-function histogram(q,groups,mixed){
+function histogram(q,groups,mixed,onClean){
  const tables=[new Map(),new Map()],loss=mixed.map(()=>0)
  const masks=groups.flatMap(side=>side.map(i=>Uint8Array.from({length:34},(_,v)=>+q[i].red.includes(v))))
  let clean=0
@@ -101,18 +101,20 @@ function histogram(q,groups,mixed){
    if(n===3){if(i<26)u|=1<<i;else v|=1<<(i-26)}
   }
   clean++
+  if(onClean)onClean(u,v,groups)
   tables[0].set(u,(tables[0].get(u)||0)+1)
   tables[1].set(v,(tables[1].get(v)||0)+1)
   for(let j=0;j<mixed.length;j++)if(!(mixed[j][0]&u)&&!(mixed[j][1]&v))loss[j]++
  }
  return {tables,loss,clean}
 }
-function search(q=Q.shapes(50).two){
+function search(q=Q.shapes(50).two,{onClean,onGroup}={}){
  const groups=sides(q),mixed=mixedSets(q,groups)
- const {tables,loss,clean}=histogram(q,groups,mixed)
+ const {tables,loss,clean}=histogram(q,groups,mixed,onClean)
  let best=Infinity,worst=0,winners=0,keep=null
  const counts=[0,0,mixed.length],ranges=[]
  function consider(ties,indices){
+  if(onGroup)onGroup(ties,indices)
   worst=Math.max(worst,ties)
   if(ties>best)return
   const rows=indices().sort((a,b)=>a-b)
