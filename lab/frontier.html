@@ -5,19 +5,20 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>回本与高奖覆盖 · 双色球研究台</title>
 <link rel="icon" href="../mark.svg">
-<link rel="stylesheet" href="time.css?v=16.3">
-<link rel="stylesheet" href="frontier.css?v=16.3">
+<link rel="stylesheet" href="time.css?v=16.4">
+<link rel="stylesheet" href="frontier.css?v=16.4">
 <script>try{if(localStorage.getItem('ssq-theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
-<script defer src="budget-math.js?v=16.3"></script>
-<script defer src="frontier-results.js?v=16.3"></script>
-<script defer src="../records.js?v=16.3"></script>
-<script defer src="profit-policy.js?v=16.3"></script>
-<script defer src="profit-results.js?v=16.3"></script>
-<script defer src="frontier.js?v=16.3"></script>
+<script defer src="budget-math.js?v=16.4"></script>
+<script defer src="frontier-results.js?v=16.4"></script>
+<script defer src="../records.js?v=16.4"></script>
+<script defer src="profit-policy.js?v=16.4"></script>
+<script defer src="profit-results.js?v=16.4"></script>
+<script defer src="conditional-results.js?v=16.4"></script>
+<script defer src="frontier.js?v=16.4"></script>
 </head>
 <body>
 <header><div class="wrap top">
-<a class="brand" href="../#pick"><img src="../mark.svg" alt="" width="32" height="32">双色球研究台 <b>V16.3</b></a>
+<a class="brand" href="../#pick"><img src="../mark.svg" alt="" width="32" height="32">双色球研究台 <b>V16.4</b></a>
 <nav><a href="budget.html">收益对比</a><a href="../#research">正式跟踪</a><a href="time.html#freeze">独立留档</a></nav>
 </div></header>
 <main class="wrap">
@@ -25,7 +26,7 @@
 <p class="eyebrow">单期概率　/　常规奖　/　税前模拟</p>
 <h1>5 至 50 注，能每期回本吗？</h1>
 <p>这个范围内没有能保证回本的注数。五注最多能保证返还 0 元，50 注最多能保证返还 15 元。每注 2 元。</p>
-<nav class="anchors"><a href="#profit">净收益跟踪</a><a href="#cover">回本与盈利</a><a href="#high">高奖概率</a><a href="#replay">历史验证</a><a href="#long">平均回本</a><a href="#why">推导与假设</a></nav>
+<nav class="anchors"><a href="#profit">净收益跟踪</a><a href="#conditional">分奖估计与盈亏</a><a href="#cover">回本与盈利</a><a href="#high">高奖概率</a><a href="#replay">历史验证</a><a href="#long">平均回本</a><a href="#why">推导与假设</a></nav>
 </div>
 <noscript>请启用 JavaScript 读取模拟数据。</noscript>
 <section id="cover">
@@ -60,6 +61,25 @@
 <a href="profit-lock.json" download>下载模拟留档</a>　<a href="https://github.com/sinper47/ssq-lab/blob/main/lab/profit-policy.js">查看固定规则</a>
 </details>
 </section>
+<section id="conditional">
+<div class="head"><h2>分奖估计与盈亏</h2><span class="badge">历史回放 · 1,980 期</span></div>
+<p>用过去 360 期的数据估计某组六红开出时，二等奖每注能分到多少钱。新方法考虑预计同中注数和特别规定，保留票组的高奖覆盖。</p>
+<div class="metrics">
+<div class="metric"><span>相比原分组法</span><b>误差降低 5.01%</b><small>平均绝对误差</small></div>
+<div class="metric"><span>五注累计差额</span><b>少亏 275 元</b><small>相比固定配注</small></div>
+<div class="metric"><span>50 注累计差额</span><b class="minus">多亏 6,770 元</b><small>相比固定配注</small></div>
+</div>
+<p class="hint">估计误差下降，两个预算的累计净额仍为负。一、二等奖均未命中，收支差异来自低等级奖。正式五注保持 V9.4。</p>
+<div id="conditionalNet"></div>
+<p class="fine">2013123 至 2026144 期，单位为元。净额含福运奖，扣除票面和模拟税款。各组各期奖金均未超过 1 万元。只比较历史结果，未纳入 180 期独立跟踪。</p>
+<details><summary>核对估计误差、回本与高奖期数</summary>
+<h3>二等奖单注金额 · 平均绝对误差（元）</h3>
+<div id="conditionalError"></div>
+<p class="fine">误差越小，金额估计越接近公告值。最近 360 期与特别规定期均为全段子样本。</p>
+<h3>常规奖 · 期数</h3>
+<div id="conditionalTiers"></div></details>
+<nav class="anchors"><a href="conditional.csv" download>下载 1,980 期 CSV ↓</a><a href="https://github.com/sinper47/ssq-lab/blob/main/lab/conditional.md">方法与复算</a><a href="time.html#freeze">D50 独立结算</a></nav>
+</section>
 <section id="high">
 <div class="head"><h2>高等级奖的覆盖</h2><span class="badge" id="highSize"></span></div>
 <p id="gain"></p><div id="highTable"></div>
@@ -69,7 +89,7 @@
 <div class="head"><h2>2,340 期历史回放</h2><button id="csv">下载 46 档 CSV ↓</button></div>
 <p id="history"></p><div id="actual"></div>
 <details><summary>核对一至六等奖、同注至少五红</summary><div id="tiers"></div></details>
-<p class="fine">2011070 至 2026144，固定规则按期号置换号码。每期每个方案独立统计。临时派奖和福运奖不计入。新方案没有开奖前成绩，正式 V9.4 五注与 D50 留档保持原样。</p>
+<p class="fine">2011070 至 2026144，固定规则按期号置换号码。每期每个方案独立统计。临时派奖和福运奖不计入。开奖前留档另见<a href="#profit">独立模拟</a>和<a href="time.html#freeze">D50 结算</a>。</p>
 </section>
 <section id="long">
 <h2>长期平均回本需要多高的奖金？</h2>
@@ -86,7 +106,7 @@
 <p>固定一个开奖号码蓝球，若有 k 注中蓝，先计每注 5 元。离回本还差 d 个 5 元时，先把至少五红及四红中蓝的结果计入。剩余只有三红中蓝能补一个单位，四红不中蓝能补两个单位。按缺口封顶后，把可补单位数除以 d，得到额外回本结果数上界。再用动态规划求 16 个蓝球在总注数约束下的最大上界。</p>
 <p>五注取五组互不相交的六红。其余档位使用模 31 的循环差集和反向差集，同蓝两注至多共一红，异蓝两注至多共两红。各注四等奖及以上的中奖结果不重叠，单注覆盖 7,873 种，组合覆盖可直接相加。</p>
 </details>
-<nav class="anchors"><a href="#profit">净收益跟踪</a><a href="#cover">回到比较 ↑</a><a href="https://github.com/sinper47/ssq-lab/blob/main/lab/frontier.md">研究报告</a><a href="budget.html">V16.2 实验</a></nav>
+<nav class="anchors"><a href="#profit">净收益跟踪</a><a href="#conditional">分奖估计与盈亏</a><a href="#cover">回到比较 ↑</a><a href="https://github.com/sinper47/ssq-lab/blob/main/lab/frontier.md">研究报告</a><a href="budget.html">V16.2 实验</a></nav>
 </section>
 </main>
 </body>
