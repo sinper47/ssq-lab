@@ -31,8 +31,9 @@ function candidate(n,labels,crowd,rand,save=false){
  }
  return {value:Math.round(total/n*1e8),tie:rand(2**32),reds}
 }
-function choose(code,n,crowd){
- const rand=stream(code,n,0)
+function choose(code,n,crowd,replica=0){
+ assert.ok(replica===0||Number.isInteger(replica)&&replica>=3)
+ const rand=stream(code,n,replica)
  const blue=shuffle(seq(16),rand)
  const trials=seq(8).map(()=>candidate(n,shuffle(seq(33),rand),crowd,rand,true))
  let pick=0
