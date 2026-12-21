@@ -69,8 +69,20 @@ function estimator(history,f){
   return {z,bin:z<=low?'low':z>=high?'high':'mid',average:ordinary.base,old,forecast,a,b,ap}
  }
 }
+// Reproduce the private tie permutation of frozen fusion.js without changing its hash.
+ function labels(code,n,salt){
+  assert.ok(/^\d{7}$/.test(code))
+  const a=Array.from({length:n},(_,i)=>i+1)
+  let seed=(Number(code)^salt)>>>0
+  for(let i=n-1;i>0;i--){
+   seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5
+   const j=Math.floor((seed>>>0)/4294967296*(i+1))
+   ;[a[i],a[j]]=[a[j],a[i]]
+  }
+  return a
+ }
 function order(code,counts,variant){
- return F.labels(code,33,0x312eee63^Math.imul(variant,0x9e3779b9)).sort((i,j)=>counts[j]-counts[i])
+ return labels(code,33,0x312eee63^Math.imul(variant,0x9e3779b9)).sort((i,j)=>counts[j]-counts[i])
 }
 function value(q,estimate,f){
  const count=Array(17).fill(0)
