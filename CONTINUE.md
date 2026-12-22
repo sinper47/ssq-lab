@@ -28,6 +28,14 @@ node verify.cjs
 
 只有浏览器时可打开 [GitHub Codespaces 的项目入口](https://codespaces.new/sinper47/ssq-lab?quickstart=1)，选择恢复或创建环境。使用前查看账户额度。预览工作台可在仓库根目录运行 `python3 -m http.server 8080 --bind 127.0.0.1`。
 
+## V16.15 · 低需求与历史高奖金配对（研究分支）
+
+[完整复盘](lab/pairs.md) · [预案](lab/pairs-plan.md) · [逐期估值](lab/pairs-history.csv) · [逐注奖级](lab/pairs-tickets.csv) · [浮动奖缺口](lab/pairs-gap.json)
+
+配对取高分相对低需求组每注仅改善约 0.0047 元，分段检验未通过，模拟税后每注仍约亏 1.02 元。2,340 期没有一期通过两段回本门槛。取低分的 50 注对照因 2013036 模拟二等奖税前为正，扣模拟税后净亏 21,192.60 元。无新增票，保留 V9.4、线上 D 和第 2026147 期原档。
+
+同步 main 经核验的开奖档案后运行 `node lab/pairs-progress.cjs`。它检查从 2026147 起的 V16.13 分奖、V16.14 排名两个观察，沿用各自已封存的资料。资料不全即暂停，不追补、不重新封存、不提前检验。先看二等同中注数、单价与分摊增量，再看绝对净额。180 期对小幅差异辨别力弱，保留原规则。运行 `node verify.cjs` 核验全仓。
+
 ## V16.14 · 历史一二等奖组合与盈利复盘（研究分支）
 
 [报告](lab/top.md) · [预案](lab/top-plan.md) · [65 批回放](lab/top-runs.csv) · [高奖记录](lab/top-events.csv) · [公告核对](lab/top-notices.json)
