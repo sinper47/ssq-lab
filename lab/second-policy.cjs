@@ -50,6 +50,6 @@ function threshold(net,{q=1,fee=0,B=0,L=0}={}){
 function funds(c,b,h,needB){
  const room=Math.max(0,7e7-(c+1)*b),budget=Math.min(2e7,room)
  return {room,budget,shared:Math.min(5e6,Math.floor(budget/(h+1))),required:(h+1)*needB,
-  maxIncludingUs:needB>5e6?0:Math.floor(budget/needB),withinCap:needB<=5e6&&(h+1)*needB<=room}
+  maxIncludingUs:needB===0?null:needB>5e6?0:Math.floor(budget/needB),withinCap:needB<=5e6&&(h+1)*needB<=room}
 }
 module.exports={markets,describe,sales,stability,threshold,funds}

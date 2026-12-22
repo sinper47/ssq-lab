@@ -28,6 +28,14 @@ node verify.cjs
 
 只有浏览器时可打开 [GitHub Codespaces 的项目入口](https://codespaces.new/sinper47/ssq-lab?quickstart=1)，选择恢复或创建环境。使用前查看账户额度。预览工作台可在仓库根目录运行 `python3 -m http.server 8080 --bind 127.0.0.1`。
 
+## V16.17 · 二等奖跨市场持续性与加奖门槛（研究分支）
+
+[报告](lab/second.md) · [约定](lab/second-plan.md) · [分层数据](lab/second-history.csv) · [逐期门槛](lab/second-bonus.csv) · [19 期公告](lab/second-notices.csv)
+
+固定 J2，低需求相对均匀组的二等返还估值在三档销量均为 13/13 段改善，整体仍亏损。18 期特别奖都未达到两段严格转正的门槛。147 期若全合格，仅靠六等每注需另加 18 元，实际规则只另加 5 元。保持 V9.4、线上 D、第 2026147 期档案和零新增投入。无需再次回选特征或购买期号。
+
+独立验证起于 2026147，运行 `git fetch origin main`，再运行 `git show origin/main:cloud.json | node lab/heat-forward.cjs --stdin`。沿用 6e19f01 的原始核验器和两份封存，资料不齐先暂停，不改规则、不补录。满 180 期再报告两项结论。全仓复核用 `node verify.cjs`。
+
 ## V16.16 · 一二等分奖稳定性与奖池、派奖择期（研究分支）
 
 [报告](lab/heat.md) · [预案](lab/heat-plan.md) · [逐期数据](lab/heat-history.csv) · [全部对照](lab/heat-results.json) · [随机选日](lab/heat-random.json)
