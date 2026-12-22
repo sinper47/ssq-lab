@@ -1,0 +1,16 @@
+[
+  {
+    "code":"2019025","date":"2019-03-05","balls":[15,16,21,27,30,33,4],
+    "sales":345714892,"pool":1246342879,"counts":[5,74,838,48576,997993,7039911],
+    "units":[9479664,378350,3000,200,10,5],
+    "url":"https://www.gxcaipiao.com.cn/notice/detail/ssq/2019025.html",
+    "htmlSha256":"2beef5e654ef3b567eea21faf431715945bfbbcc4c8dfe704ec88152b26dee8c"
+  },
+  {
+    "code":"2019026","date":"2019-03-07","balls":[3,13,15,19,20,27,14],
+    "sales":349411720,"pool":1242805065,"counts":[10,105,1359,72605,1386153,10855102],
+    "units":[6689534,201135,3000,200,10,5],
+    "url":"https://www.gxcaipiao.com.cn/notice/detail/ssq/2019026.html",
+    "htmlSha256":"68ef4118a9c543dee24df3585c69ace534f345ac8fb73341502bc911325a6947"
+  }
+]

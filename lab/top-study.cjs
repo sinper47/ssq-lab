@@ -42,7 +42,7 @@ function valuation(n,position,code,g,center){
   optimistic:net+1e7/J.space+control('rawSecond',w.second)}
 }
 function run(){
- const data=A.rows(),past=data.slice(0,841).map(M.encode),payments=data.slice(661,841).map(awards)
+ const data=require('./top-source.cjs').rows(),past=data.slice(0,841).map(M.encode),payments=data.slice(661,841).map(awards)
  const history=grid(()=>[]),rows=[]
  const decide=code=>grid((n,k)=>M.gate(history[n][k],code))
  for(let i=841;i<data.length;i++){
