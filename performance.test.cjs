@@ -61,7 +61,7 @@ test('自动同步仅封存新待开奖期，已开奖成绩用常规奖金，�
 test('脚本按依赖顺序加载，同步任务使用实际发布的研究记录',()=>{
  const index=fs.readFileSync(__dirname+'/index.html','utf8')
  for(const src of ['lab/performance-data.js','lab/performance.js']){
-  assert.ok(index.includes(src+'?v=16.11'))
+  assert.ok(index.includes(src+'?v='+require('./versions.js')[0][0].slice(1)))
   assert.ok(index.indexOf(src)<index.indexOf('workspace.js'))
  }
  const source=fs.readFileSync(__dirname+'/sync.cjs','utf8')

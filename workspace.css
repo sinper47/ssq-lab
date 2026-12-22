@@ -486,3 +486,32 @@ footer{flex-wrap:wrap}
  .perf-list li{gap:6px}
  .perf-metrics span{font-size:10px}
 }
+
+/* V16.18 · J2 and D remain separate from formal award tracking. */
+.strategy-nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;gap:10px}
+.strategy-nav .link{font-size:13px}
+.low-balance{padding:9px 13px;background:var(--accent-bg);color:var(--accent)}
+.low-balance b{font-weight:650}
+.low-bars{display:grid;gap:12px;max-width:860px;margin:20px 0}
+.low-bars>div{display:grid;align-items:center;grid-template-columns:130px 1fr 84px;gap:14px}
+.low-bars small{color:var(--muted);font-size:12px;padding-left:5px}
+.low-bars i,.low-bars b{display:block;background:var(--soft);height:11px;border-radius:4px}
+.low-bars b{background:var(--accent)}
+.low-bars strong{text-align:right;font-size:14px}
+.low-method{margin-top:12px}
+@media(max-width:540px){
+ .strategy-mode{flex-wrap:wrap;row-gap:4px}
+ .strategy-mode .seg button{padding-inline:8px}
+ .strategy-mode .link{margin-left:auto}
+ .low-bars>div{grid-template-columns:93px 1fr 68px;gap:8px}
+ .low-bars small{font-size:11px;padding:0}
+ .low-bars>div,.low-bars strong{font-size:12px}
+ .low-balance{padding:7px 10px}
+ .strategy-nav .link{font-size:12px}
+}
+@media(max-width:365px){
+ .strategy-mode .seg button{padding-inline:5px;font-size:11px}
+ .strategy-mode .link{font-size:11px}
+ .low-panel .perf-metrics strong{font-size:14px}
+ .strategy-nav .seg button{padding-inline:7px}
+}

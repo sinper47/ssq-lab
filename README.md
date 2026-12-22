@@ -4,6 +4,12 @@
 
 **换设备继续研究**　[手机、Codex 与终端接续说明](CONTINUE.md) · [打开 GitHub Codespaces](https://codespaces.new/sinper47/ssq-lab?quickstart=1)
 
+## V16.18 · 低需求分奖策略
+
+[最新五注](https://sinper47.github.io/ssq-lab/#pick) · [五注与 50 注](https://sinper47.github.io/ssq-lab/#performance) · [二等分奖与回本门槛](lab/second.md) · [发布说明](lab/demand.md)
+
+工作台默认展示低需求 J2 研究五注，保留等权 D 和正式 V9.4。三套分别留档和核奖。低需求策略在历史样本中的二等返还估值较均匀抽取高约每注 5.04 分，计入全部奖级和成本仍为负。研究不产生实际投入。
+
 ## V16.7 · 动态融合与累计回本
 
 [线上两档对照](https://sinper47.github.io/ssq-lab/#fusion) · [方法与结论](lab/fusion.md) · [逐期明细](lab/fusion-history.csv)。动态五注与 50 注的单期回本期数均增加，13 个历史区间均未实现累计盈利。保留 V9.4 正式五注。

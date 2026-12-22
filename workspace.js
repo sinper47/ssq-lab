@@ -101,15 +101,95 @@ function balls(q,cls='',draw,prior){
  }).join('')+'</div>'
 }
 const empty=msg=>'<div class="empty">'+msg+'</div>'
-let performanceTrack=null,useD=true,perfBudget=5
+let performanceTrack=null,demandTrack=null,choice='low',perfModel='low',perfBudget=5
 const currentD=()=>performanceTrack?.pending
-const firstPick=()=>useD&&currentD()?currentD().tickets[5]:state?.current?.tickets
+const currentLow=()=>demandTrack?.pending
+function selectedStrategy(){
+ if(choice==='live')return 'live'
+ if(choice==='low'&&currentLow())return 'low'
+ if(currentD())return 'd'
+ return 'live'
+}
+const activeResearch=()=>({d:currentD(),low:currentLow()})[selectedStrategy()]
+const firstPick=()=>activeResearch()?.tickets[5]??state?.current?.tickets
 const switcher=(key,values,selected,label)=>'<div class="seg" role="group" aria-label="'+label+'">'+
  values.map(([v,t])=>btn(key+'-'+v,t,'','aria-pressed="'+(v===selected)+'"')).join('')+'</div>'
 function modeBar(){
- if(!currentD())return ''
- return '<div class="strategy-mode spread">'+switcher('portfolio',[['d','绩优研究 D'],['live','正式 '+state.r.active]],useD?'d':'live','五注方案')+
+ if(!currentD()&&!currentLow())return ''
+ const modes=[]
+ if(currentLow())modes.push(['low','低需求 J2'])
+ if(currentD())modes.push(['d','等权 D'])
+ modes.push(['live','正式 '+state.r.active])
+ return '<div class="strategy-mode spread">'+switcher('portfolio',modes,selectedStrategy(),'五注方案')+
  link('#performance','策略对比'+icon('next',14))+'</div>'
+}
+const cash2=x=>(x<0?'−':x>0?'+':'')+Math.abs(x).toFixed(2)+' 元'
+const expectedNet=(d,n)=>n*(d.record.windows[0]+d.record.windows[1])/2
+function lowFile(n){
+ const d=currentLow()
+ if(!d||![5,50].includes(n))return
+ save('SSQ-J2-low-'+d.target+'-'+n+'.json',JSON.stringify({
+  strategy:d.record.version,mode:'独立分奖研究',target:d.target,source:d.source,time:d.time,expected:d.expected,
+  count:n,tickets:d.tickets[n],stake:0,nominalCost:n*2,estimatedNet:expectedNet(d,n),
+  parent:d.record.parent,recordHash:d.record.hash
+ },null,2),'application/json')
+}
+function lowReceipt(){
+ const d=currentLow()
+ if(!d)return
+ modal('第 '+d.target+' 期 · 低需求 J2','<dl>'+[
+  ['使用数据','截至 '+d.source+' 期'],['研究留档',bj(d.time)+'（北京）'],['预计开奖',d.expected+' '+day(d.expected)],
+  ['五注票面','10 元 · 仅模拟'],['净额估值',cash2(expectedNet(d,5))],['核验','已核对研究摘要和对应正式留档']
+ ].map(([k,v])=>'<dt>'+k+'</dt><dd>'+v+'</dd>').join('')+'</dl>'+
+ '<p class="hint">从预计较少人购买的组合中抽取。估值取之前两段各 180 期的均值，不能提高公平开奖下的头奖概率。正式 '+state.r.active+' 单独核奖。</p>'+
+ '<div class="end wrap">'+link('#performance','比较五注和 50 注')+btn('lowfile-5',icon('save',16)+'下载研究五注','primary')+'</div>')
+}
+function performancePage(){
+ const mode=typeof DemandData==='undefined'?'d':perfModel
+ return '<div class="strategy-nav">'+switcher('perfmodel',[['low','低需求 J2'],['d','等权 D']],mode,'研究策略')+
+ link('#pick','返回工作台'+icon('next',15))+'</div>'+(mode==='low'?lowPage():dPage())
+}
+function lowPage(){
+ const n=perfBudget,data=DemandData,track=demandTrack,d=track?.pending
+ const base='https://github.com/sinper47/ssq-lab/blob/main/lab/'
+ const controls=switcher('perfsize',[[5,'五注'],[50,'50 注']],n,'模拟注数')
+ const metric=(name,value)=>'<div><span>'+name+'</span><strong>'+value+'</strong></div>'
+ const tickets=d?'<div class="perf-metrics">'+metric('模拟票面',n*2+' 元')+metric('净额估值',cash2(expectedNet(d,n)))+
+  metric('两段均回本',d.record.windows.every(x=>x>=0)?'是':'否')+'</div>'+
+  '<div class="spread wrap"><h3>第 '+d.target+' 期 · '+n+' 注</h3>'+badge(icon('lock',13)+'已核验','green')+'</div>'+
+  '<p>数据截至 '+d.source+' 期 · '+bj(d.time)+' 留档</p>'+
+  '<ol class="perf-list'+(n===50?' long':'')+'">'+d.tickets[n].map((t,i)=>'<li><span>'+pad(i+1)+'</span>'+balls(t,'mini')+'</li>').join('')+'</ol>'+
+  '<div class="spread wrap perf-actions"><span>模拟研究，单独核奖</span>'+btn('lowfile-'+n,icon('save',15)+'下载 '+n+' 注','secondary')+'</div>'+
+  '<details class="low-method"><summary>净额和回本门槛怎么算</summary><p>此前两段各 180 期，每注模拟税后净额分别为 '+d.record.windows.map(cash2).join('、')+'。按均值乘注数，已扣票款，未计临时派奖。估值适用于抽样方法，不能预测单张票的奖金。</p>'+
+  (n===50?'<p>若全部合格，假设每注六等奖额外 5 元，整组净额估值为 '+cash2(expectedNet(d,n)+n*data.extra)+'。仅靠六等加奖，两段均转正需每注六等奖至少另加 '+d.record.needSix+' 元。仅作测算，活动和单票资格以公告为准。</p>':
+   '<p>五注合计 10 元，未达到 2026 年临时派奖活动的单票 20 元门槛。</p>')+'</details>':
+  empty(busy?'正在核验低需求组…':track?'没有可用的下期留档，未锁定期次不补录。':'低需求留档未通过核验，暂停展示号码。')
+ const a=track?.settled??[]
+ const follow=track?'<div class="perf-follow"><div class="spread wrap"><h3>低需求组 · 已结算 '+a.length+' / 180 期</h3><span>漏期 '+track.missing.length+' · 奖金待核 '+track.unpriced.length+'</span></div>'+
+  (a.length?bill(SSQ.balance(a.map(t=>t.results[n])),'累计常规奖金')+
+   '<details><summary>逐期核奖</summary>'+a.slice().reverse().map(t=>'<details><summary>第 '+t.target+' 期 · '+(t.results[n].labels.join('、')||'未中')+' · '+money(t.results[n].amount)+'</summary>'+results(t.tickets[n],t.draw)+'</details>').join('')+'</details>':
+   '<p>等待首次开奖。只计开奖前留档的常规奖，历史回放单列。</p>')+
+  (track.unpriced.length?'<p>待核奖金期号 '+track.unpriced.join('、')+'</p>':'')+'</div>':''
+ const names={low:'低需求 J2',D:'等权 D',uniform:'均匀'}
+ const table=(headers,fields)=>'<div class="scroll"><table>'+headRow(['方案',...headers])+'<tbody>'+
+  Object.keys(names).map(key=>'<tr'+(key==='low'?' class="current"':'')+'><td>'+names[key]+'</td>'+
+   fields(data.comparison[n][key]).map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+ return '<section class="panel perf low-panel"><div class="spread wrap"><div class="flex"><h2>低需求分奖</h2>'+badge('纸面研究')+'</div>'+controls+'</div>'+
+  '<p>每 16 种六红中，从预计购买注数较少的四种里随机取一组。目标是减少同奖分摊。相同注数下，互异六红覆盖的一、二等奖组合数不变。</p>'+
+  tickets+follow+'</section>'+
+  '<section class="panel perf"><div class="spread wrap"><h2>二等奖返还增量</h2><span>低需求组与均匀选号相比</span></div>'+
+  '<p>按前期销量分组，下图为每注二等返还估值的差额。全段平均多 '+(data.effect*100).toFixed(2)+' 分，计入全部奖级和票款后每注仍估亏 '+Math.abs(data.net).toFixed(2)+' 元。</p>'+
+  '<div class="low-bars">'+data.markets.map((m,i)=>'<div><span>'+['低销量','中销量','高销量'][i]+' <small>'+comma(m.n)+' 期</small></span><i><b style="width:'+100*m.effect/Math.max(...data.markets.map(t=>t.effect))+'%"></b></i><strong>+'+(m.effect*100).toFixed(2)+' 分</strong></div>').join('')+'</div>'+
+  '<p>三档销量均有 13 / 13 段改善。每段 180 期，同一批历史反复使用，尚待独立验证。</p>'+
+  '<div class="shortcuts">'+link(base+'second.md','分奖与派奖门槛','secondary')+link(base+'heat.md','奖池与择期','secondary')+link('lab/second-bonus.csv','逐期门槛 CSV','secondary')+'</div></section>'+
+  '<section class="panel perf"><div class="spread wrap"><h2>同预算回放 · 2,340 期</h2><span>2011070 至 2026144</span></div>'+
+  '<p>每期 '+n+' 注，累计票面 '+money(data.comparison[n].low.cost)+'。以下按模拟票逐注核奖，金额单位为元。</p>'+
+  table(['回本率','税前净额','固定奖净额'],v=>[pct(v.paid,2340),comma(v.net),comma(v.fixedNet)])+
+  '<div class="perf-caution">'+(n===5?'五注固定奖净额以等权 D 较高。低需求 J2 的分奖优势是平均估值，本次逐票回放亏损更多。':'低需求 J2 的固定奖净额比等权 D 多 '+comma(data.comparison[n].low.fixedNet-data.comparison[n].D.fixedNet)+' 元，仍未回本。等权 D 的全奖盈利来自两次历史模拟二等奖。')+'</div>'+
+  table(['中奖','回本','盈利','至少五红','一等','二等'],v=>[v.hit,v.paid,v.profit,v.five,v.first,v.second])+
+  '<p>回本含持平。第二张表按常规奖统计期数，至少五红须命中同一注。税前净额含福运，固定奖净额剔除一、二等奖。</p>'+
+  '<details><summary>查看各组奖金构成</summary>'+table(['常规奖金','福运','合计'],v=>[comma(v.regular),comma(v.fu),comma(v.regular+v.fu)])+'</details>'+
+  '<div class="shortcuts">'+link(base+'pairs.md','回放口径','secondary')+link('lab/pairs-tickets.csv','逐注奖级 CSV','secondary')+link(base+'top.md','高奖复盘','secondary')+'</div></section>'
 }
 function dReceipt(){
  const d=currentD()
@@ -128,7 +208,7 @@ function dFile(n){
   count:n,tickets:d.tickets[n],parent:d.record.parent
  },null,2),'application/json')
 }
-function performancePage(){
+function dPage(){
  if(typeof PerformanceData==='undefined')return empty('研究资料未载入，请刷新页面。')
  const n=perfBudget,ref=n===5?'V9.4':'D50',v=PerformanceData.arms[n],{prob,shuffle}=v
  const names={reference:ref,D:'D 等权',U:'U 去重',S:'S 分奖'}
@@ -178,18 +258,18 @@ function locked(){
  const x=state?.current
  if(!x)return '<section class="panel pending"><h1>本期五注</h1>'+empty((!db&&busy?'正在读取开奖前留档…':!state?'暂时无法核验正式留档。':state.r.status+'，暂无可展示的正式五注。')+'<br>'+btn('sync','重新同步 '+icon('sync',15)))+'</section>'
  let matched=null
- const d=useD&&currentD(),tickets=d?d.tickets[5]:x.tickets
+ const d=activeResearch(),low=selectedStrategy()==='low',tickets=d?d.tickets[5]:x.tickets
  try{if(!d)matched=continuity(x)}catch{ /* optional comparison never hides a verified formal set */ }
  const snapshot=saved||isOld(db.tracking.summary.checkedAt)
  const expired=Date.now()>=Date.parse(x.expected+'T21:00:00+08:00')
- return '<section class="panel pick">'+modeBar()+'<div class="spread pick-head"><div><div class="flex"><h1>'+(d?(snapshot?'研究快照':'绩优五注'):(snapshot?'正式快照':'正式五注'))+'</h1>'+badge(icon('lock',13)+(expired?'待核奖':'已锁定'),'green')+'</div><p class="issue">第 <b>'+x.target+'</b> 期 <i></i> '+shortDate(x.expected)+' '+day(x.expected)+(expired?' 等待开奖同步':' 预计开奖')+'</p></div>'+
+ return '<section class="panel pick">'+modeBar()+'<div class="spread pick-head"><div><div class="flex"><h1>'+(d?(snapshot?'研究快照':low?'低需求五注':'绩优五注'):(snapshot?'正式快照':'正式五注'))+'</h1>'+badge(icon('lock',13)+(expired?'待核奖':'已锁定'),'green')+'</div><p class="issue">第 <b>'+x.target+'</b> 期 <i></i> '+shortDate(x.expected)+' '+day(x.expected)+(expired?' 等待开奖同步':' 预计开奖')+'</p></div>'+
  btn('copy-all',icon('copy',17)+'复制五注','primary')+'</div>'+
- (d?'<div class="matchbar spread wrap"><span>等权 D · 纸面观察</span><span>固定奖居首，仍亏损</span></div>':'')+
+ (low?'<div class="matchbar low-balance spread wrap"><span>J2 · 分奖研究</span><span>净额估值 <b>'+cash2(expectedNet(d,5))+'</b></span></div>':d?'<div class="matchbar spread wrap"><span>等权 D · 纸面观察</span><span>固定奖居首，仍亏损</span></div>':'')+
  (matched?'<div class="matchbar spread wrap"><span>'+(compareLast?'外圈标出新增号码':'相比上期 · 换 '+matched.red+' 红 / '+matched.blue+' 蓝')+'</span>'+
   btn('comparelast',compareLast?'关闭对照':'对照上期','link','aria-pressed="'+compareLast+'"')+'</div>':'')+
  '<ol class="tickets">'+
  tickets.map((q,i)=>'<li><span class="idx">'+pad(i+1)+'</span>'+balls(q,'',null,compareLast&&matched?{red:matched.previous[i],blues:matched.blues}:null)+tool('copy-'+i,'copy','复制第 '+(i+1)+' 注')+'</li>').join('')+
- '</ol><div class="spread seal"><span>'+icon('shield',17)+'<span>'+(d?'研究方案 · '+textTime(d.time):'正式方案 · '+textTime(x.time))+' 锁定</span></span>'+btn(d?'dreceipt':'seal','留档详情'+icon('next',15))+'</div></section>'
+ '</ol><div class="spread seal"><span>'+icon('shield',17)+'<span>'+(d?'研究方案 · '+textTime(d.time):'正式方案 · '+textTime(x.time))+' 锁定</span></span>'+btn(low?'lowreceipt':d?'dreceipt':'seal','留档详情'+icon('next',15))+'</div></section>'
 }
 function summary(tickets,d){
  const wins=tickets.map(q=>score(q,d)).filter(x=>x.level).sort((a,b)=>a.level-b.level)
@@ -608,6 +688,7 @@ function versions(){
 }
 function archive(){
  const items=[
+  ['#performance','低需求分奖与等权对照','V16.18','五注、50 注研究留档，核对分奖估值与净收益'],
   ['lab/frontier.html#conditional','分奖估计与盈亏','V16.4','核对 1,980 期估计误差、五注与 50 注的模拟净额，下载逐期数据'],
   ['lab/frontier.html','回本上界和高奖覆盖','V16.3','逐档比较最低返还、回本和四等奖及以上覆盖'],
   ['lab/budget.html','注数与净收益对比','V16.2','比较 370 项历史收支、16 蓝复核与独立均匀开奖下的亏损风险'],
@@ -694,7 +775,7 @@ async function copy(i){
 }
 function clear(){batch='';inputError='';verified=[];picked={red:[],blue:null}}
 function about(){
- modal('数据来源与说明','<p class="hint">工作台每期显示一套正式五注。开奖后按同一注号码核对奖级，不合并候选方案。历史回放不计入正式成绩。</p><p class="hint">开奖和锁定时间按北京时间显示。云端每天检查四次，遇到延迟时可手动刷新。核奖内容只在本机处理。'+rules+'一、二等奖以各期公告为准。无出票或实际兑奖信息，展示金额仅供核对。</p><p class="hint">图表的和值是六个红球之和，跨度是最大与最小红球之差，奇偶比只计算红球。走势图仅描述历史数据。</p><div class="shortcuts">'+[['cloud.json','公开留档'],['https://github.com/sinper47/ssq-lab','代码仓库'],['https://github.com/wangdaodao/DoubleColorBall','开奖数据'],['https://github.com/GuofengZ/lotto-trend','走势数据'],['https://www.zhcw.com/c/2026-01-29/557266.shtml','奖级规则']].map(([u,t])=>'<a class="secondary" target="_blank" rel="noopener" href="'+u+'">'+t+icon('open',14)+'</a>').join('')+'</div>')
+ modal('数据来源与说明','<p class="hint">工作台可切换低需求研究、等权 D 和正式五注。开奖后按同一注号码核对奖级，不合并候选方案。历史回放不计入正式成绩。</p><p class="hint">开奖和锁定时间按北京时间显示。云端每天检查四次，遇到延迟时可手动刷新。核奖内容只在本机处理。'+rules+'一、二等奖以各期公告为准。无出票或实际兑奖信息，展示金额仅供核对。</p><p class="hint">图表的和值是六个红球之和，跨度是最大与最小红球之差，奇偶比只计算红球。走势图仅描述历史数据。</p><div class="shortcuts">'+[['cloud.json','公开留档'],['https://github.com/sinper47/ssq-lab','代码仓库'],['https://github.com/wangdaodao/DoubleColorBall','开奖数据'],['https://github.com/GuofengZ/lotto-trend','走势数据'],['https://www.zhcw.com/c/2026-01-29/557266.shtml','奖级规则']].map(([u,t])=>'<a class="secondary" target="_blank" rel="noopener" href="'+u+'">'+t+icon('open',14)+'</a>').join('')+'</div>')
 }
 document.addEventListener('click',e=>{
  if(e.target.closest('a[href="#history"]')){source='live';query=year='';page=0;checkedOnly=false;awardFilter='all';if(route==='history')render()}
@@ -703,7 +784,13 @@ document.addEventListener('click',e=>{
  const [key,arg]=item.dataset.do.split('-')
  switch(key){
  case 'portfolio':
-  useD=arg==='d';compareLast=false;render();document.querySelector('[data-do="portfolio-'+arg+'"]')?.focus({preventScroll:true});return
+  if(!['d','low','live'].includes(arg))return
+  choice=arg;if(arg!=='live')perfModel=arg
+  compareLast=false;render();document.querySelector('[data-do="portfolio-'+arg+'"]')?.focus({preventScroll:true});return
+ case 'lowfile':return lowFile(+arg)
+ case 'lowreceipt':return lowReceipt()
+ case 'perfmodel':
+  if(['low','d'].includes(arg)){perfModel=arg;render();document.querySelector('[data-do="perfmodel-'+arg+'"]')?.focus({preventScroll:true})}return
  case 'perfsize':
   if([5,50].includes(+arg)){perfBudget=+arg;render();document.querySelector('[data-do="perfsize-'+arg+'"]')?.focus({preventScroll:true})}return
  case 'dfile':return dFile(+arg)
@@ -794,6 +881,9 @@ async function apply(newDB,local=false){
  try{next=await SSQ.verify(newDB,LAB14.lock,C2.lock)}catch{}
  let board=null
  if(next)try{board=await PerformanceBoard.verify(newDB,next,SSQ,Fusion,PerformanceData)}catch{}
+ let low=null
+ if(next)try{low=await DemandBoard.verify(newDB,next,SSQ,DemandData)}catch{}
+ demandTrack=low
  performanceTrack=board
  rows=SSQ.merge(recent.length?earlier:[],recent,list)
  cloudRows=list;state=next;db=newDB;saved=local;awards=new WeakMap()

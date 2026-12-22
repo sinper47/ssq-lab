@@ -28,6 +28,14 @@ node verify.cjs
 
 只有浏览器时可打开 [GitHub Codespaces 的项目入口](https://codespaces.new/sinper47/ssq-lab?quickstart=1)，选择恢复或创建环境。使用前查看账户额度。预览工作台可在仓库根目录运行 `python3 -m http.server 8080 --bind 127.0.0.1`。
 
+## V16.18 · 低需求分奖上线
+
+[工作台](https://sinper47.github.io/ssq-lab/#pick) · [双预算比较](https://sinper47.github.io/ssq-lab/#performance) · [发布说明](lab/demand.md)
+
+首页默认低需求 J2 研究组，等权 D 与正式 V9.4 可切换，三套分别核奖。第 2026147 期 J2 初始档在 lab/demand-data.js，后续由 sync.cjs 追加到 cloud.json 的 demand 字段。不追补、不重复封存。运行 `node lab/demand-publish.cjs` 逐期复算和核对。V16.12 至 V16.17 的研究已随此版收录，保留各轮原始输入。
+
+V16.13 分奖、V16.14 排名仍用原规则独立观察 180 期。用 `node lab/pairs-progress.cjs` 在最新 main 检查。不要用新增 J2 票组的纸面奖级代替这两项观察。版本和开奖状态以 `node verify.cjs --status` 及首页版本记录为准。
+
 ## V16.17 · 二等奖跨市场持续性与加奖门槛（研究分支）
 
 [报告](lab/second.md) · [约定](lab/second-plan.md) · [分层数据](lab/second-history.csv) · [逐期门槛](lab/second-bonus.csv) · [19 期公告](lab/second-notices.csv)
