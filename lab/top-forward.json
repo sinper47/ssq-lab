@@ -1,0 +1,20 @@
+{
+  "start": "2026147",
+  "source": "2026146",
+  "limit": 180,
+  "time": "2026-12-22T01:57:10.078Z",
+  "parent": "fd4b48c8b7c5d571826d8f09580c7d7cc899274a6a564e46cbc0e22c89415b8d",
+  "stake": 0,
+  "files": {
+    "top-plan.md": "61653f5e09ede77f1b597b981029799a27df0e91af01176f6ba0aa54217b3f6b",
+    "top-source.json": "abea43cd138c5117ab033566272cd40ff7228aca894c2697c8014fac86682a6f",
+    "top-source.cjs": "b04da2a498216f64994c0df697e610e2c59d480eb3045d758dbe26602fc0d231",
+    "top-policy.cjs": "d87156c9ebe29d722c102201f438ba8e5a15d9ff9a67314182e795c6ef9ecc41",
+    "top-study.cjs": "ddf7d33f91e94ca2ee186cc6dbeb6fdfe7eb450a9aafc4196683868590c973e1",
+    "top-forward.cjs": "e072a51e2a17107282661cb445049219db3f98e481113f3ec6373afd226cb4fc",
+    "margin-policy.cjs": "b2c6bc6f7fbfe4636ff21a0c2d5204997e297b37be6ef76325fa887fa10ee688",
+    "joint-model.cjs": "3da0ca7518e85568b21426fa251ec896728130e68bd5c0458d6389d0ccb2194d",
+    "tie-policy.cjs": "27da3585fc6f4bc2c3a252e090f3564bd9d9f836ed23ff7e4f85ad5416237f4f"
+  },
+  "input": "80d59af24ac9ca00ba128996bfcfe4eb599a0e0e564b9076b027bce1e2bb671d"
+}

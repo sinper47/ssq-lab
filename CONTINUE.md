@@ -28,6 +28,14 @@ node verify.cjs
 
 只有浏览器时可打开 [GitHub Codespaces 的项目入口](https://codespaces.new/sinper47/ssq-lab?quickstart=1)，选择恢复或创建环境。使用前查看账户额度。预览工作台可在仓库根目录运行 `python3 -m http.server 8080 --bind 127.0.0.1`。
 
+## V16.14 · 历史一二等奖组合与盈利复盘（研究分支）
+
+[报告](lab/top.md) · [预案](lab/top-plan.md) · [65 批回放](lab/top-runs.csv) · [高奖记录](lab/top-events.csv) · [公告核对](lab/top-notices.json)
+
+全窗 50 注首次模拟命中 2019026 期一等奖，扣掉该笔奖金净亏 175,260 元。追加 64 批删除各自最高一期后无一盈利。12 项排序检验校正后均未通过。保留正式 V9.4、线上 D 和第 2026147 期原档。旧市场资料中 2019026 误用了 2019025 期的销量和中奖注数，V16.14 通过 lab/top-source.cjs 局部更正。后续非冻结实验沿用公告更正，勿覆盖历史档案。
+
+同步已核验的 main 开奖资料后，运行 `node lab/top-forward.cjs` 和 `node lab/margin-forward.cjs` 分开检查 180 期顺位与分奖观察。只读复算，不重复封存，不追补预测。全仓验证用 `node verify.cjs`，追加 64 轮用 `node lab/top-robust.cjs`。
+
 ## V16.13 · 分奖和净额（研究分支）
 
 [复盘和结论](lab/margin.md) · [冻结规则](lab/margin-plan.md) · [分奖观察](lab/margin-forward.json) · [64 次复跑](lab/margin-robust.json)
