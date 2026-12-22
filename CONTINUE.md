@@ -28,6 +28,14 @@ node verify.cjs
 
 只有浏览器时可打开 [GitHub Codespaces 的项目入口](https://codespaces.new/sinper47/ssq-lab?quickstart=1)，选择恢复或创建环境。使用前查看账户额度。预览工作台可在仓库根目录运行 `python3 -m http.server 8080 --bind 127.0.0.1`。
 
+## V16.16 · 一二等分奖稳定性与奖池、派奖择期（研究分支）
+
+[报告](lab/heat.md) · [预案](lab/heat-plan.md) · [逐期数据](lab/heat-history.csv) · [全部对照](lab/heat-results.json) · [随机选日](lab/heat-random.json)
+
+调整时期、上期奖池与制度后，低热度相对高热度的模拟税后中出金额，一等奖高约 34.33 万元、二等奖高约 11.15 万元。高池单独择期没有增益。联合日历每注仅少亏约一分钱，低需求组两档均未回本。保留 V9.4、线上 D 及第 2026147 期原档。
+
+先执行 `git fetch origin main`，再用 `node lab/heat-forward.cjs` 只读检查主分支档案和两份已冻结的 180 期验证。无需合并主分支。若脚本不能启动 Git，可运行 `git show origin/main:cloud.json | node lab/heat-forward.cjs --stdin`。资料不齐暂停，不追补、不重封、不提前计算显著性。旧版 `node lab/pairs-progress.cjs` 只看当前分支。全仓复核用 `node verify.cjs`。
+
 ## V16.15 · 低需求与历史高奖金配对（研究分支）
 
 [完整复盘](lab/pairs.md) · [预案](lab/pairs-plan.md) · [逐期估值](lab/pairs-history.csv) · [逐注奖级](lab/pairs-tickets.csv) · [浮动奖缺口](lab/pairs-gap.json)
